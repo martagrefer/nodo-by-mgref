@@ -22,9 +22,9 @@ Hecha por Marta Gregoris ([@martagrefer](https://github.com/martagrefer)).
 - Copia automática al salir de la app (`Descargas/NodoByMGref/Copias automaticas`) y exportación/importación en `.json`.
 - Accesos directos del icono: Plan de hoy, Mis fallos y Simulacro 50.
 - Actualizaciones desde la propia app (lee la última Release de este repositorio).
-
-## Próximamente
-- **Preguntas a partir de tus apuntes:** Nodo generará el banco de preguntas de tu asignatura con los apuntes que subas.
+- **Nueva asignatura desde tus apuntes (beta):** sube uno o varios `.docx` y Nodo crea la asignatura con sus módulos
+  (según los títulos del documento), los apuntes de cada módulo, chuletas y preguntas generadas sin conexión
+  (definiciones, siglas, emparejar y selección múltiple). Todo se queda en el dispositivo y se puede eliminar desde Inicio.
 
 ## Descargar
 En [Releases](../../releases/latest) está la última APK (`NodoByMGref-vX.Y.apk`). Para instalarla hay que permitir
