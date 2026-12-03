@@ -15,16 +15,22 @@ Hecha por Marta Gregoris ([@martagrefer](https://github.com/martagrefer)).
 - Modo práctica con corrección al momento y explicación de por qué cada opción incorrecta no es la buena.
 - Simulacros con reloj y nota final, repaso de fallos y porcentaje de acierto por tema.
 - Plan de repaso diario y recordatorio (por defecto a las 17:00, configurable en Ajustes de la app).
-- **Mis apuntes:** añade tus apuntes en Word (.docx) y se ordenan solos por tema o módulo (por el nombre del archivo,
+- **Mis apuntes:** añade tus apuntes en Word (.docx) o PDF (beta: solo con texto seleccionable, sin OCR) y se ordenan solos por tema o módulo (por el nombre del archivo,
   por títulos como «Tema 3» / «Módulo 5», por las pestañas de Google Docs o por su contenido). Se leen sin conexión, con índice,
   y desde la pista de cada pregunta puedes abrir los apuntes de su tema. Se guardan solo en el dispositivo.
+  Cada apunte nuevo amplía las chuletas y el glosario (y, en tus asignaturas propias, también las preguntas).
+- **Glosario** de términos y siglas por asignatura, con buscador, y exportación/importación en `.md`.
+- **Planificación del examen:** fecha, cuenta atrás, temas estudiados (se marcan solos al llegar al 75 %) y reparto por semanas.
+- 10 paletas de colores, en modo claro y oscuro, y desplegables con el diseño de la app.
 - Perfiles independientes: cada persona crea el suyo y lleva su propio progreso.
 - Copia automática al salir de la app (`Descargas/NodoByMGref/Copias automaticas`) y exportación/importación en `.json`.
 - Accesos directos del icono: Plan de hoy, Mis fallos y Simulacro 50.
 - Actualizaciones desde la propia app (lee la última Release de este repositorio).
-- **Nueva asignatura desde tus apuntes:** sube uno o varios `.docx` y Nodo crea la asignatura con sus módulos
+- **Nueva asignatura desde tus apuntes:** sube uno o varios `.docx` o `.pdf` y Nodo crea la asignatura con sus módulos
   (según los títulos del documento), los apuntes de cada módulo, chuletas y preguntas generadas sin conexión
   (definiciones, siglas, emparejar y selección múltiple). Todo se queda en el dispositivo y se puede eliminar desde Inicio.
+  Se puede editar (nombre, icono, módulos y cada pregunta) y marcar preguntas «🔧 Para editar» mientras estudias.
+- La lectura de PDF usa [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0, licencia en `app/src/main/assets/pdfjs/LICENSE.txt`).
 
 ## Descargar
 En [Releases](../../releases/latest) está la última APK (`NodoByMGref-vX.Y.apk`). Para instalarla hay que permitir
