@@ -1,25 +1,30 @@
 # Nodo by MGref
 
-App Android de estudio para 2º de ASIR: practica tipo test, simulacros con reloj, repaso de fallos, plan diario por temas y chuletas.
+App Android de estudio para ASIR: practica tipo test, simulacros con reloj, repaso de fallos, plan diario por temas, chuletas y tus propios apuntes ordenados por temas.
 
 Hecha por Marta Gregoris ([@martagrefer](https://github.com/martagrefer)).
 
 ## Asignaturas
 - **ASO (Administración de Sistemas Operativos):** banco de preguntas propio, redactado a partir de mis apuntes de clase
   (CPD, RAID, Windows Server, Active Directory, LDAP, FSMO, DHCP, GPO, perfiles y DNS).
-- **Seguridad y Alta Disponibilidad:** chuletas de repaso. El banco de preguntas está en preparación.
+- **Seguridad y Alta Disponibilidad (2º):** 150 preguntas propias (enunciados en inglés, pistas en español) en 28 módulos, con chuletas.
+- **Introducción a las Redes (1º):** 150 preguntas propias sobre OSI, Ethernet, IPv4/IPv6, subnetting, ICMP, transporte,
+  aplicación y configuración básica de routers y switches, con chuletas.
 
 ## Funciones
 - Modo práctica con corrección al momento y explicación de por qué cada opción incorrecta no es la buena.
 - Simulacros con reloj y nota final, repaso de fallos y porcentaje de acierto por tema.
 - Plan de repaso diario y recordatorio (por defecto a las 17:00, configurable en Ajustes de la app).
+- **Mis apuntes:** añade tus apuntes en Word (.docx) y se ordenan solos por tema o módulo (por el nombre del archivo,
+  por títulos como «Tema 3» / «Módulo 5», por las pestañas de Google Docs o por su contenido). Se leen sin conexión, con índice,
+  y desde la pista de cada pregunta puedes abrir los apuntes de su tema. Se guardan solo en el dispositivo.
 - Perfiles independientes: cada persona crea el suyo y lleva su propio progreso.
 - Copia automática al salir de la app (`Descargas/NodoByMGref/Copias automaticas`) y exportación/importación en `.json`.
 - Accesos directos del icono: Plan de hoy, Mis fallos y Simulacro 50.
 - Actualizaciones desde la propia app (lee la última Release de este repositorio).
 
 ## Próximamente
-- **Añade tus propios apuntes** y Nodo generará el banco de preguntas de tu asignatura.
+- **Preguntas a partir de tus apuntes:** Nodo generará el banco de preguntas de tu asignatura con los apuntes que subas.
 
 ## Descargar
 En [Releases](../../releases/latest) está la última APK (`NodoByMGref-vX.Y.apk`). Para instalarla hay que permitir
