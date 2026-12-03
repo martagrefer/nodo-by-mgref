@@ -18063,6 +18063,7 @@ function sbStripNum(t) {
 // Cómo escribe el texto cada palabra: siglas (CPU, NVMe) y nombres propios (Neumann).
 // Solo cuenta si esa palabra casi nunca aparece en minúsculas (así «PLACA» enfatizada no cuenta).
 let sbCaseForm = {};
+let sbLowWords = new Set();
 function sbLearnCase(texts) {
  const forms = {}, low = {};
  texts.forEach(t => {
@@ -18079,6 +18080,7 @@ function sbLearnCase(texts) {
   });
  });
  sbCaseForm = {};
+ sbLowWords = new Set(Object.keys(low));
  Object.keys(forms).forEach(k => {
   const [best, n] = Object.entries(forms[k]).sort((a, b) => b[1] - a[1])[0];
   const isAcr = /[A-ZÁÉÍÓÚÜÑ].*[A-ZÁÉÍÓÚÜÑ0-9]/.test(best) && best.length <= 8;
@@ -18095,7 +18097,7 @@ function sbNiceCase(text) {
   if (w !== w.toUpperCase() || !/[A-ZÁÉÍÓÚÜÑ]/.test(w)) return w; // ya viene con mayúsculas y minúsculas
   const k = w.toLowerCase();
   if (sbCaseForm[k]) return sbCaseForm[k];
-  if (w.length <= 3 && !SMALL.has(k)) return w; // sigla corta (PSU, ADC…)
+  if (w.length <= 3 && !SMALL.has(k) && !sbLowWords.has(k)) return w; // sigla corta (PSU, ADC…)
   return k;
  });
  return out.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/, c => c.toUpperCase());
@@ -18452,9 +18454,10 @@ function sbBuildNotes(subject, analysis, owner) {
 }
 
 // ---------- interfaz ----------
-function sbEnsureModal() {
- if (document.getElementById('sb-modal')) return;
+function sbEnsureStyles() {
+ if (document.getElementById('sb-styles')) return;
  const st = document.createElement('style');
+ st.id = 'sb-styles';
  st.textContent = `
   #sb-modal { position: fixed; inset: 0; z-index: 59; align-items: center; justify-content: center; padding: 16px; background: rgba(2,6,23,.75); backdrop-filter: blur(4px); }
   #sb-modal.hidden { display: none; } #sb-modal.flex { display: flex; }
@@ -18488,7 +18491,8 @@ function sbEnsureModal() {
   .sb-sample { border: 1px dashed rgba(100,116,139,.4); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: .86rem; white-space: pre-line; }
   .sb-sample ol { list-style: upper-alpha; margin: 6px 0 0 20px; white-space: normal; }
   .sb-sample li.ok { color: #10b981; font-weight: 700; }
-  .sb-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 14px; position: sticky; bottom: -24px; padding: 12px 0; background: inherit; }
+  .sb-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 14px; position: sticky; bottom: -24px; padding: 12px 0 14px; background: #fff; box-shadow: 0 -10px 14px -6px rgba(0,0,0,.12); }
+  .dark .sb-actions { background: #0b1222; box-shadow: 0 -10px 14px -6px rgba(0,0,0,.6); }
   .sb-check { display: flex; align-items: center; gap: 8px; font-size: .86rem; margin-bottom: 8px; }
   .home-builder { position: relative; }
   .home-builder .home-builder-badge { position: absolute; top: 10px; right: 12px; font-size: .62rem; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; background: rgba(168,85,247,.18); color: #c084fc; }
@@ -18496,6 +18500,10 @@ function sbEnsureModal() {
   .home-del-subj:hover { opacity: 1; color: #f43f5e; }
  `;
  document.head.appendChild(st);
+}
+function sbEnsureModal() {
+ sbEnsureStyles();
+ if (document.getElementById('sb-modal')) return;
  const m = document.createElement('div');
  m.id = 'sb-modal';
  m.className = 'hidden';
@@ -18664,7 +18672,8 @@ function sbSyncSelects() {
   });
  });
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sbSyncSelects); else sbSyncSelects();
+function sbInit() { sbEnsureStyles(); sbSyncSelects(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sbInit); else sbInit();
 
 </script>
 </body>
