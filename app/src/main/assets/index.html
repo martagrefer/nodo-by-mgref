@@ -1227,6 +1227,11 @@ table{text-indent:0;border-color:inherit;border-collapse:collapse}
  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
  <span id="btn-flag-text">Marcar</span>
  </button>
+
+ <button onclick="seEditCurrentQuestion()" id="btn-edit-q" title="Editar esta pregunta (solo en las asignaturas creadas desde tus apuntes)" class="hidden px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-violet-500/10 hover:border-violet-500/40 transition flex items-center gap-1 text-slate-600 dark:text-slate-300">
+ <span>✏️</span>
+ <span>Editar</span>
+ </button>
  </div>
  </div>
 
@@ -6954,7 +6959,7 @@ function getWrongWhyItems(q, ansOverride) {
  if (!q || typeof WRONG_WHY === 'undefined') return [];
  const cfg = getCurrentSubjectConfig();
  const bank = WRONG_WHY[cfg.id === 'aso' ? 'aso' : (cfg.id === 'sad' ? 'sec' : cfg.id)] || {};
- const ww = bank[String(q.id)] || {};
+ const ww = (cfg.custom && typeof sbWrongWhy === 'function') ? sbWrongWhy(cfg, q) : (bank[String(q.id)] || {});
  const st = getState();
  const userAns = ansOverride !== undefined ? ansOverride : st.answers[q.id];
  const { qObj } = ansOverride !== undefined ? { qObj: q } : getDisplayQuestionData(q);
@@ -7580,6 +7585,7 @@ function renderAppHome() {
    <span class="home-notes-go">Abrir →</span>
   </button>
   <div class="home-foot-actions">
+   ${cfg.custom ? `<button type="button" class="home-foot-btn" onclick="openSubjectEditor('${safeAttrId(cfg.id)}')">✏️ Editar asignatura</button>` : ''}
    <button type="button" class="home-foot-btn" onclick="appHomeGo('settings')">⚙️ ${IS_ANDROID_APP ? 'Ajustes de la app' : 'Ajustes'}</button>
    <button type="button" class="home-foot-btn" onclick="appHomeGo('help')">❓ Ayuda</button>
   </div>
@@ -7591,6 +7597,7 @@ function apkHandleBack() {
  const dd = ['user-dropdown-menu', 'subject-dropdown-menu'].some(id => { const d = document.getElementById(id); return d && !d.classList.contains('hidden'); });
  if (dd) { closeAllHeaderDropdowns(); return true; }
  if (typeof isSubjectBuilderOpen === 'function' && isSubjectBuilderOpen()) { toggleSubjectBuilder(false); return true; }
+ if (typeof isSubjectEditorOpen === 'function' && isSubjectEditorOpen()) { seBack(); return true; }
  const notesM = document.getElementById('notes-modal');
  if (notesM && !notesM.classList.contains('hidden')) {
   if (notesSelectedId && window.matchMedia('(max-width: 760px)').matches) { notesBackToList(); return true; }
@@ -8617,7 +8624,7 @@ async function updateHintNotesButton() {
 </script>
 <script>
 // ============================================================================
-// NUEVA ASIGNATURA DESDE TUS APUNTES (beta)
+// NUEVA ASIGNATURA DESDE TUS APUNTES
 // Lee uno o varios .docx, saca los módulos de sus títulos, guarda los apuntes
 // ordenados y genera preguntas tipo test sin conexión a partir de:
 //  · definiciones «Concepto: explicación» y «El X es un/una …»
@@ -9007,6 +9014,93 @@ function sbBuildQuestions(modules, defs, acrs) {
  return qs.map((q, i) => ({ id: i + 1, ...q, q: `${i + 1}. ${q.q}` }));
 }
 
+// ---------- «Por qué no es correcta tu respuesta» en las asignaturas creadas ----------
+// Se calcula al vuelo a partir de las propias preguntas (definiciones, siglas y módulos),
+// así funciona también con las asignaturas creadas con versiones anteriores.
+const sbWhyCache = {};
+function sbWhyIndex(subject) {
+ const key = subject.id + '|' + subject.questions.length + '|' + (subject.editedAt || 0);
+ if (sbWhyCache[subject.id] && sbWhyCache[subject.id].key === key) return sbWhyCache[subject.id];
+ const terms = {};   // concepto normalizado → { term, desc, module }
+ const acrByExp = {}; // significado normalizado → sigla
+ const addTerm = (term, desc, module) => {
+  term = String(term || '').trim(); desc = String(desc || '').trim();
+  const k = sbNorm(term);
+  if (!k || !desc) return;
+  const prev = terms[k];
+  if (!prev || desc.length > prev.desc.length) terms[k] = { term, desc, module: prev ? prev.module : module };
+ };
+ subject.questions.forEach(q => {
+  const exp = String(q.exp || '');
+  if (q.topic === 'Siglas') {
+   const m = exp.match(/^(.+?) = (.+?)\.?$/s);
+   if (m) acrByExp[sbNorm(m[2])] = m[1];
+   return;
+  }
+  if (q.type === 'single') {
+   const m = exp.match(/^([^:\n]{1,90}): ([\s\S]+)$/);
+   if (m) addTerm(m[1], m[2], q.module);
+  } else {
+   exp.split('\n').forEach(line => {
+    const m = line.match(/^•\s*([^:]{1,90}): (.+)$/);
+    if (m) addTerm(m[1], m[2], q.module);
+   });
+  }
+ });
+ // Descripción (tal como sale en las opciones) → concepto
+ const descs = Object.values(terms).map(t => ({ t, text: sbNorm(sbShort(sbMask(t.desc, t.term), 160)) }));
+ const idx = { key, terms, acrByExp, descs };
+ sbWhyCache[subject.id] = idx;
+ return idx;
+}
+
+function sbWrongWhy(subject, q) {
+ if (!subject || !subject.custom || !q) return {};
+ const ix = sbWhyIndex(subject);
+ const modLabel = n => {
+  const full = (subject.moduleNames || {})[n];
+  return full ? full.replace(/^Módulo\s+/, 'Mód. ') : `Mód. ${n}`;
+ };
+ const findTerm = text => ix.terms[sbNorm(text)] || null;
+ const findDesc = text => {
+  const n = sbNorm(String(text).replace(/…$/, ''));
+  if (!n) return null;
+  const hit = ix.descs.find(d => d.text === n) || ix.descs.find(d => n.length >= 30 && (d.text.startsWith(n.slice(0, 60)) || n.startsWith(d.text.slice(0, 60))));
+  return hit ? hit.t : null;
+ };
+ const qText = String(q.q || '');
+ const out = {};
+ if (q.type === 'match') {
+  (q.choices || []).forEach((c, i) => {
+   const t = findTerm(c);
+   if (t) out['c' + i] = `«${t.term}» es: ${sbShort(t.desc, 200)}`;
+  });
+  return out;
+ }
+ const right = new Set(q.ans || []);
+ (q.opts || []).forEach((opt, i) => {
+  if (right.has(i)) return;
+  let why = '';
+  if (q.topic === 'Siglas') {
+   const acr = ix.acrByExp[sbNorm(opt)];
+   if (acr) why = `«${opt}» es lo que significan las siglas ${acr}, no las que te preguntan.`;
+  } else if (q.type === 'multi') {
+   const t = findTerm(opt);
+   if (t) why = t.module !== q.module
+    ? `«${t.term}» no se explica en este módulo, sino en ${modLabel(t.module)}. En tus apuntes: ${sbShort(t.desc, 160)}`
+    : `«${t.term}» es: ${sbShort(t.desc, 180)}`;
+  } else if (/qué describe correctamente/.test(qText)) {
+   const t = findDesc(opt);
+   if (t) why = `Esa descripción corresponde a «${t.term}» (${modLabel(t.module)}), no al concepto por el que te preguntan.`;
+  } else {
+   const t = findTerm(opt);
+   if (t) why = `«${t.term}» es otro concepto de tus apuntes (${modLabel(t.module)}): ${sbShort(t.desc, 180)}`;
+  }
+  if (why) out[String(i)] = why;
+ });
+ return out;
+}
+
 function sbBuildSubject(draft) {
  const a = draft.analysis;
  const name = draft.name.trim().slice(0, 60) || 'Mi asignatura';
@@ -9111,7 +9205,7 @@ function sbEnsureModal() {
  m.innerHTML = `
   <div class="nt-panel" role="dialog" aria-modal="true" aria-labelledby="sb-title">
    <div class="nt-head">
-    <div><h3 id="sb-title">✨ Nueva asignatura desde tus apuntes</h3><p>Beta · Nodo crea los módulos y las preguntas a partir de tus .docx, sin internet</p></div>
+    <div><h3 id="sb-title">✨ Nueva asignatura desde tus apuntes</h3><p>Nodo crea los módulos y las preguntas a partir de tus .docx, sin internet</p></div>
     <div class="nt-head-actions"><button type="button" class="nt-close" onclick="toggleSubjectBuilder(false)" aria-label="Cerrar">✕</button></div>
    </div>
    <div class="sb-body" id="sb-body"></div>
@@ -9310,6 +9404,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
  .dark .sh-go { color: #67e8f9; }
  .sh-del { font-size: .78rem; font-weight: 700; padding: 6px 10px; border-radius: 10px; background: rgba(100,116,139,.12); border: 1px solid rgba(100,116,139,.25); color: inherit; }
  .sh-del:hover, .sh-del:active { border-color: #f43f5e; color: #f43f5e; }
+ .sh-own-btns { display: flex; gap: 6px; }
+ .sh-own-btns .sh-del:first-child:hover, .sh-own-btns .sh-del:first-child:active { border-color: #8b5cf6; color: #8b5cf6; }
  .sh-new { border-style: dashed; border-color: rgba(6,182,212,.55); justify-content: center; }
  .sh-new .sh-ic { font-size: 1.7rem; }
 </style>
@@ -9357,7 +9453,7 @@ function subjectsHomeCardHtml(s, up, cur, goal) {
   </div>
   <div class="sh-foot">
    <span class="sh-go">${seen ? 'Continuar →' : 'Empezar →'}</span>
-   ${s.custom ? `<button type="button" class="sh-del" onclick="event.stopPropagation(); sbDeleteSubject('${sid}')" aria-label="Eliminar ${escapeHtml(s.shortName)}">🗑️ Eliminar</button>` : ''}
+   ${s.custom ? `<span class="sh-own-btns"><button type="button" class="sh-del" onclick="event.stopPropagation(); openSubjectEditor('${sid}')" aria-label="Editar ${escapeHtml(s.shortName)}">✏️ Editar</button><button type="button" class="sh-del" onclick="event.stopPropagation(); sbDeleteSubject('${sid}')" aria-label="Eliminar ${escapeHtml(s.shortName)}">🗑️ Eliminar</button></span>` : ''}
   </div>
  </div>`;
 }
@@ -9391,7 +9487,6 @@ function renderSubjectsHome() {
    ${subjects.map(s => subjectsHomeCardHtml(s, up, cur, goal)).join('')}
    <button type="button" class="sh-card sh-new" onclick="toggleSubjectBuilder(true)">
     <span class="sh-top"><span class="sh-ic">✨</span><span class="sh-name"><b>Nueva asignatura</b><small>Sube tus apuntes en .docx y Nodo crea los módulos y las preguntas</small></span></span>
-    <span class="sh-tags"><span class="sh-tag is-own">Beta</span></span>
    </button>
   </div>
   <div class="home-foot-actions">
@@ -9410,6 +9505,381 @@ function renderSubjectsHome() {
  // Al salir de Inicio para estudiar, la próxima vez que se vuelva a Inicio se ve el de la asignatura
  const baseHide = hideAppHome;
  hideAppHome = function () { appHomeView = 'subject'; return baseHide.apply(this, arguments); };
+})();
+</script>
+<style>
+ /* ---------- Editar una asignatura creada ---------- */
+ #se-modal { position: fixed; inset: 0; z-index: 59; align-items: center; justify-content: center; padding: 16px; background: rgba(2,6,23,.75); backdrop-filter: blur(4px); }
+ #se-modal.hidden { display: none; } #se-modal.flex { display: flex; }
+ #se-modal .nt-panel { max-width: 860px; }
+ .se-body { flex: 1; overflow-y: auto; padding: 18px 20px 24px; }
+ .se-sec { margin-bottom: 20px; }
+ .se-sec > h4 { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .7; margin-bottom: 8px; }
+ .se-in, .se-ta, .se-sel { width: 100%; padding: 9px 11px; border-radius: 12px; border: 1px solid rgba(100,116,139,.4); background: transparent; color: inherit; font-size: .9rem; }
+ .se-sel { width: auto; }
+ .dark .se-sel option { background: #0f172a; }
+ .se-ta { min-height: 70px; resize: vertical; line-height: 1.45; }
+ .se-in:focus, .se-ta:focus, .se-sel:focus { outline: none; border-color: #06b6d4; }
+ .se-mods { display: flex; flex-direction: column; gap: 6px; }
+ .se-mod { display: flex; align-items: center; gap: 8px; }
+ .se-mod .sb-mod-n { min-width: 38px; text-align: center; }
+ .se-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+ .se-tools .se-in { flex: 1; min-width: 160px; width: auto; }
+ .se-list { border: 1px solid rgba(100,116,139,.3); border-radius: 14px; overflow: hidden; }
+ .se-q { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-top: 1px solid rgba(100,116,139,.18); font-size: .86rem; }
+ .se-q:first-child { border-top: 0; }
+ .se-q-txt { flex: 1; min-width: 0; }
+ .se-q-meta { display: block; font-size: .7rem; opacity: .6; margin-bottom: 2px; }
+ .se-q-btns { display: flex; gap: 6px; flex-shrink: 0; }
+ .se-mini { padding: 5px 9px; border-radius: 10px; font-size: .76rem; font-weight: 700; background: rgba(100,116,139,.13); border: 1px solid rgba(100,116,139,.25); color: inherit; white-space: nowrap; }
+ .se-mini:hover { border-color: #06b6d4; }
+ .se-mini.is-danger:hover { border-color: #f43f5e; color: #f43f5e; }
+ .se-opt { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+ .se-opt input[type=radio], .se-opt input[type=checkbox] { width: 20px; height: 20px; flex-shrink: 0; accent-color: #10b981; }
+ .se-opt .se-letter { font-family: ui-monospace, monospace; font-size: .8rem; opacity: .6; width: 16px; }
+ .se-pair { border: 1px dashed rgba(100,116,139,.4); border-radius: 12px; padding: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+ .se-err { color: #f43f5e; font-weight: 700; font-size: .85rem; margin: 6px 0; }
+ .se-note { font-size: .78rem; opacity: .65; margin-top: 4px; }
+ .se-empty { padding: 18px; text-align: center; opacity: .6; font-size: .86rem; }
+</style>
+<script>
+// ---------------------------------------------------------------------------
+// Editar una asignatura creada desde tus apuntes: nombre, icono, nombres de los
+// módulos y sus preguntas (editar enunciado, opciones, respuesta correcta,
+// explicación y pista, o eliminarlas). Se guarda en este dispositivo.
+// ---------------------------------------------------------------------------
+const SE_ICONS = ['📘', '📗', '📕', '📙', '💻', '🖥️', '🔧', '🛠️', '🧩', '🗄️', '📡', '🌐', '🔐', '🛡️', '🧪', '🧠', '📐', '📊', '⚙️', '🔌', '💾', '🧮', '📝', '🎓'];
+let seState = null; // { sid, view: 'main' | 'edit', qid, filterMod, search, name, icon, modNames, err }
+
+function seSubject() { return seState && SUBJECTS_DB[seState.sid]; }
+function seStripNum(t) { return String(t || '').replace(/^\d+\.\s*/, ''); }
+
+function seEnsureModal() {
+ if (document.getElementById('se-modal')) return;
+ const m = document.createElement('div');
+ m.id = 'se-modal';
+ m.className = 'hidden';
+ m.innerHTML = `
+  <div class="nt-panel" role="dialog" aria-modal="true" aria-labelledby="se-title">
+   <div class="nt-head">
+    <div><h3 id="se-title">✏️ Editar asignatura</h3><p id="se-sub"></p></div>
+    <div class="nt-head-actions"><button type="button" class="nt-close" onclick="closeSubjectEditor()" aria-label="Cerrar">✕</button></div>
+   </div>
+   <div class="se-body" id="se-body"></div>
+  </div>`;
+ document.body.appendChild(m);
+}
+
+function openSubjectEditor(sid, qid) {
+ const s = SUBJECTS_DB[sid];
+ if (!s || !s.custom) return;
+ if (typeof sbEnsureStyles === 'function') sbEnsureStyles();
+ seEnsureModal();
+ const modNames = {};
+ for (let n = 1; n <= s.maxAllModule; n++) modNames[n] = String((s.moduleNames || {})[n] || `Módulo ${n}`).replace(/^Módulo\s+\d+:\s*/, '');
+ seState = { sid, view: qid ? 'edit' : 'main', qid: qid || null, filterMod: 'all', search: '', name: s.shortName, icon: s.icon || '📘', modNames, err: '' };
+ const m = document.getElementById('se-modal');
+ m.classList.remove('hidden'); m.classList.add('flex');
+ seRender();
+}
+
+function closeSubjectEditor() {
+ const m = document.getElementById('se-modal');
+ if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+ seState = null;
+}
+function isSubjectEditorOpen() { const m = document.getElementById('se-modal'); return !!(m && !m.classList.contains('hidden')); }
+// Atrás: de editar una pregunta vuelve a la lista; desde la lista cierra
+function seBack() {
+ if (seState && seState.view === 'edit') { seState.view = 'main'; seState.qid = null; seState.err = ''; seRender(); return; }
+ closeSubjectEditor();
+}
+
+function seEditCurrentQuestion() {
+ const cfg = getCurrentSubjectConfig();
+ if (!cfg.custom) return;
+ const st = getState();
+ const qid = st.filteredIds[st.currentIndex];
+ if (qid != null) openSubjectEditor(cfg.id, qid);
+}
+
+function seTypeLabel(q) {
+ if (q.type === 'match') return 'Emparejar';
+ if (q.type === 'multi') return `Elige ${q.ans.length}`;
+ return 'Opción única';
+}
+
+function seRender() {
+ const body = document.getElementById('se-body');
+ const s = seSubject();
+ if (!body || !s) return;
+ document.getElementById('se-sub').textContent = `${s.icon || '📘'} ${s.shortName} · ${s.questions.length} preguntas`;
+ if (seState.view === 'edit') { seRenderQuestion(body, s); return; }
+ const mods = Object.keys(seState.modNames).map(Number);
+ body.innerHTML = `
+  <div class="se-sec">
+   <h4>Nombre e icono</h4>
+   <input id="se-name" class="se-in" maxlength="60" value="${escapeHtml(seState.name)}" oninput="seState.name=this.value" aria-label="Nombre de la asignatura">
+   <div class="sb-icons" style="margin-top:10px">${SE_ICONS.map(ic => `<button type="button" class="sb-ic ${ic === seState.icon ? 'is-on' : ''}" onclick="seState.icon='${ic}'; seRender();" aria-label="Icono ${ic}">${ic}</button>`).join('')}</div>
+  </div>
+  <div class="se-sec">
+   <h4>Nombres de los módulos</h4>
+   <div class="se-mods">${mods.map(n => `<div class="se-mod"><span class="sb-mod-n">M${n}</span><input class="se-in" maxlength="90" value="${escapeHtml(seState.modNames[n])}" oninput="seState.modNames[${n}]=this.value" aria-label="Nombre del módulo ${n}"></div>`).join('')}</div>
+   ${seState.err && seState.errFor === 'main' ? `<div class="se-err">${escapeHtml(seState.err)}</div>` : ''}
+   <div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="nt-btn nt-btn-primary" onclick="seSaveSettings()">💾 Guardar nombre, icono y módulos</button></div>
+  </div>
+  <div class="se-sec">
+   <h4>Preguntas (${s.questions.length})</h4>
+   <div class="se-tools">
+    <select class="se-sel" onchange="seState.filterMod=this.value; seRenderList();" aria-label="Filtrar por módulo">
+     <option value="all">Todos los módulos</option>
+     ${mods.map(n => `<option value="${n}" ${String(seState.filterMod) === String(n) ? 'selected' : ''}>M${n} · ${escapeHtml(seState.modNames[n]).slice(0, 40)}</option>`).join('')}
+    </select>
+    <input class="se-in" type="search" placeholder="Buscar en las preguntas…" value="${escapeHtml(seState.search)}" oninput="seState.search=this.value; seRenderList();" aria-label="Buscar preguntas">
+   </div>
+   <div id="se-list" class="se-list"></div>
+  </div>`;
+ seRenderList();
+}
+
+function seRenderList() {
+ const box = document.getElementById('se-list');
+ const s = seSubject();
+ if (!box || !s) return;
+ const term = sbNorm(seState.search);
+ const list = s.questions.filter(q => {
+  if (seState.filterMod !== 'all' && String(q.module) !== String(seState.filterMod)) return false;
+  if (!term) return true;
+  const hay = sbNorm([q.q, ...(q.opts || []), ...(q.choices || []), ...((q.pairs || []).map(p => p.prompt))].join(' '));
+  return hay.includes(term);
+ });
+ box.innerHTML = list.length ? list.map(q => `
+  <div class="se-q">
+   <div class="se-q-txt"><span class="se-q-meta">Q#${q.id} · M${q.module} · ${seTypeLabel(q)}</span>${escapeHtml(seStripNum(q.q).slice(0, 200))}</div>
+   <div class="se-q-btns">
+    <button type="button" class="se-mini" onclick="seState.view='edit'; seState.qid=${q.id}; seState.err=''; seRender(); document.getElementById('se-body').scrollTop=0;">✏️ Editar</button>
+    <button type="button" class="se-mini is-danger" onclick="seDeleteQuestion(${q.id})" aria-label="Eliminar la pregunta ${q.id}">🗑️</button>
+   </div>
+  </div>`).join('') : '<div class="se-empty">No hay preguntas con ese filtro.</div>';
+}
+
+function seRenderQuestion(body, s) {
+ const q = s.questions.find(x => x.id === seState.qid);
+ if (!q) { seState.view = 'main'; seRender(); return; }
+ const L = i => String.fromCharCode(65 + i);
+ let answersHtml = '';
+ if (q.type === 'single' || q.type === 'multi') {
+  const multi = q.type === 'multi';
+  answersHtml = `
+   <div class="se-sec"><h4>Opciones · marca ${multi ? 'las correctas' : 'la correcta'}</h4>
+    ${q.opts.map((o, i) => `<div class="se-opt">
+      <input type="${multi ? 'checkbox' : 'radio'}" name="se-ok" value="${i}" ${q.ans.includes(i) ? 'checked' : ''} aria-label="Opción ${L(i)} correcta">
+      <span class="se-letter">${L(i)}</span>
+      <input class="se-in se-opt-txt" data-i="${i}" value="${escapeHtml(o)}" aria-label="Texto de la opción ${L(i)}">
+     </div>`).join('')}
+    ${multi ? '<div class="se-note">El número de respuestas que hay que elegir se ajusta solo a las que marques como correctas.</div>' : ''}
+   </div>`;
+ } else if (q.type === 'match') {
+  answersHtml = `
+   <div class="se-sec"><h4>Conceptos para emparejar</h4>
+    ${q.choices.map((c, i) => `<div class="se-opt"><span class="se-letter">${i + 1}</span><input class="se-in se-choice" data-i="${i}" value="${escapeHtml(c)}" oninput="seSyncPairSelects()" aria-label="Concepto ${i + 1}"></div>`).join('')}
+   </div>
+   <div class="se-sec"><h4>Descripciones y su concepto correcto</h4>
+    ${q.pairs.map((p, i) => `<div class="se-pair">
+      <textarea class="se-ta se-prompt" data-i="${i}" aria-label="Descripción ${i + 1}">${escapeHtml(p.prompt)}</textarea>
+      <select class="se-sel se-pair-ans" data-i="${i}" data-cur="${Math.max(0, q.choices.indexOf(p.ans))}" aria-label="Concepto correcto de la descripción ${i + 1}">
+       ${q.choices.map((c, ci) => `<option value="${ci}" ${c === p.ans ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+      </select>
+     </div>`).join('')}
+   </div>`;
+ }
+ body.innerHTML = `
+  <div class="se-sec" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+   <button type="button" class="nt-btn" onclick="seBack()">← Volver a la lista</button>
+   <span class="sb-muted">Q#${q.id} · M${q.module} · ${seTypeLabel(q)}</span>
+  </div>
+  <div class="se-sec"><h4>Enunciado</h4><textarea id="se-q" class="se-ta" style="min-height:90px">${escapeHtml(seStripNum(q.q))}</textarea></div>
+  ${answersHtml}
+  <div class="se-sec"><h4>Explicación (se muestra al corregir)</h4><textarea id="se-exp" class="se-ta">${escapeHtml(q.exp || '')}</textarea></div>
+  <div class="se-sec"><h4>Pista</h4><input id="se-hint" class="se-in" value="${escapeHtml(q.hint || '')}"></div>
+  ${seState.err ? `<div class="se-err">${escapeHtml(seState.err)}</div>` : ''}
+  <div class="sb-actions">
+   <button type="button" class="nt-btn nt-btn-danger" onclick="seDeleteQuestion(${q.id})">🗑️ Eliminar pregunta</button>
+   <button type="button" class="nt-btn" onclick="seBack()">Cancelar</button>
+   <button type="button" class="nt-btn nt-btn-primary" onclick="seSaveQuestion()">💾 Guardar pregunta</button>
+  </div>`;
+}
+
+// Al renombrar un concepto de emparejar, actualiza los desplegables
+function seSyncPairSelects() {
+ const names = Array.from(document.querySelectorAll('#se-body .se-choice')).map(el => el.value);
+ document.querySelectorAll('#se-body .se-pair-ans').forEach(sel => {
+  Array.from(sel.options).forEach((o, i) => { o.textContent = names[i] || `Concepto ${i + 1}`; });
+ });
+}
+
+// Guarda la asignatura en el dispositivo y refresca la app
+function sePersist(s) {
+ s.editedAt = Date.now();
+ const all = sbLoadAll();
+ all[s.id] = s;
+ try { localStorage.setItem(SB_STORE_KEY, JSON.stringify(all)); }
+ catch (e) { showToast('⚠️ No hay espacio para guardar los cambios en este dispositivo.', 6000); return false; }
+ SUBJECTS_DB[s.id] = s;
+ if (typeof sbWhyCache !== 'undefined') delete sbWhyCache[s.id];
+ sbSyncSelects();
+ document.querySelectorAll(`select option[data-custom][value="${s.id}"]`).forEach(o => { o.textContent = `${s.icon} ${s.shortName}`; });
+ saveState();
+ renderCustomHeaderDropdowns();
+ if (getCurrentSubjectConfig().id === s.id) { try { renderAll(); } catch (e) { /* vista sin pregunta */ } }
+ if (typeof isAppHomeOpen === 'function' && isAppHomeOpen()) renderAppHome();
+ return true;
+}
+
+function seSaveSettings() {
+ const s = seSubject();
+ if (!s) return;
+ const name = seState.name.replace(/\s+/g, ' ').trim();
+ seState.errFor = 'main';
+ if (!name) { seState.err = 'La asignatura necesita un nombre.'; seRender(); return; }
+ const empty = Object.keys(seState.modNames).find(n => !String(seState.modNames[n]).trim());
+ if (empty) { seState.err = `El módulo ${empty} necesita un nombre.`; seRender(); return; }
+ seState.err = '';
+ s.shortName = name.length > 28 ? name.slice(0, 27) + '…' : name;
+ s.fullName = `${name} (desde tus apuntes)`;
+ s.icon = seState.icon;
+ Object.keys(seState.modNames).forEach(n => {
+  const v = String(seState.modNames[n]).replace(/\s+/g, ' ').trim();
+  s.moduleNames[n] = `Módulo ${n}: ${v}`;
+  (s.cheatSheet || []).forEach(c => { if (c.mod === `Mód. ${n}`) c.term = v; });
+ });
+ if (sePersist(s)) { seRender(); showToast('✅ Cambios guardados'); }
+}
+
+async function seSaveQuestion() {
+ const s = seSubject();
+ const q = s && s.questions.find(x => x.id === seState.qid);
+ if (!q) return;
+ const fail = msg => { seState.err = msg; seState.errFor = 'edit'; const keep = seCollectDraft(); seRender(); seRestoreDraft(keep); };
+ const text = document.getElementById('se-q').value.trim();
+ if (!text) return fail('El enunciado no puede quedar vacío.');
+ const prefix = (q.q.match(/^\d+\.\s*/) || [''])[0];
+ let next = {};
+ let keyChanged = false;
+ if (q.type === 'single' || q.type === 'multi') {
+  const opts = Array.from(document.querySelectorAll('#se-body .se-opt-txt')).map(el => el.value.replace(/\s+/g, ' ').trim());
+  const ans = Array.from(document.querySelectorAll('#se-body input[name=se-ok]:checked')).map(el => Number(el.value)).sort((a, b) => a - b);
+  if (opts.some(o => !o)) return fail('Ninguna opción puede quedar vacía.');
+  if (new Set(opts.map(sbNorm)).size !== opts.length) return fail('Hay dos opciones iguales.');
+  if (q.type === 'single' && ans.length !== 1) return fail('Marca una opción correcta.');
+  if (q.type === 'multi' && (ans.length < 2 || ans.length >= opts.length)) return fail('Marca al menos dos opciones correctas (y deja alguna incorrecta).');
+  keyChanged = ans.join(',') !== q.ans.slice().sort((a, b) => a - b).join(',');
+  next = { opts, ans };
+  if (q.type === 'multi') {
+   next.select = ans.length;
+   next.q = text.replace(/\(Elige (?:dos|tres|cuatro|\d+)\.?\)/i, `(Elige ${['', '', 'dos', 'tres', 'cuatro'][ans.length] || ans.length}.)`);
+  }
+ } else if (q.type === 'match') {
+  const choices = Array.from(document.querySelectorAll('#se-body .se-choice')).map(el => el.value.replace(/\s+/g, ' ').trim());
+  const prompts = Array.from(document.querySelectorAll('#se-body .se-prompt')).map(el => el.value.replace(/\s+/g, ' ').trim());
+  const picks = Array.from(document.querySelectorAll('#se-body .se-pair-ans')).map(el => Number(el.value));
+  if (choices.some(c => !c)) return fail('Ningún concepto puede quedar vacío.');
+  if (new Set(choices.map(sbNorm)).size !== choices.length) return fail('Hay dos conceptos iguales.');
+  if (prompts.some(p => !p)) return fail('Ninguna descripción puede quedar vacía.');
+  if (new Set(picks).size !== picks.length) return fail('Cada concepto solo puede ir con una descripción.');
+  const oldPicks = q.pairs.map(p => q.choices.indexOf(p.ans));
+  keyChanged = picks.join(',') !== oldPicks.join(',');
+  next = { choices, pairs: prompts.map((p, i) => ({ prompt: p, ans: choices[picks[i]] })) };
+ }
+ const exp = document.getElementById('se-exp').value.trim();
+ const hint = document.getElementById('se-hint').value.trim();
+ // Confirmación antes de cambiar la pregunta o sus respuestas
+ const draft = seCollectDraft();
+ const ok = await showConfirmDialog({
+  title: `¿Seguro que quieres modificar la pregunta Q#${q.id}?`,
+  message: keyChanged
+   ? 'Has cambiado la respuesta correcta. Se guardará la pregunta con sus nuevas respuestas y se reiniciará su progreso (lo que respondiste antes ya no vale).'
+   : 'Se guardarán los cambios en el enunciado, las respuestas, la explicación y la pista de esta pregunta.',
+  confirmText: 'Sí, modificar',
+  danger: keyChanged
+ });
+ if (!ok) { seRestoreDraft(draft); return; }
+ if (!seSubject() || !s.questions.includes(q)) return;
+ Object.assign(q, next);
+ q.q = prefix + (next.q || text);
+ q.exp = exp;
+ q.hint = hint;
+ // Si cambia la respuesta correcta, lo que se respondió antes ya no vale: se reinicia esa pregunta
+ if (keyChanged) seResetQuestionProgress(s.id, [q.id], false);
+ if (!sePersist(s)) return;
+ seState.view = 'main'; seState.qid = null; seState.err = '';
+ seRender();
+ showToast(keyChanged ? '✅ Pregunta guardada · su progreso se ha reiniciado porque cambió la respuesta' : '✅ Pregunta guardada', keyChanged ? 5000 : 2500);
+}
+
+function seCollectDraft() {
+ return Array.from(document.querySelectorAll('#se-body input, #se-body textarea, #se-body select')).map(el => (el.type === 'radio' || el.type === 'checkbox') ? el.checked : el.value);
+}
+function seRestoreDraft(vals) {
+ Array.from(document.querySelectorAll('#se-body input, #se-body textarea, #se-body select')).forEach((el, i) => {
+  if (vals[i] === undefined) return;
+  if (el.type === 'radio' || el.type === 'checkbox') el.checked = vals[i]; else el.value = vals[i];
+ });
+ seSyncPairSelects();
+}
+
+// Quita el rastro de unas preguntas en el progreso y en las sesiones de todos los perfiles
+function seResetQuestionProgress(sid, ids, removed) {
+ const gone = new Set(ids.map(Number));
+ Object.values(appStore.users || {}).forEach(u => {
+  const sp = u.subjects && u.subjects[sid];
+  if (sp) {
+   ids.forEach(id => {
+    if (sp.questionStats) delete sp.questionStats[id];
+    if (removed && sp.trapQuestions) delete sp.trapQuestions[id];
+    if (removed && sp.questionNotes) delete sp.questionNotes[id];
+   });
+  }
+  const ss = u.sessions && u.sessions[sid];
+  if (!ss) return;
+  ['answers', 'checked', 'hintVisible', 'noteOpen', 'shuffledOptMaps'].concat(removed ? ['flagged'] : []).forEach(k => {
+   if (ss[k]) ids.forEach(id => { delete ss[k][id]; });
+  });
+  if (removed) {
+   const curId = Array.isArray(ss.filteredIds) ? ss.filteredIds[ss.currentIndex] : null;
+   ss.sessionIds = (ss.sessionIds || []).filter(id => !gone.has(Number(id)));
+   ss.filteredIds = (ss.filteredIds || []).filter(id => !gone.has(Number(id)));
+   if (!ss.sessionIds.length) { delete u.sessions[sid]; return; }
+   const keep = ss.filteredIds.indexOf(curId);
+   ss.currentIndex = keep >= 0 ? keep : Math.min(ss.currentIndex || 0, Math.max(0, ss.filteredIds.length - 1));
+  }
+ });
+}
+
+async function seDeleteQuestion(qid) {
+ const s = seSubject();
+ const q = s && s.questions.find(x => x.id === qid);
+ if (!q) return;
+ if (s.questions.length <= 1) { showToast('⚠️ La asignatura tiene que conservar al menos una pregunta. Si no la quieres, elimina la asignatura.', 5000); return; }
+ const ok = await showConfirmDialog({ title: `¿Eliminar la pregunta Q#${q.id}?`, message: `«${seStripNum(q.q).slice(0, 160)}»\n\nSe quita de la asignatura junto con su progreso, su nota y sus marcas. No se puede deshacer.`, confirmText: 'Eliminar pregunta' });
+ if (!ok) return;
+ s.questions = s.questions.filter(x => x.id !== qid);
+ seResetQuestionProgress(s.id, [qid], true);
+ if (!sePersist(s)) return;
+ seState.view = 'main'; seState.qid = null; seState.err = '';
+ seRender();
+ showToast(`🗑️ Pregunta Q#${qid} eliminada`);
+}
+
+// Botón «Editar» en la barra de la pregunta: solo en las asignaturas creadas
+(function initSubjectEditor() {
+ const baseRenderAll = renderAll;
+ renderAll = function () {
+  const r = baseRenderAll.apply(this, arguments);
+  const b = document.getElementById('btn-edit-q');
+  if (b) b.classList.toggle('hidden', !getCurrentSubjectConfig().custom);
+  return r;
+ };
 })();
 </script>
 </body>
