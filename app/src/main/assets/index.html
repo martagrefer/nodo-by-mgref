@@ -1240,6 +1240,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
  <svg id="icon-sun" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
  <svg id="icon-moon" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
  </button>
+ <button type="button" id="btn-app-settings" onclick="closeAllHeaderDropdowns(); toggleAppSettingsModal(true);" aria-label="Ajustes de la app" title="Ajustes de la app" class="p-1.5 sm:p-2 rounded-xl transition shrink-0">
+ <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9a3 3 0 100 6 3 3 0 000-6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+ </button>
  </div>
 
  <!-- Row 2 (Mobile full-width grid) / Inline Right (Desktop): Action Buttons -->
@@ -5963,8 +5966,7 @@ function renderCustomHeaderDropdowns() {
  ${isSelected ? '<span class="text-cyan-600 dark:text-cyan-400 font-extrabold text-xs shrink-0">✓</span>' : ''}
  </button>
  `;
- }).join('') + `<button type="button" onclick="closeAllHeaderDropdowns(); toggleSubjectBuilder(true);" class="w-full text-left px-3 py-2.5 rounded-xl transition text-xs font-extrabold text-cyan-700 dark:text-cyan-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-dashed border-cyan-500/40 mt-1">✨ Nueva asignatura desde tus apuntes</button>`
- + `<div class="subj-dd-foot"><button type="button" onclick="closeAllHeaderDropdowns(); toggleAppSettingsModal(true);" class="w-full text-left px-3 py-2.5 rounded-xl transition text-xs font-semibold flex items-center gap-2 hover:bg-slate-100 dark:hover:bg-slate-800/80">${ni('gear')} ${IS_ANDROID_APP ? 'Ajustes de la app' : 'Ajustes'}</button></div>`;
+ }).join('') + `<button type="button" onclick="closeAllHeaderDropdowns(); toggleSubjectBuilder(true);" class="w-full text-left px-3 py-2.5 rounded-xl transition text-xs font-extrabold text-cyan-700 dark:text-cyan-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-dashed border-cyan-500/40 mt-1">✨ Nueva asignatura desde tus apuntes</button>`;
  }
 
  const uAvatar = document.getElementById('header-user-avatar');
@@ -12164,10 +12166,18 @@ header.sticky{overflow:visible !important}
 #subject-dropdown-wrapper{z-index:60}
 #subject-dropdown-menu,#user-dropdown-menu{background:var(--opt) !important;border-color:var(--pN-200) !important}
 html.dark #subject-dropdown-menu,html.dark #user-dropdown-menu{background:var(--pN-900) !important;border-color:var(--pN-700) !important}
-#subject-dropdown-menu .subj-dd-foot{margin-top:6px;padding-top:6px;border-top:1px solid var(--pN-200)}
-html.dark #subject-dropdown-menu .subj-dd-foot{border-top-color:var(--pN-700)}
-#subject-dropdown-menu .subj-dd-foot .ni{width:16px;height:16px;color:var(--pA-600)}
-html.dark #subject-dropdown-menu .subj-dd-foot .ni{color:var(--pA-400)}
+/* Ajustes de la app, junto al botón de modo claro/oscuro */
+#btn-app-settings{background:transparent !important;border:1px solid var(--pN-300) !important;color:var(--pN-600)}
+html.dark #btn-app-settings{border-color:var(--pN-700) !important;color:var(--pA-400)}
+/* Móvil: con el engranaje en la fila, se quitan el icono de marca y el nombre y la flecha del perfil (queda la inicial)
+   y el nombre de la asignatura puede ocupar dos líneas, para que se lea */
+@media (max-width:480px){
+ header.sticky #brand-icon,header.sticky #header-user-name,header.sticky #user-dropdown-chevron{display:none !important}
+ header.sticky #subject-selector{padding-left:8px !important;padding-right:8px !important}
+ header.sticky #subject-selector-label{font-size:.84rem !important;line-height:1.12 !important}
+}
+/* Nombres largos de asignatura (p. ej. «Administración de Sistemas Operativos»): dos líneas antes que cortarse */
+header.sticky #subject-selector-label{white-space:normal !important;display:-webkit-box !important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15 !important;overflow:hidden}
 #filter-subbar{margin:0 8px !important}
 @media (max-width:639px){header.sticky{margin:6px 6px 0 !important;top:6px !important;border-radius:10px 10px 0 0 !important}#filter-subbar{margin:0 6px !important}}
 
@@ -12247,8 +12257,6 @@ html.dark #res-module-breakdown > div{border-bottom-color:var(--pN-700) !importa
  header.sticky:has(#timer-badge.flex) #timer-badge > svg{display:none !important}
  header.sticky:has(#timer-badge.flex) #timer-badge{padding-left:6px !important;padding-right:6px !important}
  header.sticky:has(#timer-badge.flex) #subject-selector{padding-left:8px !important;padding-right:8px !important}
- /* Nodo: los nombres largos (p. ej. «Administración de Sistemas Operativos») pasan a dos líneas en vez de cortarse */
- header.sticky:has(#timer-badge.flex) #subject-selector-label{white-space:normal !important;display:-webkit-box !important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15 !important;font-size:.95rem !important}
 }
 /* Glosario: entradas con filetes (sin tarjetas), término en Literata y bloques como rótulos de acento */
 .gl-item{border:0 !important;border-bottom:1px solid rgba(var(--pN-500r),.25) !important;border-radius:0 !important;padding:12px 2px !important;margin-bottom:0 !important}
