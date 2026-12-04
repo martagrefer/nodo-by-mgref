@@ -4,12 +4,16 @@ App Android de estudio para ASIR: practica tipo test, simulacros con reloj, repa
 
 Hecha por Marta Gregoris ([@martagrefer](https://github.com/martagrefer)).
 
-## Asignaturas
-- **ASO (Administración de Sistemas Operativos):** banco de preguntas propio, redactado a partir de mis apuntes de clase
+## Asignaturas de prueba
+Nodo trae tres asignaturas **de prueba** para que se vea cómo queda una asignatura completa. Cada persona crea después las suyas con sus apuntes.
+- **Administración de Sistemas Operativos:** asignatura básica, con banco de preguntas propio redactado a partir de mis apuntes de clase
   (CPD, RAID, Windows Server, Active Directory, LDAP, FSMO, DHCP, GPO, perfiles y DNS).
-- **Seguridad y Alta Disponibilidad (2º):** 150 preguntas propias (enunciados en inglés, pistas en español) en 28 módulos, con chuletas.
-- **Introducción a las Redes (1º):** 150 preguntas propias sobre OSI, Ethernet, IPv4/IPv6, subnetting, ICMP, transporte,
-  aplicación y configuración básica de routers y switches, con chuletas.
+- **CCNA1:** para preparar la certificación de Cisco. 150 preguntas propias sobre OSI, Ethernet, IPv4/IPv6, subnetting, ICMP,
+  transporte, aplicación y configuración básica de routers y switches, con chuletas.
+- **CyberOps Associate:** para preparar la certificación de Cisco. 150 preguntas propias (enunciados en inglés, pistas en español) en 28 módulos, con chuletas.
+
+> **Derechos de autor:** no importes en Nodo material de Cisco con derechos de autor (temarios, presentaciones, exámenes o preguntas oficiales).
+> Usa solo tus propios apuntes.
 
 ## Funciones
 - Modo práctica con corrección al momento y explicación de por qué cada opción incorrecta no es la buena.
@@ -20,10 +24,13 @@ Hecha por Marta Gregoris ([@martagrefer](https://github.com/martagrefer)).
   y desde la pista de cada pregunta puedes abrir los apuntes de su tema. Se guardan solo en el dispositivo.
   Cada apunte nuevo amplía las chuletas y el glosario (y, en tus asignaturas propias, también las preguntas).
 - **Glosario** de términos y siglas por asignatura, con buscador, y exportación/importación en `.md`.
-- **Planificación del examen:** fecha, cuenta atrás, temas estudiados (se marcan solos al llegar al 75 %) y reparto por semanas.
-- 10 paletas de colores, en modo claro y oscuro, y desplegables con el diseño de la app.
+- **Planificación del examen:** fecha, cuenta atrás, temas estudiados (se marcan solos cuando aciertas todas sus preguntas al menos 2 veces) y reparto por semanas.
+- Aspecto «cuaderno de estudio» (Literata + Inter, iconos de línea), 10 paletas de colores en modo claro («papel») y oscuro, y desplegables con el diseño de la app.
+- **Ajustes de la asignatura** en todas las asignaturas: nombre e icono, editar preguntas y respuestas, y ampliar glosario y preguntas a partir del temario
+  (en las asignaturas de prueba los cambios se guardan en el dispositivo como una capa encima del banco original y se pueden deshacer).
 - Perfiles independientes: cada persona crea el suyo y lleva su propio progreso.
 - Copia automática al salir de la app (`Descargas/NodoByMGref/Copias automaticas`) y exportación/importación en `.json`.
+- Copia interna de la «última copia buena» del progreso en el almacenamiento privado de la app: si el guardado principal se daña, se recupera sola.
 - Accesos directos del icono: Plan de hoy, Mis fallos y Simulacro 50.
 - Actualizaciones desde la propia app (lee la última Release de este repositorio).
 - **Nueva asignatura desde tus apuntes:** sube uno o varios `.docx` o `.pdf` y Nodo crea la asignatura con sus módulos
