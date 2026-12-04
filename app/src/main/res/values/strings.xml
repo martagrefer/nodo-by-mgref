@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nodo by MGref</string>
+    <string name="app_name">Nodo</string>
     <!-- Repositorio de GitHub donde se publican las versiones (Releases) con la APK. Formato: usuario/repositorio -->
     <string name="update_repo" translatable="false">martagrefer/nodo-by-mgref</string>
     <string name="shortcut_plan_short">Plan de hoy</string>

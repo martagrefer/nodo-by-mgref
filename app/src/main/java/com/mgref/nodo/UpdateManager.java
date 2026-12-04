@@ -132,7 +132,7 @@ final class UpdateManager {
     /** Descarga la APK con el gestor de descargas y, al terminar, abre el instalador de Android. */
     void download(String url, String version) {
         if (Build.VERSION.SDK_INT >= 26 && !activity.getPackageManager().canRequestPackageInstalls()) {
-            toast("Permite \"Instalar apps desconocidas\" para Nodo by MGref y vuelve a pulsar Descargar.");
+            toast("Permite \"Instalar apps desconocidas\" para Nodo y vuelve a pulsar Descargar.");
             try {
                 activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         Uri.parse("package:" + activity.getPackageName())));
@@ -143,7 +143,7 @@ final class UpdateManager {
             DownloadManager dm = (DownloadManager) activity.getSystemService(Context.DOWNLOAD_SERVICE);
             String fileName = "NodoByMGref-v" + version.replaceAll("[^0-9A-Za-z._-]", "") + ".apk";
             DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url))
-                    .setTitle("Nodo by MGref " + version)
+                    .setTitle("Nodo " + version)
                     .setDescription("Descargando la actualización…")
                     .setMimeType("application/vnd.android.package-archive")
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)

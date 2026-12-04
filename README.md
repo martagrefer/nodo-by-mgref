@@ -1,6 +1,6 @@
-# Nodo by MGref
+# Nodo
 
-App Android de estudio para ASIR: practica tipo test, simulacros con reloj, repaso de fallos, plan diario por temas, chuletas y tus propios apuntes ordenados por temas.
+App Android para estudiar cualquier asignatura, de cualquier curso, grado o carrera, con tus propios apuntes: practica tipo test, simulacros con reloj, repaso de fallos, plan diario por temas, chuletas y tus propios apuntes ordenados por temas.
 
 Hecha por Marta Gregoris ([@martagrefer](https://github.com/martagrefer)).
 

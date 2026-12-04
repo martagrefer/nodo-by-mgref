@@ -167,7 +167,7 @@ const PREVIEW_BRIDGE_JS = String.raw`(function () {
   function loadPreviewState() {
     var def = {
       reminder: { enabled: false, hour: 17, minute: 0 },
-      planSummary: 'Repasa unos minutos tu plan de hoy en Nodo by MGref',
+      planSummary: 'Repasa unos minutos tu plan de hoy en Nodo',
       lastUpdateCheck: 0
     };
     try {
@@ -562,7 +562,7 @@ const PREVIEW_BRIDGE_JS = String.raw`(function () {
     var notifTop = document.createElement('div');
     notifTop.className = 'notif-top';
     var notifApp = document.createElement('span');
-    notifApp.textContent = 'Nodo by MGref · Recordatorio diario';
+    notifApp.textContent = 'Nodo · Recordatorio diario';
     var notifTime = document.createElement('span');
     notifTop.appendChild(notifApp);
     notifTop.appendChild(notifTime);
@@ -997,5 +997,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Nodo by MGref web preview running at http://${HOST}:${PORT}`);
+  console.log(`Nodo web preview running at http://${HOST}:${PORT}`);
 });

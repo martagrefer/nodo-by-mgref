@@ -28,7 +28,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (!ReminderScheduler.prefs(c).getBoolean(ReminderScheduler.KEY_ENABLED, false)) return;
         ReminderScheduler.ensureChannel(c);
         String plan = ReminderScheduler.prefs(c).getString(ReminderScheduler.KEY_PLAN,
-                "Repasa unos minutos tu plan de hoy en Nodo by MGref");
+                "Repasa unos minutos tu plan de hoy en Nodo");
 
         Intent open = new Intent(c, MainActivity.class)
                 .setAction(MainActivity.ACTION_PLAN)

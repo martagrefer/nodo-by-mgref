@@ -64,7 +64,7 @@ public class UpdateCheckReceiver extends BroadcastReceiver {
             if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
                 NotificationChannel ch = new NotificationChannel(
                         CHANNEL_ID, "Actualizaciones de la app", NotificationManager.IMPORTANCE_DEFAULT);
-                ch.setDescription("Aviso cuando hay una versión nueva de Nodo by MGref");
+                ch.setDescription("Aviso cuando hay una versión nueva de Nodo");
                 nm.createNotificationChannel(ch);
             }
         }
@@ -93,7 +93,7 @@ public class UpdateCheckReceiver extends BroadcastReceiver {
                 ? new Notification.Builder(c, CHANNEL_ID)
                 : new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(head.isEmpty() ? "⬆️ Nueva actualización de Nodo by MGref" : head)
+                .setContentTitle(head.isEmpty() ? "⬆️ Nueva actualización de Nodo" : head)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setContentIntent(pi)

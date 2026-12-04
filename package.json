@@ -3,7 +3,7 @@
   "version": "2.2.0",
   "private": true,
   "type": "module",
-  "description": "Web preview server for Nodo by MGref serving app/src/main/assets/index.html",
+  "description": "Web preview server for Nodo serving app/src/main/assets/index.html",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js"
