@@ -1,0 +1,3546 @@
+{
+ "id": "sad",
+ "shortName": "CyberOps Associate",
+ "fullName": "CyberOps Associate",
+ "icon": "🛡️",
+ "hasStudiedScopeToggle": false,
+ "defaultMaxModule": 28,
+ "maxAllModule": 28,
+ "moduleNames": {
+  "1": "Módulo 1: El peligro — Threat Actors (actores de amenazas) y Datos",
+  "2": "Módulo 2: Luchadores contra el cibercrimen (SOC)",
+  "3": "Módulo 3: El sistema operativo Windows",
+  "4": "Módulo 4: Visión general de Linux",
+  "5": "Módulo 5: Protocolos de red (Network Protocols)",
+  "6": "Módulo 6: Ethernet e Internet Protocol (IP)",
+  "7": "Módulo 7: Verificación de conectividad (Connectivity Verification)",
+  "8": "Módulo 8: Address Resolution Protocol (ARP)",
+  "9": "Módulo 9: La capa de transporte (Transport Layer)",
+  "10": "Módulo 10: Servicios de red (Network Services)",
+  "11": "Módulo 11: Dispositivos de comunicación de red",
+  "12": "Módulo 12: Infraestructura de seguridad de red",
+  "13": "Módulo 13: Atacantes y sus herramientas",
+  "14": "Módulo 14: Amenazas y ataques comunes",
+  "15": "Módulo 15: Monitorización de red y herramientas",
+  "16": "Módulo 16: Atacando los cimientos (IP / ICMP / TCP / UDP)",
+  "17": "Módulo 17: Atacando lo que hacemos (DNS / DHCP / HTTP / SQLi)",
+  "18": "Módulo 18: Comprendiendo la defensa (Defense-in-Depth & Políticas)",
+  "19": "Módulo 19: Control de acceso (Access Control & AAA)",
+  "20": "Módulo 20: Inteligencia de amenazas (Threat Intelligence)",
+  "21": "Módulo 21: Criptografía y PKI",
+  "22": "Módulo 22: Protección de puntos finales (Endpoint Protection)",
+  "23": "Módulo 23: Evaluación de vulnerabilidades en endpoints",
+  "24": "Módulo 24: Tecnologías y protocolos (NTP, DNS, NAT, Tor)",
+  "25": "Módulo 25: Datos de seguridad de red (NSM)",
+  "26": "Módulo 26: Evaluación de alertas (Security Onion / Sguil)",
+  "27": "Módulo 27: Trabajo con datos de seguridad de red (Elastic Stack)",
+  "28": "Módulo 28: Análisis forense digital y respuesta a incidentes"
+ },
+ "questions": [
+  {
+   "id": 1,
+   "type": "single",
+   "q": "1. A traveler connects a laptop to an unencrypted public Wi-Fi hotspot named 'Airport_Free_WiFi' set up by an attacker near the boarding gate, allowing the attacker to intercept session credentials. Which attack scenario does this represent?",
+   "opts": [
+    "SQL injection attack",
+    "Buffer overflow attack",
+    "ICMP amplification attack",
+    "Evil twin attack"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 1.1.1: An evil twin is a fraudulent wireless access point (rogue hotspot) configured with the same SSID as a legitimate public network to trick users into connecting so the attacker can intercept traffic and credentials.",
+   "module": 1,
+   "topic": "1.1.1",
+   "hint": "Apuntes Mód. 1 (Historias de combate - Evil Twin): Un punto de acceso falso (rogue hotspot) copia exactamente el SSID de una red pública legítima para interceptar credenciales."
+  },
+  {
+   "id": 2,
+   "type": "multi",
+   "select": 2,
+   "q": "2. Which two practices are recommended to reduce security risks introduced by Internet of Things (IoT) devices on a network? (Choose two.)",
+   "opts": [
+    "Purchase only devices whose firmware supports security patching when vulnerabilities are discovered.",
+    "Disable automatic updates and retain factory default credentials for remote troubleshooting.",
+    "Expose the IoT web management interface directly to the public Internet.",
+    "Keep the devices updated with the latest manufacturer firmware releases.",
+    "Connect all IoT sensors directly to the same flat LAN segment as financial servers."
+   ],
+   "ans": [
+    0,
+    3
+   ],
+   "exp": "Topic 1.2.2: IoT devices often ship with weak default settings or unpatchable firmware. Organizations should select devices that support firmware security patches and keep them updated with the latest manufacturer software.",
+   "module": 1,
+   "topic": "1.2.2",
+   "hint": "Apuntes Mód. 1 (IoT y Botnets): Adquirir únicamente dispositivos cuyo firmware permita parches de seguridad y mantenerlos actualizados con la última versión del fabricante."
+  },
+  {
+   "id": 3,
+   "type": "match",
+   "q": "3. Match each sensitive data category with its description.",
+   "choices": [
+    "Personal Security Information (PSI)",
+    "Personally Identifiable Information (PII)",
+    "Protected Health Information (PHI)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Data that uniquely identifies an individual, such as full name, national ID number, birth date, or bank account details",
+     "ans": "Personally Identifiable Information (PII)"
+    },
+    {
+     "prompt": "A critical subset of personal data covering medical records and clinical history, strictly regulated by laws such as HIPAA or GDPR",
+     "ans": "Protected Health Information (PHI)"
+    },
+    {
+     "prompt": "Authentication credentials including usernames, passwords, security tokens, and recovery questions",
+     "ans": "Personal Security Information (PSI)"
+    }
+   ],
+   "exp": "Topic 1.3.1: PII identifies a natural person, PHI protects immutable medical records (HIPAA/GDPR), and PSI comprises login credentials and authentication secrets.",
+   "module": 1,
+   "topic": "1.3.1",
+   "hint": "Apuntes Mód. 1 (La tríada PII, PHI y PSI): PII = identidad personal; PHI = historial médico (HIPAA/RGPD); PSI = credenciales de acceso (usuarios, contraseñas, tokens)."
+  },
+  {
+   "id": 4,
+   "type": "single",
+   "q": "4. Which category of threat actor is motivated primarily by political or social causes and commonly defaces websites or launches DDoS campaigns to publicize a protest?",
+   "opts": [
+    "Vulnerability brokers",
+    "White hat auditors",
+    "Script kiddies",
+    "Hacktivists"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 1.2.1: Hacktivists are motivated by political or social agendas and use techniques such as data leaks, website defacement, and DDoS attacks to draw attention to their cause.",
+   "module": 1,
+   "topic": "1.2.1",
+   "hint": "Apuntes Mód. 1 (Threat Actors): Los hacktivistas tienen motivación política o social y recurren a filtraciones o ataques DDoS para visibilizar una protesta."
+  },
+  {
+   "id": 5,
+   "type": "single",
+   "q": "5. How did the Stuxnet worm manage to infiltrate and sabotage programmable logic controllers (PLCs) in an air-gapped industrial facility?",
+   "opts": [
+    "It spread via infected USB flash drives carried into the facility by external contractors and falsified telemetry readings while damaging centrifuges.",
+    "It sent phishing emails containing macro-enabled spreadsheets to the plant's accounting team.",
+    "It exploited an unauthenticated Telnet port exposed directly on the facility's public web server.",
+    "It performed an ARP cache poisoning attack from an adjacent public coffee shop Wi-Fi."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 1.1.3: Stuxnet jumped air-gapped networks via infected USB drives, targeted Windows and Siemens Step 7 software, altered PLC centrifuge speeds, and spoofed telemetry so operators saw normal readings.",
+   "module": 1,
+   "topic": "1.1.3",
+   "hint": "Apuntes Mód. 1 (Stuxnet): Entró en redes aisladas (air-gapped) mediante memorias USB infectadas, atacó Siemens Step 7 / PLCs y falsificó la telemetría de los monitores."
+  },
+  {
+   "id": 6,
+   "type": "match",
+   "q": "6. Match each Security Operations Center (SOC) role with its primary responsibility.",
+   "choices": [
+    "SOC Manager",
+    "Tier 3 Threat Hunter / SME",
+    "Tier 2 Incident Responder",
+    "Tier 1 Alert Analyst"
+   ],
+   "pairs": [
+    {
+     "prompt": "Monitors alert queues in real time, filters out false positives, opens tickets, and escalates complex events",
+     "ans": "Tier 1 Alert Analyst"
+    },
+    {
+     "prompt": "Conducts deep-dive investigations on escalated tickets, scopes the attack, and executes containment and remediation",
+     "ans": "Tier 2 Incident Responder"
+    },
+    {
+     "prompt": "Proactively searches for stealthy intruders already inside the network and performs malware reverse engineering",
+     "ans": "Tier 3 Threat Hunter / SME"
+    },
+    {
+     "prompt": "Oversees SOC staffing, budgets, operational resources, and communication with executive leadership",
+     "ans": "SOC Manager"
+    }
+   ],
+   "exp": "Topic 2.1.1: Tier 1 handles triage and alert monitoring; Tier 2 performs incident response and containment; Tier 3 conducts proactive threat hunting; SOC Manager handles governance and resources.",
+   "module": 2,
+   "topic": "2.1.1",
+   "hint": "Apuntes Mód. 2 (Jerarquía SOC): Tier 1 = triaje de alertas; Tier 2 = respuesta y contención; Tier 3 = caza proactiva de amenazas; SOC Manager = gestión y presupuesto."
+  },
+  {
+   "id": 7,
+   "type": "single",
+   "q": "7. What is the primary role of a SOAR (Security Orchestration, Automation, and Response) platform in a modern SOC?",
+   "opts": [
+    "It stores raw physical hard drive images in offline vaults for long-term legal archiving.",
+    "It executes automated workflows and playbooks across integrated security tools via APIs to handle routine alerts and reduce analyst alert fatigue.",
+    "It manually generates SSL certificates for internal web servers without using a Certificate Authority.",
+    "It replaces all network firewalls and switches with a single passive optical network tap."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 2.1.2: SOAR connects heterogeneous tools through APIs and automated playbooks/runbooks to enrich alerts and execute repetitive containment actions automatically, combating alert fatigue.",
+   "module": 2,
+   "topic": "2.1.2",
+   "hint": "Apuntes Mód. 2 (SIEM y SOAR): SOAR automatiza flujos de trabajo mediante playbooks conectados por APIs para responder al instante y evitar la fatiga de alertas."
+  },
+  {
+   "id": 8,
+   "type": "match",
+   "q": "8. Match each SOC operational metric with what it measures.",
+   "choices": [
+    "MTTD (Mean Time to Detect)",
+    "MTTC (Mean Time to Contain)",
+    "MTTR (Mean Time to Respond)",
+    "Dwell Time"
+   ],
+   "pairs": [
+    {
+     "prompt": "Total elapsed time an attacker remains undetected inside a network from initial compromise until eradication",
+     "ans": "Dwell Time"
+    },
+    {
+     "prompt": "Average time required by SOC personnel to identify that a valid security incident has occurred",
+     "ans": "MTTD (Mean Time to Detect)"
+    },
+    {
+     "prompt": "Average time needed to isolate an incident and prevent it from causing further damage to systems",
+     "ans": "MTTC (Mean Time to Contain)"
+    },
+    {
+     "prompt": "Average time required to completely stop, remediate, and recover from a security incident",
+     "ans": "MTTR (Mean Time to Respond)"
+    }
+   ],
+   "exp": "Topic 2.2.1: Dwell Time measures total intruder presence; MTTD measures detection speed; MTTC measures isolation/containment speed; MTTR measures full remediation time.",
+   "module": 2,
+   "topic": "2.2.1",
+   "hint": "Apuntes Mód. 2 (El reloj del SOC): Dwell Time = permanencia total; MTTD = detección; MTTC = contención/aislamiento; MTTR = remediación completa."
+  },
+  {
+   "id": 9,
+   "type": "single",
+   "q": "9. How does the DevSecOps methodology change the traditional software development lifecycle?",
+   "opts": [
+    "It restricts security responsibilities exclusively to external auditors after an application has been breached.",
+    "It integrates automated security checks and shared security responsibility from the very beginning of development rather than treating security as a final gate before production.",
+    "It removes all automated testing so developers can deploy code directly to production servers without review.",
+    "It prohibits the use of scripting languages such as Python in continuous integration pipelines."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 2.2.2: DevSecOps embeds security into every stage of development and operations using automated security checks rather than delaying security reviews until right before release.",
+   "module": 2,
+   "topic": "2.2.2",
+   "hint": "Apuntes Mód. 2 (DevSecOps): Une Desarrollo, Seguridad y Operaciones integrando pruebas automáticas de seguridad desde la primera fase del ciclo de vida."
+  },
+  {
+   "id": 10,
+   "type": "single",
+   "q": "10. An enterprise service guarantees 'four nines' (99.99%) annual availability. Approximately how much total downtime per year does this SLA permit?",
+   "opts": [
+    "About 5.25 minutes per year",
+    "About 8.76 hours per year",
+    "About 52.56 minutes per year",
+    "About 24 hours per year"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 2.2.3: Out of 525,600 minutes in a year, 99.99% uptime allows 0.01% downtime (52.56 minutes/year). By comparison, 99.9% allows ~8.76 hours and 99.999% allows ~5.25 minutes.",
+   "module": 2,
+   "topic": "2.2.3",
+   "hint": "Apuntes Mód. 2 (Alta Disponibilidad): 99.9% = 8,76 h/año; 99.99% ('cuatro nueves') = 52,56 min/año; 99.999% ('cinco nueves') = 5,25 min/año."
+  },
+  {
+   "id": 11,
+   "type": "multi",
+   "select": 2,
+   "q": "11. Which two technical skills are highlighted as essential for a SOC analyst working in defensive cybersecurity? (Choose two.)",
+   "opts": [
+    "Writing 16-bit MS-DOS CONFIG.SYS drivers for single-tasking terminals.",
+    "Proficiency in Linux command-line navigation and file systems, as most SOC sensors and monitoring tools run on Linux.",
+    "Designing custom analog telephone switching hardware for phreaking audits.",
+    "Scripting with Python to parse large log volumes, interact with security APIs, and automate tasks.",
+    "Manually soldering fiber-optic transceivers inside Tier 1 ISP PoPs."
+   ],
+   "ans": [
+    1,
+    3
+   ],
+   "exp": "Topic 2.3.2: Linux CLI proficiency and Python scripting (for log analysis, API integration, and SDN automation) are core technical skills for SOC defenders.",
+   "module": 2,
+   "topic": "2.3.2",
+   "hint": "Apuntes Mód. 2 (Arsenal técnico): Dominar entornos Linux por terminal y programar en Python para analizar logs masivos e interactuar con APIs."
+  },
+  {
+   "id": 12,
+   "type": "single",
+   "q": "12. What happens in Windows NT architecture when an unhandled exception occurs inside a Kernel Mode driver versus a User Mode application?",
+   "opts": [
+    "The Hardware Abstraction Layer (HAL) automatically converts the faulty driver into a 16-bit MS-DOS process.",
+    "A User Mode crash triggers a BSOD, whereas a Kernel Mode driver restarts silently without affecting running processes.",
+    "A Kernel Mode crash triggers a system-wide Blue Screen of Death (BSOD), whereas a User Mode crash terminates only the isolated application.",
+    "Both modes share direct physical RAM pointers, so any application error corrupts the Windows Registry."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 3.1.5: User Mode processes run in isolated virtual address spaces; if they crash, Windows terminates them safely. Kernel Mode has unrestricted hardware/memory access, so an unhandled fault halts the OS with a BSOD.",
+   "module": 3,
+   "topic": "3.1.5",
+   "hint": "Apuntes Mód. 3 (User Mode vs Kernel Mode): Un fallo en Modo Usuario cierra solo la app; un fallo no controlado en Modo Núcleo provoca un BSOD."
+  },
+  {
+   "id": 13,
+   "type": "single",
+   "q": "13. A forensic analyst suspects that malware has hidden an executable payload inside an Alternate Data Stream (ADS) attached to an innocent-looking text file on an NTFS drive. Which Windows command reveals all $DATA streams attached to files in a directory?",
+   "opts": [
+    "ipconfig /displaydns",
+    "netstat -ano",
+    "dir /r",
+    "msconfig.exe"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 3.1.7: Standard 'dir' displays only the primary $DATA stream size, hiding Alternate Data Streams. Running 'dir /r' lists all alternate data streams associated with NTFS files.",
+   "module": 3,
+   "topic": "3.1.7",
+   "hint": "Apuntes Mód. 3 (ADS - Alternate Data Streams): En particiones NTFS, 'dir /r' desvela los flujos de datos alternativos ocultos tras dos puntos (:)."
+  },
+  {
+   "id": 14,
+   "type": "single",
+   "q": "14. During the Windows boot sequence, which component verifies Kernel Mode Code Signing (KMCS) to ensure critical drivers are digitally signed before loading the kernel?",
+   "opts": [
+    "Taskmgr.exe",
+    "Winload.exe",
+    "Explorer.exe",
+    "Winresume.exe"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 3.1.8: On a cold boot, Bootmgr.exe invokes Winload.exe, which loads core drivers into RAM and enforces KMCS (Kernel Mode Code Signing) before passing control to Ntoskrnl.exe.",
+   "module": 3,
+   "topic": "3.1.8",
+   "hint": "Apuntes Mód. 3 (Secuencia de arranque): Winload.exe carga los controladores básicos y ejecuta la comprobación KMCS antes de lanzar Ntoskrnl.exe."
+  },
+  {
+   "id": 15,
+   "type": "single",
+   "q": "15. Why do security analysts use the command 'netstat -abno' from an elevated Windows command prompt during incident triage?",
+   "opts": [
+    "To display the four MACE forensic timestamps stored inside the NTFS Master File Table",
+    "To flush the local DNS resolver cache and renew all DHCPv4 leases",
+    "To list all active connections and listening ports in numeric format along with each connection's PID and owning executable name",
+    "To force an immediate offline Windows Defender scan before the kernel loads"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 3.2.1: '-a' shows all active connections and listening ports, '-b' shows the executable name (requires Admin), '-n' displays numeric IPs/ports, and '-o' displays the owning Process ID (PID).",
+   "module": 3,
+   "topic": "3.2.1",
+   "hint": "Apuntes Mód. 3 (netstat): -a (todas/escucha), -b (ejecutable, requiere Admin), -n (numérico), -o (PID del proceso)."
+  },
+  {
+   "id": 16,
+   "type": "multi",
+   "select": 2,
+   "q": "16. When investigating a potential brute-force login attack in the Windows Event Viewer Security log, which two Event IDs distinguish failed login attempts from successful logins? (Choose two.)",
+   "opts": [
+    "Event ID 4625 indicates a failed logon attempt (Logon Failure).",
+    "Event ID 1000 indicates a successful RDP session termination.",
+    "Event ID 8080 indicates a Windows Firewall profile switch to Public.",
+    "Event ID 514 indicates a syslog forwarding timeout.",
+    "Event ID 4624 indicates a successful logon (Logon Success)."
+   ],
+   "ans": [
+    0,
+    4
+   ],
+   "exp": "Topic 3.2.2: In the Windows Security log, Event ID 4625 records failed logon attempts and Event ID 4624 records successful logons. A spike of 4625 events followed by a 4624 often signals a successful brute-force attack.",
+   "module": 3,
+   "topic": "3.2.2",
+   "hint": "Apuntes Mód. 3 (Event Viewer - Códigos mágicos): Event ID 4624 = Inicio de sesión exitoso; Event ID 4625 = Intento de inicio de sesión fallido."
+  },
+  {
+   "id": 17,
+   "type": "single",
+   "q": "17. Which Windows Defender scan mode restarts the computer into a trusted pre-boot environment (WinPE) to remove persistent rootkits that hook kernel drivers during normal OS startup?",
+   "opts": [
+    "Windows Defender Offline scan",
+    "Netstat listening port scan",
+    "Quick scan",
+    "Active hours deferred scan"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 3.2.5: Windows Defender Offline reboots the system into WinPE before the main Windows kernel and malicious rootkit drivers load, allowing safe disinfection.",
+   "module": 3,
+   "topic": "3.2.5",
+   "hint": "Apuntes Mód. 3 (Windows Defender): El examen sin conexión (Offline scan) reinicia en WinPE antes de que cargue el SO normal para eliminar rootkits persistentes."
+  },
+  {
+   "id": 18,
+   "type": "single",
+   "q": "18. When a user types a command name such as 'grep' in a Linux shell without specifying a directory path, how does the shell locate the executable binary?",
+   "opts": [
+    "It searches sequentially through the directories listed in the $PATH environment variable.",
+    "It broadcasts an ARP request across the local subnet for the binary's inode.",
+    "It scans every sector of /dev/sda1 starting from the Master Boot Record.",
+    "It queries the local HKEY_LOCAL_MACHINE registry hive."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 4.1.2: The Linux shell searches the colon-separated list of directories stored in the $PATH environment variable (such as /usr/bin and /bin) to locate commands.",
+   "module": 4,
+   "topic": "4.1.2",
+   "hint": "Apuntes Mód. 4 (La Shell y $PATH): La shell consulta la lista de directorios predefinidos en la variable de entorno $PATH para localizar los ejecutables."
+  },
+  {
+   "id": 19,
+   "type": "multi",
+   "select": 2,
+   "q": "19. Which two statements accurately compare hard links and symbolic links (symlinks) in Linux? (Choose two.)",
+   "opts": [
+    "Symbolic links share the exact same inode number as the target file.",
+    "Hard links can be created across separate physical disk partitions and external NFS shares.",
+    "A symbolic link points to the target file's path/name and can span across different mounted filesystems and link to directories.",
+    "Deleting the original target file automatically deletes all symbolic links pointing to it.",
+    "A hard link points directly to the same physical inode on the same filesystem, so the file data survives if the original filename is deleted."
+   ],
+   "ans": [
+    2,
+    4
+   ],
+   "exp": "Topic 4.1.9: Hard links share the exact same inode within a single filesystem and preserve data until all hard links are removed. Symlinks reference the path, work across filesystems and directories, and become broken links if the target is deleted.",
+   "module": 4,
+   "topic": "4.1.9",
+   "hint": "Apuntes Mód. 4 (Hard Links vs Symlinks): Hard link = mismo inodo y misma partición (sobrevive al borrar el original). Symlink (ln -s) = apunta al nombre/ruta, cruza particiones y enlaza directorios."
+  },
+  {
+   "id": 20,
+   "type": "single",
+   "q": "20. A security analyst investigating an early boot hardware failure on a Linux server needs to inspect kernel ring buffer messages generated before the general syslog daemon started. Which log file should the analyst examine?",
+   "opts": [
+    "/var/log/cron",
+    "/var/log/mysql.log",
+    "/etc/hosts",
+    "/var/log/dmesg"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 4.2.3: /var/log/dmesg captures messages from the kernel ring buffer during early boot hardware and driver initialization before syslog is running.",
+   "module": 4,
+   "topic": "4.2.3",
+   "hint": "Apuntes Mód. 4 (/var/log/): /var/log/dmesg guarda los mensajes del búfer circular del kernel durante el arranque temprano antes de que inicie syslog."
+  },
+  {
+   "id": 21,
+   "type": "single",
+   "q": "21. An administrator executes 'chmod 750 backup.sh' on a Linux host. What permissions are assigned to the owner, group, and others?",
+   "opts": [
+    "Owner: read, execute (r-x); Group: read, write (rw-); Others: no access (---)",
+    "Owner: read, write (rw-); Group: read, execute (r-x); Others: execute (--x)",
+    "Owner: read, write, execute (rwx); Group: write, execute (-wx); Others: read (r--)",
+    "Owner: read, write, execute (rwx); Group: read, execute (r-x); Others: no access (---)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 4.2.5: In octal notation, r=4, w=2, x=1. 7 = 4+2+1 (rwx), 5 = 4+0+1 (r-x), and 0 = 0+0+0 (---).",
+   "module": 4,
+   "topic": "4.2.5",
+   "hint": "Apuntes Mód. 4 (Permisos Octales): r=4, w=2, x=1 -> 7 = rwx (dueño), 5 = r-x (grupo), 0 = --- (otros)."
+  },
+  {
+   "id": 22,
+   "type": "single",
+   "q": "22. Which Linux signal is sent by default when an administrator runs 'kill <PID>' without specifying a signal number, allowing a process to close files and release sockets gracefully?",
+   "opts": [
+    "SIGKILL (Signal 9)",
+    "SIGSTOP (Signal 19)",
+    "SIGHUP (Signal 1)",
+    "SIGTERM (Signal 15)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 4.3.6: By default, 'kill <PID>' sends SIGTERM (15) to request graceful termination. SIGKILL (-9) forces immediate termination by the kernel, and SIGHUP (-1) typically instructs daemons to reload configuration files.",
+   "module": 4,
+   "topic": "4.3.6",
+   "hint": "Apuntes Mód. 4 (Señales kill): kill sin número envía SIGTERM (15, cierre educado); kill -9 envía SIGKILL (cierre forzado); kill -1 envía SIGHUP (recargar config)."
+  },
+  {
+   "id": 23,
+   "type": "multi",
+   "select": 2,
+   "q": "23. Which two Linux utilities are specifically designed to audit a host for rootkits, altered system binary hashes, or suspicious promiscuous network interfaces? (Choose two.)",
+   "opts": [
+    "rkhunter",
+    "mkdir",
+    "nano",
+    "pacman",
+    "chkrootkit"
+   ],
+   "ans": [
+    0,
+    4
+   ],
+   "exp": "Topic 4.3.9: chkrootkit inspects binaries and interfaces for rootkit signatures, while rkhunter compares cryptographic hashes of system binaries against known-good baselines.",
+   "module": 4,
+   "topic": "4.3.9",
+   "hint": "Apuntes Mód. 4 (Auditoría forense en Linux): chkrootkit y rkhunter buscan rastros de rootkits, interfaces en modo promiscuo y binarios alterados."
+  },
+  {
+   "id": 24,
+   "type": "single",
+   "q": "24. Which message delivery option transmits a single packet to a specific group of subscribed destination hosts simultaneously without sending it to every host on the broadcast domain?",
+   "opts": [
+    "Broadcast",
+    "Anycast loopback",
+    "Unicast",
+    "Multicast"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 5.1.3: Unicast is one-to-one, Broadcast is one-to-all hosts on the local network, and Multicast is one-to-many (a specific group of interested recipients).",
+   "module": 5,
+   "topic": "5.1.3",
+   "hint": "Apuntes Mód. 5 (Opciones de entrega): Unicast = uno a uno; Multicast = uno a varios (un grupo); Broadcast = uno a todos en la red local."
+  },
+  {
+   "id": 25,
+   "type": "single",
+   "q": "25. Which two sublayers make up the OSI Data Link layer (Layer 2) in IEEE 802 LAN standards?",
+   "opts": [
+    "Session Control and Presentation Formatting",
+    "Logical Link Control (LLC - IEEE 802.2) and Media Access Control (MAC - IEEE 802.3)",
+    "Transmission Control Protocol (TCP) and User Datagram Protocol (UDP)",
+    "Internet Protocol (IP) and Address Resolution Protocol (ARP)"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 5.2.2: Layer 2 is divided into the upper LLC sublayer (IEEE 802.2, identifies the Layer 3 protocol) and the lower MAC sublayer (IEEE 802.3, handles physical addressing, framing, and media access).",
+   "module": 5,
+   "topic": "5.2.2",
+   "hint": "Apuntes Mód. 5 (Capa 2 OSI): Se divide en LLC (IEEE 802.2, etiqueta qué protocolo de Capa 3 va dentro) y MAC (IEEE 802.3, direccionamiento físico y acceso al medio)."
+  },
+  {
+   "id": 26,
+   "type": "match",
+   "q": "26. Match each TCP/IP protocol suite layer with its corresponding Protocol Data Unit (PDU).",
+   "choices": [
+    "Segment",
+    "Frame",
+    "Data",
+    "Packet"
+   ],
+   "pairs": [
+    {
+     "prompt": "Application Layer",
+     "ans": "Data"
+    },
+    {
+     "prompt": "Transport Layer",
+     "ans": "Segment"
+    },
+    {
+     "prompt": "Internet Layer",
+     "ans": "Packet"
+    },
+    {
+     "prompt": "Network Access Layer",
+     "ans": "Frame"
+    }
+   ],
+   "exp": "Topic 5.3.2: During encapsulation down the TCP/IP stack, Application uses Data, Transport creates Segments, Internet creates Packets, and Network Access creates Frames (before transmitting Bits on the physical medium).",
+   "module": 5,
+   "topic": "5.3.2",
+   "hint": "Apuntes Mód. 5 (PDUs): Aplicación = Data -> Transporte = Segment -> Internet = Packet -> Acceso a la red = Frame -> Física = Bits."
+  },
+  {
+   "id": 27,
+   "type": "multi",
+   "select": 2,
+   "q": "27. What are two key benefits of segmenting large application messages into smaller pieces before transmitting them across a network? (Choose two.)",
+   "opts": [
+    "Segmentation eliminates the need for sequence numbers when packets arrive out of order.",
+    "Segmentation encrypts all payload bytes automatically at the physical layer.",
+    "Segmentation prevents routers from decrementing the IPv4 TTL field.",
+    "Multiple independent conversations can be multiplexed (interleaved) over the same shared network link simultaneously.",
+    "If a transmission error occurs, only the lost or damaged segment needs to be retransmitted rather than the entire file."
+   ],
+   "ans": [
+    3,
+    4
+   ],
+   "exp": "Topic 5.3.1: Segmentation enables multiplexing of multiple conversations on the same link and improves efficiency because only missing segments—not the entire message—must be resent.",
+   "module": 5,
+   "topic": "5.3.1",
+   "hint": "Apuntes Mód. 5 (Segmentación): Permite multiplexar varias conversaciones a la vez y retransmitir solo el fragmento perdido en lugar del archivo completo."
+  },
+  {
+   "id": 28,
+   "type": "single",
+   "q": "28. What is the term for the physical facility or building location where major Tier 1 and Tier 2 Internet Service Providers interconnect their networks?",
+   "opts": [
+    "Master File Table (MFT)",
+    "Point of Presence (PoP)",
+    "Alternate Data Stream (ADS)",
+    "Demilitarized Zone (DMZ)"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 5.1.2: A Point of Presence (PoP) is the physical location where larger ISP networks connect to Tier 2 providers, often linking via Internet Exchange Points (IXPs).",
+   "module": 5,
+   "topic": "5.1.2",
+   "hint": "Apuntes Mód. 5 (Jerarquía de ISPs): PoP (Point of Presence) es la ubicación física donde las grandes redes establecen conexiones con proveedores Tier 2."
+  },
+  {
+   "id": 29,
+   "type": "single",
+   "q": "29. Which 4-byte field at the end of an Ethernet frame uses a Cyclic Redundancy Check (CRC) algorithm to detect whether electrical interference corrupted the frame during transmission?",
+   "opts": [
+    "Type / Length",
+    "Header Checksum",
+    "Start Frame Delimiter (SFD)",
+    "Frame Check Sequence (FCS)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 6.1.1: The 4-byte FCS trailer carries a CRC value calculated by the sender; if the receiver's recalculated CRC does not match, the frame is discarded.",
+   "module": 6,
+   "topic": "6.1.1",
+   "hint": "Apuntes Mód. 6 (Trama Ethernet): FCS (Frame Check Sequence) ocupa los 4 bytes finales y usa CRC para detectar errores y descartar tramas corruptas."
+  },
+  {
+   "id": 30,
+   "type": "multi",
+   "select": 3,
+   "q": "30. Which three characteristics describe the behavior of the Internet Protocol (IP) at Layer 3? (Choose three.)",
+   "opts": [
+    "Best effort (unreliable; does not guarantee delivery or reorder out-of-sequence packets)",
+    "Stateful (tracks acknowledgments and retransmits dropped segments automatically)",
+    "Physical-layer dependent (adjusts packet headers based on Ethernet cable length)",
+    "Connectionless (sends packets without establishing a prior end-to-end session)",
+    "Media independent (operates identically over copper, fiber optic, or wireless media)"
+   ],
+   "ans": [
+    0,
+    3,
+    4
+   ],
+   "exp": "Topic 6.1.3: IP is designed for low overhead and speed: it is connectionless, best-effort (unreliable), and media-independent.",
+   "module": 6,
+   "topic": "6.1.3",
+   "hint": "Apuntes Mód. 6 (Comportamiento de IP): Sin conexión (connectionless), mejor esfuerzo (best effort / no fiable) e independiente del medio (media independent)."
+  },
+  {
+   "id": 31,
+   "type": "single",
+   "q": "31. Which 8-bit field in the IPv4 header identifies the upper-layer payload protocol, using decimal values such as 1 for ICMP, 6 for TCP, and 17 for UDP?",
+   "opts": [
+    "Protocol",
+    "Differentiated Services (DS)",
+    "Internet Header Length (IHL)",
+    "Time to Live (TTL)"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 6.2.2: The 8-bit Protocol field in IPv4 (equivalent to Next Header in IPv6) specifies the upper-layer protocol (ICMP=1, TCP=6, UDP=17).",
+   "module": 6,
+   "topic": "6.2.2",
+   "hint": "Apuntes Mód. 6 (Cabecera IPv4): El campo Protocol (8 bits) indica el protocolo superior: ICMP (1), TCP (6), UDP (17)."
+  },
+  {
+   "id": 32,
+   "type": "single",
+   "q": "32. A network administrator needs to subnet the block 172.16.0.0/22 so that each subnet supports at least 40 usable host IP addresses. How many host bits must be left unborrowed, and what is the resulting prefix length?",
+   "opts": [
+    "7 host bits remaining, resulting in a /25 subnet mask",
+    "4 host bits remaining, resulting in a /28 subnet mask",
+    "6 host bits remaining, resulting in a /26 subnet mask",
+    "5 host bits remaining, resulting in a /27 subnet mask"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 6.2.3: Using 2^h - 2 >= 40, h=5 gives only 30 hosts, while h=6 gives 62 usable hosts. Leaving 6 host bits out of 32 leaves 32 - 6 = 26 network bits (/26).",
+   "module": 6,
+   "topic": "6.2.3",
+   "hint": "Apuntes Mód. 6 (Subnetting): 2^5 - 2 = 30 (insuficiente para 40); 2^6 - 2 = 62 hosts útiles -> dejamos 6 bits de host -> máscara /26."
+  },
+  {
+   "id": 33,
+   "type": "single",
+   "q": "33. Which command displays the active internal IPv4 and IPv6 host routing table—including the default route 0.0.0.0—on a Windows or Linux workstation?",
+   "opts": [
+    "arp -d *",
+    "chmod 755",
+    "nslookup -type=mx",
+    "netstat -r"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 6.3.3: Running 'netstat -r' (or 'route print' on Windows) prints the local host routing table showing network destinations, masks, gateways, and interfaces.",
+   "module": 6,
+   "topic": "6.3.3",
+   "hint": "Apuntes Mód. 6 (Tabla de enrutamiento del host): El comando 'netstat -r' muestra la tabla de rutas activa del equipo, incluida la ruta por defecto 0.0.0.0."
+  },
+  {
+   "id": 34,
+   "type": "single",
+   "q": "34. What is the correct compressed representation of the IPv6 address 2001:0db8:0000:1111:0000:0000:0000:0200?",
+   "opts": [
+    "2001:db8:1111::200",
+    "2001:db8::1111::200",
+    "2001:db8:0:1111::200",
+    "2001:0db8:0:1111:0:0:0:2"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 6.4.2: Leading zeros in each hextet are omitted (0db8 -> db8, 0000 -> 0, 0200 -> 200) and the longest contiguous run of all-zero hextets is replaced once with '::'.",
+   "module": 6,
+   "topic": "6.4.2",
+   "hint": "Apuntes Mód. 6 (Compresión IPv6): Quita ceros a la izquierda en cada hexteto y usa '::' SOLO UNA VEZ para el bloque continuo más largo de ceros."
+  },
+  {
+   "id": 35,
+   "type": "match",
+   "q": "35. Match each ICMPv4 Destination Unreachable numeric code with its specific error meaning.",
+   "choices": [
+    "Code 3",
+    "Code 0",
+    "Code 1",
+    "Code 2"
+   ],
+   "pairs": [
+    {
+     "prompt": "Network unreachable",
+     "ans": "Code 0"
+    },
+    {
+     "prompt": "Host unreachable",
+     "ans": "Code 1"
+    },
+    {
+     "prompt": "Protocol unreachable",
+     "ans": "Code 2"
+    },
+    {
+     "prompt": "Port unreachable",
+     "ans": "Code 3"
+    }
+   ],
+   "exp": "Topic 7.1.1: In ICMPv4 Destination Unreachable messages: 0 = Net unreachable, 1 = Host unreachable, 2 = Protocol unreachable, and 3 = Port unreachable.",
+   "module": 7,
+   "topic": "7.1.1",
+   "hint": "Apuntes Mód. 7 (Códigos ICMPv4 Unreachable): 0 = Red, 1 = Host, 2 = Protocolo, 3 = Puerto inalcanzable."
+  },
+  {
+   "id": 36,
+   "type": "single",
+   "q": "36. When an IPv6 host boots up and uses SLAAC to autoconfigure its IPv6 address, which ICMPv6 message does it send to immediately request configuration parameters from local routers?",
+   "opts": [
+    "Router Advertisement (RA)",
+    "Echo Reply",
+    "Router Solicitation (RS)",
+    "Neighbor Advertisement (NA)"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 7.1.2: A booting IPv6 host sends a Router Solicitation (RS) message to prompt local IPv6 routers to reply immediately with a Router Advertisement (RA) containing prefix and gateway details.",
+   "module": 7,
+   "topic": "7.1.2",
+   "hint": "Apuntes Mód. 7 (ICMPv6 NDP): Al encenderse con SLAAC, el host envía un Router Solicitation (RS) pidiendo al router que responda con un Router Advertisement (RA)."
+  },
+  {
+   "id": 37,
+   "type": "single",
+   "q": "37. How does the ICMPv6 Duplicate Address Detection (DAD) mechanism verify that a newly generated IPv6 address is not already used by another node on the link?",
+   "opts": [
+    "The host queries the root DNS servers using TCP port 53.",
+    "The host transmits an ICMP Time Exceeded message with Hop Limit set to 255.",
+    "The host sends an ARP broadcast to FF-FF-FF-FF-FF-FF asking the DHCPv4 server for confirmation.",
+    "The host sends a Neighbor Solicitation (NS) targeting its own tentative IPv6 address and listens for any Neighbor Advertisement (NA) reply."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 7.1.2: Under RFC 4861, DAD sends an ICMPv6 Neighbor Solicitation (NS) with the tentative IPv6 address as the target; if another host replies with a Neighbor Advertisement (NA), a duplicate exists.",
+   "module": 7,
+   "topic": "7.1.2",
+   "hint": "Apuntes Mód. 7 (DAD en IPv6): El equipo envía un Neighbor Solicitation (NS) poniendo su propia IPv6 como objetivo; si nadie responde con NA, la IP es única."
+  },
+  {
+   "id": 38,
+   "type": "single",
+   "q": "38. During a Cisco IOS 'ping' test, what do the output symbols '!', '.', and 'U' indicate respectively?",
+   "opts": [
+    "'!' = ARP resolved; '.' = DNS cached; 'U' = Unicast blocked",
+    "'!' = Destination Unreachable; '.' = Echo Reply received; 'U' = TTL expired",
+    "'!' = Echo Reply received; '.' = Request timed out; 'U' = Destination Unreachable",
+    "'!' = Packet fragmented; '.' = Checksum invalid; 'U' = UDP port open"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 7.2.1: In Cisco ping output, '!' indicates receipt of an ICMP Echo Reply, '.' indicates a timeout while waiting for a reply, and 'U' indicates an ICMP Destination Unreachable message.",
+   "module": 7,
+   "topic": "7.2.1",
+   "hint": "Apuntes Mód. 7 (Ping): '!' = ICMP Echo Reply recibido; '.' = tiempo de espera excedido (timeout); 'U' = Destino inalcanzable (Unreachable)."
+  },
+  {
+   "id": 39,
+   "type": "single",
+   "q": "39. How does the 'traceroute' utility discover the IP address of each intermediate router along the path to a remote destination?",
+   "opts": [
+    "It initiates a TCP three-way handshake with every router interface on port 22.",
+    "It downloads the full BGP routing table from every ISP Tier 1 router via SNMP.",
+    "It sends probe packets with incrementally increasing TTL (or Hop Limit) values starting at 1 so each router decrements TTL to 0 and returns an ICMP Time Exceeded message.",
+    "It sends a single broadcast frame that every router along the Internet copies and returns."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 7.2.2: Traceroute starts with TTL=1 (so hop 1 drops it and returns ICMP Time Exceeded), then TTL=2 (hop 2), and so on until the final destination replies.",
+   "module": 7,
+   "topic": "7.2.2",
+   "hint": "Apuntes Mód. 7 (Traceroute): Envía paquetes incrementando el TTL (1, 2, 3...) para que cada router al dejarlo en 0 devuelva un mensaje ICMP Time Exceeded."
+  },
+  {
+   "id": 40,
+   "type": "single",
+   "q": "40. When PC-A sends an IPv4 packet to a file server located on a remote subnet across two routers, what destination MAC address does PC-A place in the outgoing Layer 2 Ethernet frame?",
+   "opts": [
+    "The Layer 2 broadcast address FF-FF-FF-FF-FF-FF",
+    "The MAC address of the second router's egress interface",
+    "The MAC address of PC-A's local default gateway (R1's LAN interface)",
+    "The MAC address of the remote file server's NIC"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 8.1.2: When the destination IP is on a remote network, the host encapsulates the packet using the destination MAC address of its local default gateway.",
+   "module": 8,
+   "topic": "8.1.2",
+   "hint": "Apuntes Mód. 8 (Destino en red remota): Cuando la IP destino está en otra red, la MAC de destino de la trama de salida es siempre la de la puerta de enlace predeterminada (router local)."
+  },
+  {
+   "id": 41,
+   "type": "single",
+   "q": "41. What EtherType hexadecimal value identifies an ARP message encapsulated inside an Ethernet frame, and how are ARP Requests and ARP Replies addressed at Layer 2?",
+   "opts": [
+    "EtherType 0x86DD; ARP Request is multicast and ARP Reply is broadcast.",
+    "EtherType 0x800; both ARP Request and ARP Reply are sent as Layer 2 broadcasts.",
+    "EtherType 0x806; ARP Request is sent as broadcast (FF-FF-FF-FF-FF-FF) and ARP Reply is sent as unicast.",
+    "EtherType 0x806; ARP Request is unicast and ARP Reply is broadcast."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 8.2.3: ARP frames carry EtherType 0x806 (without an IPv4 header). The ARP Request is broadcast to FF-FF-FF-FF-FF-FF, while the matching host responds with a unicast ARP Reply.",
+   "module": 8,
+   "topic": "8.2.3",
+   "hint": "Apuntes Mód. 8 (Solicitud y respuesta ARP): Campo Tipo = 0x806; ARP Request = broadcast (FF-FF-FF-FF-FF-FF); ARP Reply = unicast."
+  },
+  {
+   "id": 42,
+   "type": "single",
+   "q": "42. Which command displays the ARP cache table on a Cisco IOS router versus on a Windows 10 PC?",
+   "opts": [
+    "'netstat -r' on a Cisco router and 'ipconfig /all' on a Windows 10 PC",
+    "'show mac address-table' on both Cisco routers and Windows 10 PCs",
+    "'show ip arp' on a Cisco router and 'arp -a' on a Windows 10 PC",
+    "'arp -a' on a Cisco router and 'show ip arp' on a Windows 10 PC"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 8.2.6: Cisco IOS routers use 'show ip arp' while Windows and Linux endpoints use 'arp -a' to inspect cached IP-to-MAC mappings.",
+   "module": 8,
+   "topic": "8.2.6",
+   "hint": "Apuntes Mód. 8 (Tablas ARP): En router Cisco se usa 'show ip arp'; en Windows 10 se usa 'arp -a'."
+  },
+  {
+   "id": 43,
+   "type": "single",
+   "q": "43. How does an attacker execute an ARP cache poisoning (ARP spoofing) attack to achieve a Man-in-the-Middle (MitM) position on a local LAN?",
+   "opts": [
+    "By sending TCP RST packets to every active HTTP session on port 80",
+    "By flooding the DHCP server with fake DHCPDISCOVER frames until the address pool is exhausted",
+    "By sending forged or gratuitous ARP replies associating the attacker's MAC address with the IPv4 address of the default gateway",
+    "By modifying the top-level .com DNS root servers via zone transfers"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 8.2.7: Because ARP lacks authentication, an attacker sends spoofed ARP replies linking the default gateway's IP to the attacker's MAC address, redirecting victim traffic through the attacker.",
+   "module": 8,
+   "topic": "8.2.7",
+   "hint": "Apuntes Mód. 8 (ARP Spoofing): El atacante envía respuestas ARP falsificadas asociando su propia MAC con la IP de la puerta de enlace predeterminada."
+  },
+  {
+   "id": 44,
+   "type": "single",
+   "q": "44. Which switch security feature mitigates ARP spoofing and ARP cache poisoning attacks on a local area network?",
+   "opts": [
+    "Spanning Tree Protocol (STP)",
+    "Dynamic ARP Inspection (DAI)",
+    "Switch Port Analyzer (SPAN)",
+    "Port Address Translation (PAT)"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 8.2.7: Dynamic ARP Inspection (DAI) validates ARP packets against trusted IP-to-MAC bindings (such as the DHCP snooping database) and drops forged ARP replies.",
+   "module": 8,
+   "topic": "8.2.7",
+   "hint": "Apuntes Mód. 8 (Mitigación ARP): La técnica de mitigación frente al envenenamiento ARP es la Inspección Dinámica de ARP (DAI)."
+  },
+  {
+   "id": 45,
+   "type": "single",
+   "q": "45. Which statement accurately describes the overhead and reliability characteristics of the UDP transport protocol?",
+   "opts": [
+    "UDP automatically encrypts all VoIP and DNS payloads using a 16-bit checksum.",
+    "UDP guarantees ordered delivery using 32-bit sequence numbers and sliding windows.",
+    "UDP uses a 20-byte header and performs a three-way handshake before sending datagrams.",
+    "UDP is connectionless and stateless, uses a fixed 8-byte header, and provides best-effort delivery without acknowledgments or flow control."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 9.1.3: UDP is stateless and connectionless with a lightweight 8-byte header (Source Port, Destination Port, Length, Checksum), making it fast for DNS, DHCP, VoIP, and streaming.",
+   "module": 9,
+   "topic": "9.1.3",
+   "hint": "Apuntes Mód. 9 (UDP): Sin conexión ni estado (stateless), cabecera de solo 8 bytes (4 campos) y entrega best-effort sin control de flujo."
+  },
+  {
+   "id": 46,
+   "type": "single",
+   "q": "46. What is a 'socket pair' in TCP/IP networking?",
+   "opts": [
+    "Two physical Ethernet cables bundled together using EtherChannel",
+    "Two redundant Cisco Catalyst switches configured with RSPAN",
+    "The pair of public and private keys generated during RSA encryption",
+    "The combination of the source IP address and source port number paired with the destination IP address and destination port number"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 9.1.3: A socket is an IP address + port number (e.g., 192.168.1.5:1099); combining the client socket and server socket (e.g., 192.168.1.7:80) forms a unique socket pair.",
+   "module": 9,
+   "topic": "9.1.3",
+   "hint": "Apuntes Mód. 9 (Socket Pairs): Un socket es IP:Puerto; la combinación del socket origen y el socket destino identifica de forma única cada conversación."
+  },
+  {
+   "id": 47,
+   "type": "match",
+   "q": "47. Match each TCP header control bit (flag) with its function.",
+   "choices": [
+    "ACK",
+    "PSH",
+    "RST",
+    "FIN",
+    "SYN"
+   ],
+   "pairs": [
+    {
+     "prompt": "Synchronizes sequence numbers during the initial three-way handshake",
+     "ans": "SYN"
+    },
+    {
+     "prompt": "Indicates that the acknowledgment number field is valid during session setup, data transfer, and teardown",
+     "ans": "ACK"
+    },
+    {
+     "prompt": "Signals that the sender has no more data to transmit and initiates graceful session termination",
+     "ans": "FIN"
+    },
+    {
+     "prompt": "Abruptly resets and terminates a TCP connection due to an error or timeout",
+     "ans": "RST"
+    },
+    {
+     "prompt": "Requests immediate delivery of buffered data to the receiving application",
+     "ans": "PSH"
+    }
+   ],
+   "exp": "Topic 9.2.3: The six TCP control bits are URG, ACK, PSH, RST, SYN, and FIN.",
+   "module": 9,
+   "topic": "9.2.3",
+   "hint": "Apuntes Mód. 9 (Flags TCP): SYN (sincroniza inicio), ACK (acuse recibo), FIN (cierre limpio), RST (reinicio abrupto), PSH (envío inmediato a aplicación), URG (urgente)."
+  },
+  {
+   "id": 48,
+   "type": "single",
+   "q": "48. On a standard Ethernet interface with an MTU of 1500 bytes, what is the default TCP Maximum Segment Size (MSS) when using standard 20-byte IPv4 and 20-byte TCP headers?",
+   "opts": [
+    "1500 bytes",
+    "1460 bytes",
+    "1024 bytes",
+    "1480 bytes"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 9.3.3: MSS is calculated by subtracting the 20-byte IPv4 header and 20-byte TCP header from the 1500-byte Ethernet MTU: 1500 - 20 - 20 = 1460 bytes.",
+   "module": 9,
+   "topic": "9.3.3",
+   "hint": "Apuntes Mód. 9 (MSS): MTU Ethernet (1500 B) - cabecera IPv4 (20 B) - cabecera TCP (20 B) = 1460 bytes por defecto."
+  },
+  {
+   "id": 49,
+   "type": "single",
+   "q": "49. Which TCP enhancement allows a receiver to explicitly acknowledge discontinuous blocks of received segments so the sender only retransmits the specific missing segments?",
+   "opts": [
+    "Gratuitous ARP",
+    "Selective Acknowledgment (SACK)",
+    "Sliding Window Zero",
+    "Stateless Address Autoconfiguration (SLAAC)"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 9.3.2: Negotiated during the three-way handshake, SACK lets the receiver acknowledge non-contiguous segments so only lost segments require retransmission.",
+   "module": 9,
+   "topic": "9.3.2",
+   "hint": "Apuntes Mód. 9 (Pérdida de datos y retransmisión): SACK (confirmación selectiva) permite acusar recibo de segmentos discontinuos para retransmitir solo los que faltan."
+  },
+  {
+   "id": 50,
+   "type": "match",
+   "q": "50. Order the four messages exchanged during a normal DHCPv4 address lease acquisition (DORA process).",
+   "choices": [
+    "DHCPREQUEST",
+    "DHCPOFFER",
+    "DHCPDISCOVER",
+    "DHCPACK"
+   ],
+   "pairs": [
+    {
+     "prompt": "Step 1: Client broadcasts to locate available DHCP servers",
+     "ans": "DHCPDISCOVER"
+    },
+    {
+     "prompt": "Step 2: Server responds with an available IPv4 address, subnet mask, gateway, and lease duration",
+     "ans": "DHCPOFFER"
+    },
+    {
+     "prompt": "Step 3: Client selects an offer and formally requests that lease",
+     "ans": "DHCPREQUEST"
+    },
+    {
+     "prompt": "Step 4: Server confirms and finalizes the lease assignment",
+     "ans": "DHCPACK"
+    }
+   ],
+   "exp": "Topic 10.1.2: The DHCPv4 DORA sequence consists of DHCPDISCOVER -> DHCPOFFER -> DHCPREQUEST -> DHCPACK (or DHCPNAK if invalid).",
+   "module": 10,
+   "topic": "10.1.2",
+   "hint": "Apuntes Mód. 10 (Proceso DHCP - DORA): 1. DHCPDISCOVER -> 2. DHCPOFFER -> 3. DHCPREQUEST -> 4. DHCPACK."
+  },
+  {
+   "id": 51,
+   "type": "single",
+   "q": "51. How does a DHCPv6 client obtain its default gateway address, given that DHCPv6 itself does not supply a default gateway option?",
+   "opts": [
+    "From a TFTP bootstrap configuration file on UDP port 69",
+    "Dynamically from an ICMPv6 Router Advertisement (RA) message sent by the local router",
+    "From a DHCPv4 DHCPOFFER broadcast on UDP port 67",
+    "By querying an authoritative DNS MX record"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 10.1.1: Unlike DHCPv4, DHCPv6 does not provide a default gateway address; IPv6 clients obtain their default gateway from ICMPv6 Router Advertisement (RA) messages.",
+   "module": 10,
+   "topic": "10.1.1",
+   "hint": "Apuntes Mód. 10 (DHCPv6): Diferencia clave: DHCPv6 NO proporciona dirección de default gateway; esta se obtiene del mensaje Router Advertisement (RA) del router."
+  },
+  {
+   "id": 52,
+   "type": "match",
+   "q": "52. Match each DNS Resource Record (RR) type with the information it stores.",
+   "choices": [
+    "AAAA",
+    "MX",
+    "A",
+    "NS"
+   ],
+   "pairs": [
+    {
+     "prompt": "Maps a hostname to a 32-bit IPv4 address",
+     "ans": "A"
+    },
+    {
+     "prompt": "Maps a hostname to a 128-bit IPv6 address",
+     "ans": "AAAA"
+    },
+    {
+     "prompt": "Identifies an authoritative name server for a DNS zone",
+     "ans": "NS"
+    },
+    {
+     "prompt": "Identifies the mail exchange server responsible for accepting email for a domain",
+     "ans": "MX"
+    }
+   ],
+   "exp": "Topic 10.2.4: Common DNS resource records include A (IPv4), AAAA (IPv6), NS (Name Server), and MX (Mail Exchange).",
+   "module": 10,
+   "topic": "10.2.4",
+   "hint": "Apuntes Mód. 10 (Registros DNS): A = IPv4; AAAA = IPv6; NS = servidor de nombres autoritativo; MX = servidor de correo."
+  },
+  {
+   "id": 53,
+   "type": "single",
+   "q": "53. How does Port Address Translation (PAT / NAT overload) enable hundreds of internal private hosts to share a single public IPv4 address simultaneously?",
+   "opts": [
+    "It alternates the public IP address every 5 seconds using Dynamic DNS.",
+    "It encapsulates all internal packets inside GRE tunnels using TCP port 443.",
+    "It assigns each internal workstation a permanent public IPv6 prefix via SLAAC.",
+    "It tracks each internal session using unique source TCP/UDP port numbers (or ICMP query IDs) mapped to the public IP address."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 10.3.3: PAT (NAT overload) maps multiple private IPv4 addresses to a single public IPv4 address by tracking unique source port numbers for every active session.",
+   "module": 10,
+   "topic": "10.3.3",
+   "hint": "Apuntes Mód. 10 (PAT / NAT Overload): Permite mapear múltiples IPs privadas a una sola IP pública rastreando cada sesión mediante números de puerto únicos."
+  },
+  {
+   "id": 54,
+   "type": "single",
+   "q": "54. Why is SFTP preferred over traditional FTP for transferring files across untrusted networks?",
+   "opts": [
+    "FTP can only download files (pull), whereas SFTP supports uploading (push).",
+    "FTP uses UDP port 69 without authentication, whereas SFTP uses ICMP echo packets.",
+    "FTP compresses HTTP/2 headers, whereas SFTP disables all TCP sequence numbers.",
+    "FTP sends credentials and files in cleartext across TCP ports 21 and 20, whereas SFTP encapsulates file transfers inside an encrypted SSH channel."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 10.4.1: Standard FTP uses TCP 21 (control) and TCP 20 (data) in cleartext without encryption. SFTP runs over SSH to provide an encrypted, authenticated channel.",
+   "module": 10,
+   "topic": "10.4.1",
+   "hint": "Apuntes Mód. 10 (FTP vs SFTP): FTP usa TCP 21 (control) y TCP 20 (datos) en texto plano sin cifrar; SFTP cifra toda la sesión sobre SSH."
+  },
+  {
+   "id": 55,
+   "type": "multi",
+   "select": 2,
+   "q": "55. Which two improvements were introduced in HTTP/2 compared to HTTP/1.1? (Choose two.)",
+   "opts": [
+    "Replacement of TLS encryption with cleartext ASCII commands",
+    "Binary framing and header compression to reduce latency and bandwidth overhead",
+    "Elimination of standard HTTP status codes such as 200 and 404",
+    "Mandatory use of UDP port 69 instead of TCP",
+    "Multiplexing multiple concurrent streams over a single TCP connection"
+   ],
+   "ans": [
+    1,
+    4
+   ],
+   "exp": "Topic 10.6.5: HTTP/2 keeps HTTP/1.1 semantics and status codes while adding stream multiplexing over one TCP connection, binary framing, header compression, and Server PUSH.",
+   "module": 10,
+   "topic": "10.6.5",
+   "hint": "Apuntes Mód. 10 (HTTP/2): Mantiene las cabeceras y códigos de estado de HTTP/1.1 pero añade multiplexación de flujos en una conexión TCP, protocolo binario, compresión de cabeceras y Server PUSH."
+  },
+  {
+   "id": 56,
+   "type": "single",
+   "q": "56. When a router receives an Ethernet frame on an ingress interface and forwards the encapsulated IP packet out an egress interface toward the next hop, what happens to the Layer 2 and Layer 3 addresses?",
+   "opts": [
+    "Layer 3 source and destination IP addresses remain unchanged, while Layer 2 source and destination MAC addresses are rewritten for the new link.",
+    "Both Layer 2 and Layer 3 headers are stripped and replaced with an 8-byte UDP header.",
+    "Both Layer 2 MAC addresses and Layer 3 IP addresses remain identical from source host to final destination.",
+    "Layer 3 IP addresses are replaced with the router's interface IPs, while Layer 2 MAC addresses remain unchanged."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 11.1.2: End-to-end Layer 3 IP addresses remain intact throughout transit, whereas Layer 2 frames are decapsulated and re-encapsulated with new source and destination MAC addresses at every router hop.",
+   "module": 11,
+   "topic": "11.1.2",
+   "hint": "Apuntes Mód. 11 (Routers): Las direcciones IP de Capa 3 no cambian en todo el viaje; las direcciones MAC de Capa 2 cambian en cada salto de router."
+  },
+  {
+   "id": 57,
+   "type": "single",
+   "q": "57. How does a Layer 2 LAN switch handle an incoming unicast Ethernet frame whose destination MAC address is not currently listed in its CAM (MAC address) table?",
+   "opts": [
+    "It forwards the frame only to the default gateway router interface.",
+    "It floods the frame out all switch ports except the port on which the frame was received.",
+    "It immediately drops the frame and sends an ICMP Destination Unreachable message to the sender.",
+    "It broadcasts an ARP request on behalf of the sending workstation."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 11.1.5: When a destination MAC is an unknown unicast (not in the CAM table), broadcast, or multicast, the switch floods it out all ports except the ingress port.",
+   "module": 11,
+   "topic": "11.1.5",
+   "hint": "Apuntes Mód. 11 (Switching Operation): Si la MAC destino es unicast desconocida, broadcast o multicast, el switch inunda (flooding) la trama por todos los puertos excepto el de entrada."
+  },
+  {
+   "id": 58,
+   "type": "single",
+   "q": "58. How does Spanning Tree Protocol (STP) prevent Layer 2 switching loops and duplicate frames in a redundant switch topology?",
+   "opts": [
+    "By disabling all MAC address learning on trunk links",
+    "By assigning every switch port to a separate IPv6 subnet",
+    "By exchanging Bridge Protocol Data Units (BPDUs) and logically blocking redundant switch ports until an active link fails",
+    "By decrementing a Layer 2 Time-to-Live counter inside every Ethernet preamble"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 11.1.7: STP uses BPDU frames to elect a loop-free logical tree and places redundant links in a blocking state, automatically unblocking them if an active link fails.",
+   "module": 11,
+   "topic": "11.1.7",
+   "hint": "Apuntes Mód. 11 (STP): Intercambia tramas BPDU y bloquea lógicamente los puertos redundantes para mantener una ruta sin bucles de Capa 2."
+  },
+  {
+   "id": 59,
+   "type": "single",
+   "q": "59. What is the difference between a Routed Port and a Switch Virtual Interface (SVI) on a Cisco Catalyst multilayer switch?",
+   "opts": [
+    "Both routed ports and SVIs are used exclusively on wireless access points.",
+    "A routed port supports multiple subinterfaces and runs STP, whereas an SVI is a physical serial port.",
+    "A routed port is a physical port acting like a router interface without VLAN membership or STP, whereas an SVI is a virtual Layer 3 interface providing routing for a specific VLAN.",
+    "An SVI operates strictly at Layer 1, whereas a routed port operates only at Layer 7."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 11.1.8: A routed port is a physical Layer 3 port removed from Layer 2 switching/VLANs/STP, while an SVI is a virtual Layer 3 interface associated with a VLAN to route traffic for all switch ports in that VLAN.",
+   "module": 11,
+   "topic": "11.1.8",
+   "hint": "Apuntes Mód. 11 (Multilayer Switching): Routed port = puerto físico sin VLAN ni STP; SVI = interfaz virtual de Capa 3 asociada a una VLAN."
+  },
+  {
+   "id": 60,
+   "type": "single",
+   "q": "60. Why do IEEE 802.11 wireless networks use CSMA/CA (Collision Avoidance) with RTS/CTS/ACK frames instead of Ethernet's CSMA/CD?",
+   "opts": [
+    "CSMA/CD requires full-duplex fiber optic transceivers on every client laptop.",
+    "Wireless clients operate in half-duplex over a shared RF medium and cannot simultaneously transmit and listen to detect collisions in the air.",
+    "Wireless frames do not contain source or destination MAC addresses.",
+    "IEEE 802.11 access points cannot generate acknowledgments."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 11.2.3: Because Wi-Fi radios operate half-duplex on shared RF channels and cannot detect collisions while transmitting, 802.11 uses CSMA/CA (carrier sensing, optional RTS/CTS, and mandatory ACKs).",
+   "module": 11,
+   "topic": "11.2.3",
+   "hint": "Apuntes Mód. 11 (CSMA/CA): Al operar en semidúplex sobre radiofrecuencia, un cliente Wi-Fi no puede escuchar mientras transmite; por eso evita colisiones con CSMA/CA y ACKs."
+  },
+  {
+   "id": 61,
+   "type": "single",
+   "q": "61. In a three-layer hierarchical campus LAN design, which layer aggregates access-layer switches, provides connectivity to services, and acts as a control boundary between the access and core layers?",
+   "opts": [
+    "Distribution layer",
+    "Physical media layer",
+    "Core layer",
+    "Access layer"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 12.1.5: The access layer connects endpoints, the distribution layer aggregates access switches and enforces policy/routing boundaries, and the core layer provides high-speed backbone switching.",
+   "module": 12,
+   "topic": "12.1.5",
+   "hint": "Apuntes Mód. 12 (Diseño jerárquico de 3 capas): Access (acceso endpoints) -> Distribution (agrega acceso y actúa como barrera de control) -> Core (núcleo de alta velocidad)."
+  },
+  {
+   "id": 62,
+   "type": "single",
+   "q": "62. In a Cisco IOS Zone-Based Policy Firewall (ZPF), what is the default traffic behavior between interfaces assigned to different security zones versus traffic destined to the router's own 'self zone'?",
+   "opts": [
+    "Traffic within the same zone is blocked by default, whereas inter-zone traffic passes without inspection.",
+    "Inter-zone traffic is blocked by default unless explicitly permitted by policy, whereas traffic to/from the router's self zone is permitted by default.",
+    "ZPF inspects only Layer 2 ARP broadcasts and ignores all IPv4/IPv6 traffic.",
+    "Inter-zone traffic is permitted freely by default, whereas self-zone traffic is completely blocked."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 12.1.6: In ZPF, intra-zone traffic passes freely, inter-zone traffic is denied by default without a policy, and the 'self zone' (traffic to/from the router itself) is allowed by default.",
+   "module": 12,
+   "topic": "12.1.6",
+   "hint": "Apuntes Mód. 12 (ZPF): Entre zonas distintas se bloquea por defecto; dentro de la misma zona pasa libremente; la 'self zone' (el propio router) se permite por defecto."
+  },
+  {
+   "id": 63,
+   "type": "multi",
+   "select": 2,
+   "q": "63. Which two statements accurately compare an inline Intrusion Prevention System (IPS) with an offline Intrusion Detection System (IDS)? (Choose two.)",
+   "opts": [
+    "An inline IPS has zero impact on network connectivity if the sensor hardware fails completely.",
+    "An inline IPS can drop malicious packets and perform stream normalization, but may introduce latency or jitter.",
+    "An offline IDS sits directly in the forwarding path and blocks worm traffic automatically.",
+    "Neither IDS nor IPS uses signatures to inspect network traffic.",
+    "An offline IDS does not impact network throughput or introduce latency, but cannot actively block packets before they reach the target."
+   ],
+   "ans": [
+    1,
+    4
+   ],
+   "exp": "Topic 12.2.2: IDS operates out-of-band (zero latency, passive alerting only, vulnerable to evasion), whereas IPS operates inline (actively drops packets and normalizes streams, but can add latency/jitter).",
+   "module": 12,
+   "topic": "12.2.2",
+   "hint": "Apuntes Mód. 12 (IDS vs IPS): IDS = offline (sin latencia, no bloquea tráfico). IPS = inline (bloquea paquetes y normaliza flujos, puede añadir latencia/jitter)."
+  },
+  {
+   "id": 64,
+   "type": "single",
+   "q": "64. What is the key difference between a standard IPv4 ACL and an extended IPv4 ACL on a Cisco router?",
+   "opts": [
+    "Standard ACLs filter traffic based solely on the source IPv4 address, whereas extended ACLs can filter on protocol, source/destination IP addresses, and source/destination TCP/UDP ports.",
+    "Extended ACLs cannot log matching packets, whereas standard ACLs log every packet automatically.",
+    "Standard ACLs filter on Layer 7 URLs, whereas extended ACLs filter only on Ethernet MAC addresses.",
+    "Standard ACLs must be named, whereas extended ACLs can only be numbered."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 12.3.2: Standard IPv4 ACLs evaluate only the source IPv4 address; extended IPv4 ACLs evaluate protocol type, source/destination IPv4 addresses, and TCP/UDP port numbers.",
+   "module": 12,
+   "topic": "12.3.2",
+   "hint": "Apuntes Mód. 12 (ACLs): ACL Estándar = filtra solo por IPv4 de origen. ACL Extendida = filtra por protocolo, IP origen/destino y puertos TCP/UDP."
+  },
+  {
+   "id": 65,
+   "type": "single",
+   "q": "65. In a Network Time Protocol (NTP) hierarchy, what does a device reporting 'Stratum 16' indicate?",
+   "opts": [
+    "The device is synchronizing time over encrypted TACACS+ port 49.",
+    "The device is an atomic clock or GPS receiver acting as an authoritative Stratum 0 reference.",
+    "The device is unsynchronized and cannot be trusted as a valid time source.",
+    "The device is directly connected via serial cable to a Stratum 0 clock."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 12.3.7: NTP supports up to 15 hops (Stratum 1 through 15) from an authoritative Stratum 0 reference clock. Stratum 16 indicates that a device is unsynchronized.",
+   "module": 12,
+   "topic": "12.3.7",
+   "hint": "Apuntes Mód. 12 (NTP): Stratum 0 = reloj de precisión; Stratum 1 = conectado directo a Stratum 0; máximo 15 saltos; Stratum 16 = dispositivo desincronizado."
+  },
+  {
+   "id": 66,
+   "type": "single",
+   "q": "66. Why is TACACS+ generally preferred over RADIUS for controlling administrative device access on Cisco routers and switches?",
+   "opts": [
+    "TACACS+ requires no shared secret key between the router and the AAA server.",
+    "TACACS+ uses UDP, encrypts only the user password, and combines authentication and authorization into one step.",
+    "TACACS+ uses TCP, encrypts the entire packet payload, separates authentication/authorization/accounting, and supports per-command authorization.",
+    "TACACS+ is designed exclusively for wireless 802.1X client authentication."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 12.3.8: TACACS+ uses TCP, encrypts the entire exchange (not just the password), separates AAA processes, and supports granular per-user or per-group router command authorization.",
+   "module": 12,
+   "topic": "12.3.8",
+   "hint": "Apuntes Mód. 12 (TACACS+ vs RADIUS): TACACS+ usa TCP, cifra TODO el paquete, separa AAA y autoriza comandos individuales; RADIUS usa UDP y cifra solo la contraseña."
+  },
+  {
+   "id": 67,
+   "type": "match",
+   "q": "67. Match each fundamental cybersecurity risk term with its definition.",
+   "choices": [
+    "Asset",
+    "Threat",
+    "Vulnerability",
+    "Attack Surface"
+   ],
+   "pairs": [
+    {
+     "prompt": "Anything of value to an organization, including data, intellectual property, servers, and endpoints",
+     "ans": "Asset"
+    },
+    {
+     "prompt": "A flaw or weakness in a system or its design that could be exploited",
+     "ans": "Vulnerability"
+    },
+    {
+     "prompt": "A potential danger to an asset such as corporate data or network infrastructure",
+     "ans": "Threat"
+    },
+    {
+     "prompt": "The sum total of all reachable vulnerabilities and entry points through which an attacker could access a system",
+     "ans": "Attack Surface"
+    }
+   ],
+   "exp": "Topic 13.1.1: Assets are valuable resources, vulnerabilities are weaknesses, threats are potential dangers, and the attack surface is the sum of reachable vulnerabilities.",
+   "module": 13,
+   "topic": "13.1.1",
+   "hint": "Apuntes Mód. 13 (Conceptos base): Asset = activo con valor; Vulnerability = fallo/debilidad; Threat = peligro potencial; Attack surface = suma total de vulnerabilidades alcanzables."
+  },
+  {
+   "id": 68,
+   "type": "single",
+   "q": "68. How do Indicators of Attack (IOAs) differ from Indicators of Compromise (IOCs) in threat detection?",
+   "opts": [
+    "IOAs are static MD5 file hashes collected after a hard drive is imaged, whereas IOCs predict future zero-day exploits.",
+    "IOAs focus proactively on the real-time tactics, techniques, and procedures (TTPs) of an ongoing attack, whereas IOCs provide reactive forensic evidence after a breach.",
+    "IOAs apply exclusively to physical badge tailgating, whereas IOCs apply only to BGP routing tables.",
+    "IOAs are encrypted inside SSL certificates, whereas IOCs are transmitted in plaintext ICMP echo replies."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 13.1.5: IOCs are reactive forensic artifacts (IPs, hashes, malicious URLs) proving a compromise occurred, while IOAs proactively detect attacker intent and TTPs in real time.",
+   "module": 13,
+   "topic": "13.1.5",
+   "hint": "Apuntes Mód. 13 (IOC vs IOA): IOC = evidencia forense reactiva tras el compromiso (IP, hash, URL); IOA = enfoque proactivo centrado en las TTPs del atacante en tiempo real."
+  },
+  {
+   "id": 69,
+   "type": "single",
+   "q": "69. Which free service operated by CISA automates the real-time exchange of verified cyber threat indicators between government agencies and private-sector organizations?",
+   "opts": [
+    "Windows Server Update Services (WSUS)",
+    "Dynamic ARP Inspection (DAI)",
+    "Automated Indicator Sharing (AIS)",
+    "Internet Control Message Protocol (ICMP)"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 13.1.6: CISA's Automated Indicator Sharing (AIS) enables real-time bidirectional sharing of verified cyber threat indicators between the government and private sector.",
+   "module": 13,
+   "topic": "13.1.6",
+   "hint": "Apuntes Mód. 13 y 20 (CISA AIS): Automated Indicator Sharing permite compartir indicadores de amenazas en tiempo real entre el gobierno y el sector privado."
+  },
+  {
+   "id": 70,
+   "type": "match",
+   "q": "70. Match each category of security auditing tool with representative tools from that category.",
+   "choices": [
+    "Fuzzers",
+    "Vulnerability scanners",
+    "Password crackers",
+    "Packet sniffers"
+   ],
+   "pairs": [
+    {
+     "prompt": "John the Ripper, Ophcrack, THC Hydra, Medusa",
+     "ans": "Password crackers"
+    },
+    {
+     "prompt": "Wireshark, Tcpdump, Ettercap, Dsniff",
+     "ans": "Packet sniffers"
+    },
+    {
+     "prompt": "Skipfish, Wapiti, W3af",
+     "ans": "Fuzzers"
+    },
+    {
+     "prompt": "Nessus, OpenVAS, Nipper, SAINT",
+     "ans": "Vulnerability scanners"
+    }
+   ],
+   "exp": "Topic 13.2.1: Password crackers (John, Hydra, Ophcrack), packet sniffers (Wireshark, Tcpdump), fuzzers (Skipfish, Wapiti, W3af), and vulnerability scanners (Nessus, OpenVAS).",
+   "module": 13,
+   "topic": "13.2.1",
+   "hint": "Apuntes Mód. 13 (Herramientas): Password crackers (John, Hydra); Sniffers (Wireshark, Tcpdump); Fuzzers (Skipfish, Wapiti); Vulnerability scanners (Nessus, OpenVAS)."
+  },
+  {
+   "id": 71,
+   "type": "single",
+   "q": "71. In which type of network attack does an adversary obtain a secret cryptographic key to decrypt protected communications silently without alerting the communicating parties?",
+   "opts": [
+    "Buffer overflow attack",
+    "Tailgating attack",
+    "Ping sweep attack",
+    "Compromised key attack"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 13.2.2: In a compromised key attack, the threat actor steals or derives a valid secret key and uses it to decrypt or forge encrypted traffic undetected.",
+   "module": 13,
+   "topic": "13.2.2",
+   "hint": "Apuntes Mód. 13 (Categorías de ataques): Compromised key attack = obtención no autorizada de una clave secreta para descifrar comunicaciones sin ser detectado."
+  },
+  {
+   "id": 72,
+   "type": "single",
+   "q": "72. What distinguishes a computer worm from a traditional file-infecting virus?",
+   "opts": [
+    "A worm only infects optical CD-ROM media and cannot travel over TCP/IP.",
+    "A worm requires a user to manually open an infected macro document every time it spreads to a new machine.",
+    "A worm has no payload and is used solely by administrators to patch Windows servers.",
+    "A worm self-replicates independently across networks by exploiting vulnerabilities without requiring a host program or ongoing human interaction."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 14.1.3: Worms possess an enabling vulnerability, a propagation mechanism, and a payload, allowing autonomous network self-replication without a host executable or user intervention.",
+   "module": 14,
+   "topic": "14.1.3",
+   "hint": "Apuntes Mód. 14 (Gusanos / Worms): Se replican de forma autónoma por la red explotando vulnerabilidades sin necesitar programa anfitrión ni intervención humana."
+  },
+  {
+   "id": 73,
+   "type": "match",
+   "q": "73. Match each social engineering technique with its modus operandi.",
+   "choices": [
+    "Quid pro quo",
+    "Pretexting",
+    "Baiting",
+    "Tailgating (Piggybacking)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Fabricating an urgent scenario or authority persona to convince a target to disclose personal or financial details",
+     "ans": "Pretexting"
+    },
+    {
+     "prompt": "Leaving an infected USB flash drive in a public lobby hoping a curious employee plugs it into a workstation",
+     "ans": "Baiting"
+    },
+    {
+     "prompt": "Following closely behind an authorized employee through a badge-controlled door without authenticating",
+     "ans": "Tailgating (Piggybacking)"
+    },
+    {
+     "prompt": "Requesting login credentials or sensitive data in exchange for a promised gift, prize, or technical assistance",
+     "ans": "Quid pro quo"
+    }
+   ],
+   "exp": "Topic 14.2.3: Pretexting invents a cover story; Baiting uses physical/digital lures like USB drives; Tailgating bypasses physical access doors; Quid pro quo trades a favor/gift for information.",
+   "module": 14,
+   "topic": "14.2.3",
+   "hint": "Apuntes Mód. 14 (Ingeniería Social): Pretexting = inventar excusa/autoridad; Baiting = dejar USB infectado de cebo; Tailgating = colarse tras alguien autorizado; Quid pro quo = algo a cambio de datos."
+  },
+  {
+   "id": 74,
+   "type": "single",
+   "q": "74. How does a buffer overflow attack compromise a target application or operating system?",
+   "opts": [
+    "It uses generative AI to synthesize a CEO's voice during a phone call.",
+    "It supplies more input data than a fixed-size memory buffer can hold, overwriting adjacent memory regions and crashing or hijacking execution.",
+    "It floods an Ethernet switch's CAM table with 10,000 gratuitous ARP replies per second.",
+    "It intercepts HTTPS traffic by presenting a revoked certificate from a subordinate CA."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 14.2.6: When an application writes more data into a memory buffer than allocated, adjacent memory is overwritten, causing crashes (DoS) or arbitrary code execution.",
+   "module": 14,
+   "topic": "14.2.6",
+   "hint": "Apuntes Mód. 14 (Buffer Overflow): Introduce más datos de los que caben en el búfer de memoria, sobrescribiendo memoria adyacente y provocando caídas o ejecución de código."
+  },
+  {
+   "id": 75,
+   "type": "multi",
+   "select": 2,
+   "q": "75. Which two network evasion techniques alter or split malicious payloads to bypass signature-based IDS/IPS inspection? (Choose two.)",
+   "opts": [
+    "Synchronizing router clocks via NTP Stratum 1 servers",
+    "Traffic fragmentation (splitting the payload into smaller packets that reassemble at the destination)",
+    "Traffic substitution (re-encoding payload characters into formats such as Unicode instead of ASCII)",
+    "Enforcing password history across all Active Directory domain controllers",
+    "Configuring static ARP entries on endpoint workstations"
+   ],
+   "ans": [
+    1,
+    2
+   ],
+   "exp": "Topic 14.2.7: Evasion methods include traffic fragmentation, traffic substitution (e.g., Unicode encoding), traffic insertion, encryption/tunneling, pivoting, and rootkits.",
+   "module": 14,
+   "topic": "14.2.7",
+   "hint": "Apuntes Mód. 14 (Métodos de evasión): Traffic fragmentation (dividir en paquetes pequeños) y Traffic substitution (codificar en Unicode en vez de ASCII) evaden firmas IPS."
+  },
+  {
+   "id": 76,
+   "type": "single",
+   "q": "76. In predictive AI malware analysis using a sandbox or detonation chamber, which report section details whether the sample modified Windows Registry Run keys or created scheduled tasks to survive a system reboot?",
+   "opts": [
+    "File Hashes (MD5 / SHA-256)",
+    "Header Compression Metrics",
+    "DHCP Lease Options",
+    "Persistence Mechanisms"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 14.3.1: Persistence Mechanisms in sandbox reports document Registry entries, scheduled tasks/services, and autorun modifications designed to survive reboots.",
+   "module": 14,
+   "topic": "14.3.1",
+   "hint": "Apuntes Mód. 14 (IA Predictiva / Sandbox): La sección Persistence Mechanisms detalla entradas del Registro, tareas programadas o autoruns creados para sobrevivir al reinicio."
+  },
+  {
+   "id": 77,
+   "type": "single",
+   "q": "77. What term describes the central command server used by a botmaster to send coordinated DDoS or malware distribution instructions to a network of infected zombie computers?",
+   "opts": [
+    "Stratum 0 reference clock",
+    "Command-and-Control (CnC / C2) server",
+    "Passive network tap",
+    "Certificate Revocation List (CRL) responder"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 14.2.5: A botmaster controls a botnet of infected zombie hosts through a Command-and-Control (CnC) infrastructure.",
+   "module": 14,
+   "topic": "14.2.5",
+   "hint": "Apuntes Mód. 14 (Botnets y DDoS): El botmaster controla los equipos zombi mediante un servidor de mando y control (Command-and-Control / CnC)."
+  },
+  {
+   "id": 78,
+   "type": "single",
+   "q": "78. Why is an inline passive network tap considered 'fail-safe' when deployed between a perimeter firewall and an internal router?",
+   "opts": [
+    "It automatically blocks all outbound traffic whenever a single packet has an invalid TCP checksum.",
+    "It decrypts IPsec VPN tunnels without requiring private keys.",
+    "If the tap loses power or fails, traffic continues flowing uninterrupted between the firewall and the internal router while copies of TX and RX streams are sent to the monitor.",
+    "It converts all Ethernet frames into NetFlow v9 UDP datagrams."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 15.1.3: Passive optical/electrical network taps split TX and RX signals to the analyzer without affecting line performance and are fail-safe if power is lost.",
+   "module": 15,
+   "topic": "15.1.3",
+   "hint": "Apuntes Mód. 15 (Network Taps): Son a prueba de fallos (fail-safe): si pierden energía o fallan, el tráfico principal entre firewall y router sigue pasando sin cortes."
+  },
+  {
+   "id": 79,
+   "type": "single",
+   "q": "79. Which restriction applies when configuring a local Switch Port Analyzer (SPAN) session on a Cisco switch?",
+   "opts": [
+    "A single SPAN session can monitor one or more individual source ports OR a source VLAN, but never a combination of both in the same session.",
+    "A SPAN session can monitor only Layer 3 routed subinterfaces and never Layer 2 access ports.",
+    "SPAN sessions cannot monitor egress traffic leaving the switch.",
+    "SPAN automatically strips all VLAN tags and IP headers before forwarding frames to the destination port."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 15.1.4: In Cisco SPAN configuration, a session may specify individual source ports OR a source VLAN, but cannot mix both ports and VLANs as sources in the same session.",
+   "module": 15,
+   "topic": "15.1.4",
+   "hint": "Apuntes Mód. 15 (SPAN): Una sesión SPAN puede tener puertos individuales como origen O una VLAN completa como origen, pero nunca ambos combinados en la misma sesión."
+  },
+  {
+   "id": 80,
+   "type": "single",
+   "q": "80. Which seven fields were used by original Cisco NetFlow to distinguish unique IP traffic flows?",
+   "opts": [
+    "HTTP method, User-Agent, cookie value, DNS query ID, MX priority, cipher suite, and CRL URL",
+    "Username, password hash, Kerberos ticket, domain name, Group Policy ID, SID, and handle",
+    "Source IP, destination IP, source port, destination port, Layer 3 protocol type, Type of Service (ToS), and input logical interface",
+    "Source MAC, destination MAC, EtherType, VLAN ID, TTL, window size, and FCS"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 15.2.3: Classic NetFlow defines a unique flow using the 7-tuple: Source IP, Destination IP, Source Port, Destination Port, L3 Protocol, ToS byte, and Input Logical Interface.",
+   "module": 15,
+   "topic": "15.2.3",
+   "hint": "Apuntes Mód. 15 (NetFlow - 7 campos): IP origen, IP destino, puerto origen, puerto destino, protocolo Capa 3, byte ToS e interfaz lógica de entrada."
+  },
+  {
+   "id": 81,
+   "type": "single",
+   "q": "81. Which file format is used by Wireshark and tcpdump to store full packet captures—including frame headers, timestamps, packet lengths, and complete binary payloads?",
+   "opts": [
+    "CRL",
+    "PCAP",
+    "MIB",
+    "MFT"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 15.2.2: Packet captures saved by Wireshark and tcpdump use the PCAP format, preserving full frame contents and timestamps for forensic reconstruction.",
+   "module": 15,
+   "topic": "15.2.2",
+   "hint": "Apuntes Mód. 15 (Packet Analyzers): Las tramas capturadas por Wireshark o tcpdump se guardan en formato PCAP con el contenido íntegro de cada paquete."
+  },
+  {
+   "id": 82,
+   "type": "single",
+   "q": "82. In Cisco Stealthwatch NetFlow analysis, which function consolidates duplicate flow records received from multiple NetFlow-enabled devices along the same traffic path?",
+   "opts": [
+    "Traffic substitution",
+    "Flow deduplication",
+    "Zone transfer",
+    "Code signing"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 15.2.3: Flow stitching groups individual entries into complete flows, NAT stitching correlates pre- and post-NAT flows, and flow deduplication filters out duplicate records reported by multiple routers/switches.",
+   "module": 15,
+   "topic": "15.2.3",
+   "hint": "Apuntes Mód. 15 (NetFlow / Stealthwatch): Flow stitching agrupa entradas en flujos; NAT stitching simplifica entradas NAT; Flow deduplication filtra registros duplicados."
+  },
+  {
+   "id": 83,
+   "type": "single",
+   "q": "83. Which 8-bit field in the IPv6 header replaces the IPv4 Time-to-Live (TTL) field and triggers an ICMPv6 Time Exceeded message if decremented to zero?",
+   "opts": [
+    "Next Header",
+    "Hop Limit",
+    "Traffic Class",
+    "Flow Label"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 16.1.4: IPv6 renames TTL to Hop Limit (8 bits). Traffic Class corresponds to IPv4 DS/ToS, and Next Header corresponds to IPv4 Protocol.",
+   "module": 16,
+   "topic": "16.1.4",
+   "hint": "Apuntes Mód. 16 (Cabecera IPv6): Hop Limit (8 bits) reemplaza al TTL de IPv4; Traffic Class equivale a DS; Next Header equivale a Protocol."
+  },
+  {
+   "id": 84,
+   "type": "single",
+   "q": "84. What is the key difference between blind spoofing and non-blind spoofing in IP address spoofing attacks?",
+   "opts": [
+    "In non-blind spoofing, the attacker can see traffic between the host and target to inspect responses and predict TCP sequence numbers; in blind spoofing, the attacker cannot see return traffic and typically launches DoS attacks.",
+    "Non-blind spoofing requires physical access to the server rack, whereas blind spoofing uses phishing emails.",
+    "Blind spoofing encrypts the IPv4 header checksum, whereas non-blind spoofing disables ARP.",
+    "Blind spoofing works only on IPv6 networks, whereas non-blind spoofing works only on Ethernet hubs."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 16.2.3: Non-blind spoofing allows the attacker to observe responses (enabling sequence-number prediction and session hijacking), while blind spoofing sends forged packets without seeing replies (used in DoS).",
+   "module": 16,
+   "topic": "16.2.3",
+   "hint": "Apuntes Mód. 16 (Address Spoofing): Non-blind = el atacante ve el tráfico de vuelta (predice secuencias / secuestra sesión). Blind = no ve respuestas (usado en DoS)."
+  },
+  {
+   "id": 85,
+   "type": "single",
+   "q": "85. How does a TCP SYN flood attack deny service to legitimate users on a web server?",
+   "opts": [
+    "The attacker floods closed UDP ports to trigger thousands of ICMP Port Unreachable replies.",
+    "The attacker exhausts the DHCPv4 address pool with forged DHCPREQUEST broadcasts.",
+    "The attacker sends spoofed TCP FIN segments to close every active HTTPS session immediately.",
+    "The attacker sends a continuous stream of TCP SYN requests with spoofed source IP addresses and never completes the handshake, exhausting the server's table of half-open connections."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 16.3.1: In a TCP SYN flood, the server replies with SYN-ACKs to spoofed source IPs and leaves half-open connections waiting for the final ACK until memory/connection queues are exhausted.",
+   "module": 16,
+   "topic": "16.3.1",
+   "hint": "Apuntes Mód. 16 (TCP SYN Flood): Envía ráfagas de paquetes SYN con IPs origen suplantadas sin responder nunca a los SYN-ACK, saturando el servidor de conexiones a medio abrir."
+  },
+  {
+   "id": 86,
+   "type": "multi",
+   "select": 2,
+   "q": "86. Which two actions must an attacker perform to execute a TCP Session Hijacking attack against an already authenticated session? (Choose two.)",
+   "opts": [
+    "Reconfigure the switch's SPAN destination port via SNMP Set",
+    "Spoof the IP address of one of the communicating endpoints",
+    "Disable the Windows Defender Offline scan service via WMI",
+    "Predict the next valid TCP sequence number and send an ACK to the target",
+    "Send an ICMPv6 Router Solicitation with Hop Limit set to 0"
+   ],
+   "ans": [
+    1,
+    3
+   ],
+   "exp": "Topic 16.3.1: To hijack an active TCP session, the attacker spoofs one endpoint's IP address, predicts the next expected sequence number, and injects a forged ACK packet.",
+   "module": 16,
+   "topic": "16.3.1",
+   "hint": "Apuntes Mód. 16 (TCP Session Hijacking): El atacante suplanta la IP de un extremo, predice el siguiente número de secuencia (SEQ) y envía un ACK."
+  },
+  {
+   "id": 87,
+   "type": "single",
+   "q": "87. When a threat actor launches a UDP flood attack against a range of closed ports on a target server, how does the victim server react?",
+   "opts": [
+    "It automatically triggers an IPsec tunnel renegotiation.",
+    "It broadcasts a gratuitous ARP reply updating all LAN hosts.",
+    "It repeatedly generates ICMP Port Unreachable messages for the incoming UDP packets, consuming bandwidth and system resources.",
+    "It opens a half-open TCP connection for each UDP datagram received."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 16.3.2: Flooding closed UDP ports forces the target host to check for listening applications and reply with ICMP Port Unreachable packets, exhausting bandwidth and CPU.",
+   "module": 16,
+   "topic": "16.3.2",
+   "hint": "Apuntes Mód. 16 (UDP Flood): El atacante envía ráfagas UDP a puertos cerrados y el servidor responde continuamente con ICMP Port Unreachable, agotando el ancho de banda."
+  },
+  {
+   "id": 88,
+   "type": "single",
+   "q": "88. What is the difference between passive ARP cache poisoning and active ARP cache poisoning?",
+   "opts": [
+    "Passive ARP poisoning targets IPv6 NDP caches, whereas active ARP poisoning targets only DNS open resolvers.",
+    "Passive ARP poisoning silently sniffs confidential data in transit, whereas active ARP poisoning modifies data or injects malicious payloads into the intercepted stream.",
+    "Passive ARP poisoning requires physical console access to the router, whereas active ARP poisoning uses phishing.",
+    "Passive ARP poisoning blocks DHCP leases, whereas active ARP poisoning resets TCP sessions."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 17.1.1: In passive ARP poisoning, attackers steal confidential information by eavesdropping on redirected traffic; in active ARP poisoning, they alter or inject malicious data in transit.",
+   "module": 17,
+   "topic": "17.1.1",
+   "hint": "Apuntes Mód. 17 (ARP Poisoning): Pasivo = robar/espiar información confidencial; Activo = modificar datos en tránsito o inyectar contenido malicioso."
+  },
+  {
+   "id": 89,
+   "type": "single",
+   "q": "89. Which DNS attack technique uses rapidly changing IP addresses (often every few minutes) mapped to a single domain name via short TTL values to hide malicious command-and-control or phishing servers?",
+   "opts": [
+    "Fast flux",
+    "DHCP starvation",
+    "Buffer overflow",
+    "TCP reset injection"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 17.1.2: Fast flux rapidly rotates multiple compromised host IP addresses associated with a single domain using very short DNS TTL values to evade takedowns.",
+   "module": 17,
+   "topic": "17.1.2",
+   "hint": "Apuntes Mód. 17 (Ataques DNS): Fast flux rota rápidamente múltiples IPs asociadas a un mismo dominio con TTL muy cortos para ocultar servidores maliciosos."
+  },
+  {
+   "id": 90,
+   "type": "single",
+   "q": "90. After an attacker exhausts a legitimate DHCP server's address pool using a DHCP starvation attack, what follow-up attack is commonly launched to place the attacker as a Man-in-the-Middle?",
+   "opts": [
+    "Smurf ICMP reflection attack",
+    "DHCP spoofing (deploying a rogue DHCP server that assigns the attacker's IP as the default gateway and DNS server)",
+    "BGP route summarization",
+    "Windows Registry ADS injection"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 17.1.3: DHCP starvation is often paired with DHCP spoofing, where a rogue DHCP server answers client requests and hands out rogue default gateway and DNS addresses.",
+   "module": 17,
+   "topic": "17.1.3",
+   "hint": "Apuntes Mód. 17 (Ataques DHCP): Tras agotar el pool con DHCP starvation, el atacante conecta un servidor DHCP falso (DHCP spoofing) para dar su propia IP como gateway y DNS."
+  },
+  {
+   "id": 91,
+   "type": "single",
+   "q": "91. Which web vulnerability allows an attacker to inject malicious client-side scripts (such as JavaScript) into trusted web pages viewed by other users to steal session cookies?",
+   "opts": [
+    "ICMP Source Quench",
+    "Dynamic ARP Inspection (DAI)",
+    "Kernel Mode Code Signing (KMCS)",
+    "Cross-Site Scripting (XSS)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 17.2.5: Cross-Site Scripting (XSS) injects malicious scripts into web applications so they execute inside victims' browsers, enabling cookie/session theft.",
+   "module": 17,
+   "topic": "17.2.5",
+   "hint": "Apuntes Mód. 17 (Client-Side Scripting): Cross-Site Scripting (XSS) inyecta código malicioso en páginas web legítimas para ejecutarse en el navegador de la víctima."
+  },
+  {
+   "id": 92,
+   "type": "single",
+   "q": "92. Why does an attacker use HTTP 302 cushioning during a domain shadowing campaign?",
+   "opts": [
+    "To encrypt SMTP email attachments using 256-bit AES keys",
+    "To bounce victims through intermediate redirects toward a hidden subdomain created on a compromised legitimate domain, evading reputation filters before reaching the exploit kit landing page",
+    "To synchronize syslog timestamps across multiple DMZ firewalls",
+    "To compress IPv6 extension headers over a GRE tunnel"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 17.2.2: Attackers compromise a legitimate website, use HTTP 302 redirects (cushioning) to forward visitors to shadowed subdomains, and direct them to an exploit kit landing page.",
+   "module": 17,
+   "topic": "17.2.2",
+   "hint": "Apuntes Mód. 17 (HTTP Exploits): HTTP 302 cushioning redirige al usuario hacia subdominios ocultos (domain shadowing) antes de llevarlo a la landing page del exploit kit."
+  },
+  {
+   "id": 93,
+   "type": "single",
+   "q": "93. What is the primary defensive measure against SQL injection (SQLi) attacks on web-exposed databases?",
+   "opts": [
+    "Sanitizing and validating all user input and using parameterized queries (prepared statements) so input is never interpreted as executable SQL commands",
+    "Storing all database passwords in plaintext inside /etc/hosts",
+    "Configuring the database server to respond to ICMP Echo Requests",
+    "Disabling HTTPS on port 443 and serving all web forms over HTTP port 80"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 17.2.4: Input validation/sanitization and parameterized queries prevent user-supplied strings from altering the structure of backend SQL statements.",
+   "module": 17,
+   "topic": "17.2.4",
+   "hint": "Apuntes Mód. 17 (SQL Injection): Se previene filtrando/validando toda entrada del usuario y usando consultas parametrizadas para que los datos no se ejecuten como comandos SQL."
+  },
+  {
+   "id": 94,
+   "type": "single",
+   "q": "94. What is the core principle of a Defense-in-Depth security architecture?",
+   "opts": [
+    "Relying exclusively on a single high-performance perimeter firewall while leaving internal servers unpatched.",
+    "Granting every employee local administrator privileges to speed up software installation.",
+    "Connecting all internal databases directly to the DMZ to simplify routing tables.",
+    "Implementing multiple layered security controls (perimeter firewalls, IPS, segmentation, endpoint protection, and policies) so that if one layer fails, other layers still protect the assets."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 18.1: Defense-in-Depth layers multiple technical and administrative safeguards so no single point of failure exposes critical assets.",
+   "module": 18,
+   "topic": "18.1",
+   "hint": "Apuntes Mód. 18 (Defense-in-Depth): Despliega múltiples capas de seguridad sucesivas (perímetro, red interna, host, datos y políticas) para que un fallo único no comprometa los activos."
+  },
+  {
+   "id": 95,
+   "type": "match",
+   "q": "95. Match each corporate business policy with its primary purpose.",
+   "choices": [
+    "Employee policies",
+    "Company policies",
+    "Security policies"
+   ],
+   "pairs": [
+    {
+     "prompt": "Establish overall organizational rules, governance, and ethical business conduct",
+     "ans": "Company policies"
+    },
+    {
+     "prompt": "Define human resources expectations, workplace behavior, and disciplinary procedures",
+     "ans": "Employee policies"
+    },
+    {
+     "prompt": "Specify technical rules, acceptable network use, access controls, and asset protection requirements",
+     "ans": "Security policies"
+    }
+   ],
+   "exp": "Topic 18.2.1: Organizations structure governance through company policies, employee (HR) policies, and security policies.",
+   "module": 18,
+   "topic": "18.2.1",
+   "hint": "Apuntes Mód. 18 (Business Policies): Company policies (reglas corporativas), Employee policies (RRHH y conducta) y Security policies (protección de activos y uso de red)."
+  },
+  {
+   "id": 96,
+   "type": "single",
+   "q": "96. Which security policy specifies the rules and technical controls for updating network device operating systems and end-user applications?",
+   "opts": [
+    "Remote access policy",
+    "Acceptable use policy (AUP)",
+    "Network maintenance policy",
+    "Identification and authentication policy"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 18.2.2: A network maintenance policy defines procedures for OS and application updates; AUP defines allowed network uses; Identification/authentication defines identity verification; Remote access defines external connectivity.",
+   "module": 18,
+   "topic": "18.2.2",
+   "hint": "Apuntes Mód. 18 (Security Policies): Network maintenance policy especifica los procedimientos de actualización de sistemas operativos de red y aplicaciones."
+  },
+  {
+   "id": 97,
+   "type": "multi",
+   "select": 2,
+   "q": "97. Which two regulations or standards specifically govern the protection of healthcare data in the United States and payment cardholder data globally? (Choose two.)",
+   "opts": [
+    "RFC 1918 (Private IPv4 Address Allocation)",
+    "PCI DSS (Payment Card Industry Data Security Standard)",
+    "HIPAA (Health Insurance Portability and Accountability Act)",
+    "POSIX 1003.1 (Portable Operating System Interface)",
+    "IEEE 802.11ac (Wireless LAN Standard)"
+   ],
+   "ans": [
+    1,
+    2
+   ],
+   "exp": "Topic 18.2.4: HIPAA regulates Protected Health Information (PHI) in the US, while PCI DSS governs organizations that store, process, or transmit credit/debit cardholder data.",
+   "module": 18,
+   "topic": "18.2.4",
+   "hint": "Apuntes Mód. 18 (Cumplimiento normativo): HIPAA protege datos médicos en EE. UU. y PCI DSS regula la seguridad de datos de tarjetas de pago."
+  },
+  {
+   "id": 98,
+   "type": "single",
+   "q": "98. Before an organization can select appropriate technical controls and assess vulnerabilities effectively, what is the very first step in building a Defense-in-Depth strategy?",
+   "opts": [
+    "Deploy a Honeypot inside the executive VLAN.",
+    "Identify and inventory all organizational assets (hardware, software, data, and intellectual property).",
+    "Disable all syslog forwarding to conserve disk space.",
+    "Configure NAT overload on every branch office router."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 18.1.2: You cannot protect what you do not know exists; identifying assets is the foundational step before identifying vulnerabilities and threats.",
+   "module": 18,
+   "topic": "18.1.2",
+   "hint": "Apuntes Mód. 18 (Defense-in-Depth): El primer paso obligatorio es identificar los activos (Identify Assets), seguido de vulnerabilidades y amenazas."
+  },
+  {
+   "id": 99,
+   "type": "match",
+   "q": "99. Match each pillar of the CIA Triad with its security objective.",
+   "choices": [
+    "Integrity",
+    "Confidentiality",
+    "Availability"
+   ],
+   "pairs": [
+    {
+     "prompt": "Ensures that sensitive information is accessible only to authorized individuals, typically enforced via encryption and access controls",
+     "ans": "Confidentiality"
+    },
+    {
+     "prompt": "Guarantees that data remains accurate, trustworthy, and unaltered during storage or transit, verified via hashes",
+     "ans": "Integrity"
+    },
+    {
+     "prompt": "Ensures that systems, networks, and data remain accessible and operational when needed by authorized users",
+     "ans": "Availability"
+    }
+   ],
+   "exp": "Topic 19.1.1: Confidentiality prevents unauthorized disclosure, Integrity prevents unauthorized modification, and Availability ensures reliable uptime.",
+   "module": 19,
+   "topic": "19.1.1",
+   "hint": "Apuntes Mód. 19 (Tríada CIA): Confidencialidad (cifrado/privacidad), Integridad (sin alteraciones/hashes) y Disponibilidad (acceso continuo)."
+  },
+  {
+   "id": 100,
+   "type": "single",
+   "q": "100. What is the foundational motto and core philosophy of a Zero Trust security architecture?",
+   "opts": [
+    "'Trust everything inside the LAN, block everything outside' — internal traffic requires no inspection.",
+    "'Security through obscurity' — hiding SSIDs eliminates the need for encryption.",
+    "'Never trust, always verify' — every user, device, and network flow must be continuously authenticated and authorized regardless of whether it originates inside or outside the perimeter.",
+    "'Single password everywhere' — users share one master administrative credential."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 19.1.2: Zero Trust eliminates implicit trust based on network location ('never trust, always verify'), enforcing continuous verification and least privilege.",
+   "module": 19,
+   "topic": "19.1.2",
+   "hint": "Apuntes Mód. 19 (Zero Trust): 'Nunca confiar, siempre verificar' (Never trust, always verify), sin dar confianza implícita por estar dentro de la red interna."
+  },
+  {
+   "id": 101,
+   "type": "match",
+   "q": "101. Match each access control model with how access decisions are enforced.",
+   "choices": [
+    "Role-Based Access Control (RBAC)",
+    "Attribute-Based Access Control (ABAC)",
+    "Mandatory Access Control (MAC)",
+    "Discretionary Access Control (DAC)"
+   ],
+   "pairs": [
+    {
+     "prompt": "The resource owner decides who can access an object and sets its permissions",
+     "ans": "Discretionary Access Control (DAC)"
+    },
+    {
+     "prompt": "Strict system-enforced access based on security clearances and sensitivity labels that users cannot override",
+     "ans": "Mandatory Access Control (MAC)"
+    },
+    {
+     "prompt": "Permissions are assigned to organizational job roles (such as HR or Network Admin) rather than individual users",
+     "ans": "Role-Based Access Control (RBAC)"
+    },
+    {
+     "prompt": "Dynamic policies evaluate multiple attributes (user role, time of day, device posture, IP location) before granting access",
+     "ans": "Attribute-Based Access Control (ABAC)"
+    }
+   ],
+   "exp": "Topic 19.1.3: DAC is owner-controlled; MAC uses rigid classification labels; RBAC maps permissions to job roles; ABAC evaluates contextual attributes.",
+   "module": 19,
+   "topic": "19.1.3",
+   "hint": "Apuntes Mód. 19 (Modelos de Control de Acceso): DAC = dueño decide; MAC = etiquetas/niveles rígidos; RBAC = roles de trabajo; ABAC = atributos contextuales (hora, ubicación, dispositivo)."
+  },
+  {
+   "id": 102,
+   "type": "single",
+   "q": "102. Which component of the AAA framework records what resources a user accessed, how long the session lasted, and what configuration changes were made?",
+   "opts": [
+    "Attestation",
+    "Authentication",
+    "Authorization",
+    "Accounting"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 19.2.1: Authentication verifies identity ('who are you?'), Authorization enforces permissions ('what can you do?'), and Accounting logs session activity ('what did you do and for how long?').",
+   "module": 19,
+   "topic": "19.2.1",
+   "hint": "Apuntes Mód. 19 (AAA): Authentication = identidad; Authorization = permisos; Accounting = registro de actividad, duración y cambios."
+  },
+  {
+   "id": 103,
+   "type": "single",
+   "q": "103. Which protocol is commonly used in enterprise wired and wireless networks alongside RADIUS to authenticate endpoints at Layer 2 before granting network port access?",
+   "opts": [
+    "TFTP",
+    "ICMPv4",
+    "POP3",
+    "IEEE 802.1X"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 19.2.2: IEEE 802.1X provides port-based Network Access Control (PNAC), working with RADIUS to authenticate devices before allowing LAN/WLAN traffic.",
+   "module": 19,
+   "topic": "19.2.2",
+   "hint": "Apuntes Mód. 19 (AAA Authentication): IEEE 802.1X controla el acceso a nivel de puerto junto con servidores RADIUS."
+  },
+  {
+   "id": 104,
+   "type": "single",
+   "q": "104. What is the purpose of a Common Vulnerabilities and Exposures (CVE) identifier maintained by MITRE?",
+   "opts": [
+    "It provides a standardized, publicly known unique identifier (such as CVE-2024-1234) so security tools and analysts can reference the exact same vulnerability across different databases.",
+    "It encrypts email attachments using S/MIME certificates.",
+    "It assigns private IPv4 addresses to remote VPN clients.",
+    "It automatically patches vulnerable Linux kernels without requiring a reboot."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 20.2.4: MITRE's CVE dictionary assigns standardized unique IDs to publicly disclosed cybersecurity vulnerabilities so vendors, scanners, and analysts share a common reference.",
+   "module": 20,
+   "topic": "20.2.4",
+   "hint": "Apuntes Mód. 20 (CVE - MITRE): Catálogo público con identificadores únicos estandarizados para referenciar cada vulnerabilidad conocida."
+  },
+  {
+   "id": 105,
+   "type": "match",
+   "q": "105. Match each Cyber Threat Intelligence (CTI) standard with its role.",
+   "choices": [
+    "CybOX",
+    "TAXII",
+    "STIX"
+   ],
+   "pairs": [
+    {
+     "prompt": "Standardized schemas for specifying and characterizing observable network and host events",
+     "ans": "CybOX"
+    },
+    {
+     "prompt": "Structured language and serialization format for representing comprehensive cyber threat intelligence",
+     "ans": "STIX"
+    },
+    {
+     "prompt": "Application-layer transport protocol for exchanging CTI messages securely over HTTPS",
+     "ans": "TAXII"
+    }
+   ],
+   "exp": "Topic 20.2.5: CybOX defines observable schemas, STIX structures the threat intelligence language, and TAXII transports STIX/CTI over HTTPS.",
+   "module": 20,
+   "topic": "20.2.5",
+   "hint": "Apuntes Mód. 20 (Estándares CTI): CybOX = esquemas de observables; STIX = lenguaje estructurado de amenazas; TAXII = protocolo de transporte sobre HTTPS."
+  },
+  {
+   "id": 106,
+   "type": "single",
+   "q": "106. Which threat intelligence organization operates the Internet Storm Center (ISC) and develops specialized cybersecurity training and certifications?",
+   "opts": [
+    "IANA",
+    "ICANN",
+    "IEEE",
+    "SANS Institute"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 20.1.1: The SANS Institute maintains the Internet Storm Center (ISC) and provides practitioner cybersecurity training.",
+   "module": 20,
+   "topic": "20.1.1",
+   "hint": "Apuntes Mód. 20 (Comunidades de inteligencia): SANS mantiene el Internet Storm Center y cursos de ciberseguridad."
+  },
+  {
+   "id": 107,
+   "type": "single",
+   "q": "107. What is the role of FIRST (Forum of Incident Response and Security Teams)?",
+   "opts": [
+    "It issues commercial TLS server certificates for e-commerce websites.",
+    "It manages the global assignment of IPv6 /64 address prefixes.",
+    "It manufactures hardware network taps and next-generation firewalls.",
+    "It brings together government, commercial, and academic CSIRTs worldwide to foster cooperation, coordination, and incident information sharing."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 20.1.1: FIRST is a global confederation of Computer Security Incident Response Teams (CSIRTs) promoting international incident coordination.",
+   "module": 20,
+   "topic": "20.1.1",
+   "hint": "Apuntes Mód. 20 (FIRST): Reúne a equipos CSIRTs gubernamentales, comerciales y educativos de todo el mundo para cooperar y compartir información."
+  },
+  {
+   "id": 108,
+   "type": "single",
+   "q": "108. Which Cisco threat intelligence and research group maintains detection rule sets for Snort, ClamAV, and SpamCop and feeds real-time intelligence into Cisco security appliances?",
+   "opts": [
+    "Cisco Prime",
+    "Cisco Meraki Auto-VPN",
+    "Cisco Packet Tracer",
+    "Cisco Talos"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 20.2.1: Cisco Talos is Cisco's threat intelligence organization maintaining detection rules for Snort, ClamAV, and SpamCop.",
+   "module": 20,
+   "topic": "20.2.1",
+   "hint": "Apuntes Mód. 20 (Cisco Talos): Grupo de inteligencia de amenazas de Cisco que mantiene las reglas de Snort, ClamAV y SpamCop."
+  },
+  {
+   "id": 109,
+   "type": "single",
+   "q": "109. How does an HMAC (Hash-based Message Authentication Code) improve upon a plain cryptographic hash function like SHA-256?",
+   "opts": [
+    "It incorporates a shared secret key into the hashing process, verifying both data integrity and origin authenticity.",
+    "It compresses large video files into 64-bit integers.",
+    "It eliminates the need for digital certificates in HTTPS.",
+    "It makes the hash output reversible so the original plaintext can be recovered without a key."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 21.1.5: A plain hash verifies integrity only; HMAC combines a cryptographic hash function with a shared secret key to authenticate the sender as well.",
+   "module": 21,
+   "topic": "21.1.5",
+   "hint": "Apuntes Mód. 21 (HMAC): Añade una clave secreta compartida al cálculo hash, garantizando tanto la integridad como la autenticación del origen."
+  },
+  {
+   "id": 110,
+   "type": "single",
+   "q": "110. Which protocol allows two parties to securely establish a shared secret key over an insecure public network without ever transmitting the secret key itself?",
+   "opts": [
+    "Diffie-Hellman (DH)",
+    "Telnet",
+    "SNMPv1",
+    "MD5"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 21.2.4: Diffie-Hellman is an asymmetric key-exchange algorithm enabling two parties to derive an identical shared secret key across an untrusted channel.",
+   "module": 21,
+   "topic": "21.2.4",
+   "hint": "Apuntes Mód. 21 (Diffie-Hellman): Algoritmo asimétrico de intercambio de claves que permite acordar una clave secreta compartida a través de un canal inseguro."
+  },
+  {
+   "id": 111,
+   "type": "single",
+   "q": "111. Alice wants to send a confidential contract to Bob using asymmetric encryption so that only Bob can read it. Which key must Alice use to encrypt the contract?",
+   "opts": [
+    "Alice's private key",
+    "Bob's private key",
+    "Alice's public key",
+    "Bob's public key"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 21.2.3: For confidentiality in asymmetric cryptography, the sender encrypts with the recipient's public key so only the recipient's matching private key can decrypt it.",
+   "module": 21,
+   "topic": "21.2.3",
+   "hint": "Apuntes Mód. 21 (Súper Chuleta): Para confidencialidad, cifras con la clave PÚBLICA del destinatario para que solo él pueda descifrarlo con su clave PRIVADA."
+  },
+  {
+   "id": 112,
+   "type": "single",
+   "q": "112. Which symmetric encryption algorithm is the modern enterprise standard supporting 128-, 192-, and 256-bit key lengths, replacing legacy DES and 3DES?",
+   "opts": [
+    "OCSP",
+    "SHA-256",
+    "RSA",
+    "AES (Advanced Encryption Standard)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 21.2.2: AES is the modern symmetric block cipher standard (128/192/256-bit keys), whereas SHA-256 is a hash function and RSA is asymmetric.",
+   "module": 21,
+   "topic": "21.2.2",
+   "hint": "Apuntes Mód. 21 (Algoritmos clave): AES es el estándar moderno de cifrado simétrico (claves de 128, 192 o 256 bits) que sustituyó a DES/3DES."
+  },
+  {
+   "id": 113,
+   "type": "single",
+   "q": "113. What is the advantage of using OCSP (Online Certificate Status Protocol) instead of downloading a full Certificate Revocation List (CRL)?",
+   "opts": [
+    "OCSP replaces DNS AAAA records with IPv4 addresses.",
+    "OCSP generates self-signed root CA certificates on client browsers.",
+    "OCSP permanently disables TLS encryption to speed up web browsing.",
+    "OCSP allows clients to query the CA in real time for the revocation status of a single specific certificate without downloading a large, periodically updated list."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 21.4.4: OCSP provides real-time, per-certificate revocation status checks, avoiding the latency and bandwidth overhead of downloading large CRL files.",
+   "module": 21,
+   "topic": "21.4.4",
+   "hint": "Apuntes Mód. 21 (CRL vs OCSP): OCSP consulta en tiempo real el estado de un certificado concreto sin tener que descargar toda la lista periódica CRL."
+  },
+  {
+   "id": 114,
+   "type": "single",
+   "q": "114. Which cryptographic property ensures that the sender of a digitally signed message or software package cannot later deny having sent or signed it?",
+   "opts": [
+    "Confidentiality",
+    "Load balancing",
+    "Non-repudiation",
+    "Data reduction"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 21.3.1: Because only the signer possesses their private key, a valid digital signature provides legal non-repudiation in addition to integrity and origin authentication.",
+   "module": 21,
+   "topic": "21.3.1",
+   "hint": "Apuntes Mód. 21 (Los 4 Pilares): No repudio (Non-repudiation) impide que el emisor niegue haber enviado o firmado un mensaje al haberse usado su clave privada."
+  },
+  {
+   "id": 115,
+   "type": "single",
+   "q": "115. Which Cisco network security appliance operates as a secure web gateway to filter malicious URLs, inspect unknown websites, and enforce acceptable use policies for web traffic?",
+   "opts": [
+    "Cisco Email Security Appliance (ESA)",
+    "Cisco Stealthwatch NetFlow Collector",
+    "Cisco Packet Tracer",
+    "Cisco Web Security Appliance (WSA)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 22.1.4: Cisco WSA is a secure web gateway protecting web traffic; Cisco ESA protects email; Cisco NAC enforces endpoint compliance before network admission.",
+   "module": 22,
+   "topic": "22.1.4",
+   "hint": "Apuntes Mód. 22 (Protección basada en red): WSA = pasarela web segura (filtrado web); ESA = seguridad de correo; NAC = admisión a red."
+  },
+  {
+   "id": 116,
+   "type": "single",
+   "q": "116. What is the primary function of Network Admission Control (NAC) in enterprise endpoint security?",
+   "opts": [
+    "It performs automated SQL injection testing on public websites.",
+    "It compresses syslog messages sent over UDP port 514.",
+    "It verifies that connecting endpoints comply with corporate security policies (such as updated antivirus and OS patches) before granting full network access.",
+    "It translates private RFC 1918 addresses into public IPv4 addresses."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 22.1.4: NAC checks device posture and compliance (patches, antimalware, configuration) before permitting endpoints onto the production network.",
+   "module": 22,
+   "topic": "22.1.4",
+   "hint": "Apuntes Mód. 22 (NAC): Control de admisión a la red que exige que los dispositivos cumplan las políticas de seguridad (compliant) antes de conectarse."
+  },
+  {
+   "id": 117,
+   "type": "single",
+   "q": "117. Which Windows Firewall profile is automatically applied when a corporate laptop authenticates with an Active Directory Domain Controller?",
+   "opts": [
+    "Domain profile",
+    "Public profile",
+    "Guest bridge profile",
+    "Private profile"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 22.2.1: Windows Firewall uses three profiles: Domain (when authenticated to AD), Private (trusted home/office networks), and Public (untrusted public networks).",
+   "module": 22,
+   "topic": "22.2.1",
+   "hint": "Apuntes Mód. 22 (Firewalls en Windows): Perfiles Domain (autenticado en Active Directory), Private (red de confianza) y Public (red pública no confiable)."
+  },
+  {
+   "id": 118,
+   "type": "single",
+   "q": "118. What is the difference between application allowlisting (whitelisting) and application blocklisting (blacklisting) on an endpoint?",
+   "opts": [
+    "Allowlisting permits only explicitly approved applications to execute and blocks everything else by default, whereas blocklisting blocks known malicious programs while allowing all others.",
+    "Allowlisting blocks all signed Microsoft binaries, whereas blocklisting blocks only Linux shell scripts.",
+    "Both approaches allow every downloaded executable to run with kernel privileges.",
+    "Allowlisting operates at Layer 1, whereas blocklisting operates only on Cisco Catalyst switches."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 22.3.2: Allowlisting enforces a default-deny posture where only approved applications run; blocklisting denies known bad software while permitting unknown applications.",
+   "module": 22,
+   "topic": "22.3.2",
+   "hint": "Apuntes Mód. 22 (Allowlisting vs Blocklisting): Allowlisting = solo permite ejecutar lo autorizado expresamente (más seguro); Blocklisting = bloquea lo conocido como malo."
+  },
+  {
+   "id": 119,
+   "type": "single",
+   "q": "119. How does system-based sandboxing protect an endpoint when analyzing or running untrusted applications?",
+   "opts": [
+    "It shares the kernel's raw memory space directly with the untrusted process.",
+    "It isolates the application inside a restricted virtual environment so any malicious changes cannot affect the host operating system or other applications.",
+    "It permanently writes the application into the UEFI firmware partition.",
+    "It disables the host firewall so the application can freely reach external CnC servers."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 22.3.3: Sandboxing confines untrusted code within a tightly controlled environment isolated from the underlying OS and critical files.",
+   "module": 22,
+   "topic": "22.3.3",
+   "hint": "Apuntes Mód. 22 (Sandboxing): Aísla aplicaciones no confiables en un entorno restringido para que no puedan alterar el sistema operativo anfitrión."
+  },
+  {
+   "id": 120,
+   "type": "multi",
+   "select": 3,
+   "q": "120. Which three elements are part of establishing a baseline Network Profile for anomaly detection? (Choose three.)",
+   "opts": [
+    "Session duration (time between flow establishment and termination)",
+    "Ports used (normal TCP/UDP ports opened by legitimate network applications)",
+    "Individual employee home addresses and medical records",
+    "BIOS serial numbers of offline spare monitors",
+    "Total throughput (volume of data passing from source to destination in a given time)"
+   ],
+   "ans": [
+    0,
+    1,
+    4
+   ],
+   "exp": "Topic 23.1.1: A network profile baseline records normal total throughput, session duration, ports used, and critical asset address space.",
+   "module": 23,
+   "topic": "23.1.1",
+   "hint": "Apuntes Mód. 23 (Network Profiling): Incluye rendimiento total (throughput), duración de sesiones (session duration), puertos habituales y espacio de direcciones críticas."
+  },
+  {
+   "id": 121,
+   "type": "match",
+   "q": "121. Match each Common Vulnerability Scoring System (CVSS) metric group with what it evaluates.",
+   "choices": [
+    "Base Metric Group",
+    "Environmental Metric Group",
+    "Temporal Metric Group"
+   ],
+   "pairs": [
+    {
+     "prompt": "Intrinsic, constant characteristics of a vulnerability (such as Attack Vector, Attack Complexity, and CIA impact)",
+     "ans": "Base Metric Group"
+    },
+    {
+     "prompt": "Characteristics that change over time, such as exploit code maturity and availability of official patches",
+     "ans": "Temporal Metric Group"
+    },
+    {
+     "prompt": "Characteristics unique to a specific organization's infrastructure, asset criticality, and local security controls",
+     "ans": "Environmental Metric Group"
+    }
+   ],
+   "exp": "Topic 23.2.1: CVSS consists of Base (intrinsic properties), Temporal (time-varying exploit/patch status), and Environmental (organization-specific impact) metric groups.",
+   "module": 23,
+   "topic": "23.2.1",
+   "hint": "Apuntes Mód. 23 (CVSS Metric Groups): Base = características intrínsecas constantes; Temporal = evoluciona con el tiempo (parches/exploits); Environmental = impacto específico en tu organización."
+  },
+  {
+   "id": 122,
+   "type": "match",
+   "q": "122. Order the six sequential phases of the Vulnerability Management Life Cycle.",
+   "choices": [
+    "Verify",
+    "Remediate",
+    "Assess",
+    "Prioritize assets",
+    "Report",
+    "Discover"
+   ],
+   "pairs": [
+    {
+     "prompt": "Step 1: Inventory all network assets and identify hosts, ports, and services",
+     "ans": "Discover"
+    },
+    {
+     "prompt": "Step 2: Categorize assets into business units and assign criticality values",
+     "ans": "Prioritize assets"
+    },
+    {
+     "prompt": "Step 3: Determine a baseline risk profile based on asset criticality and vulnerability threats",
+     "ans": "Assess"
+    },
+    {
+     "prompt": "Step 4: Document security posture, risk levels, and remediation plans for stakeholders",
+     "ans": "Report"
+    },
+    {
+     "prompt": "Step 5: Apply patches, configuration fixes, or mitigations according to risk priority",
+     "ans": "Remediate"
+    },
+    {
+     "prompt": "Step 6: Re-scan and audit systems to confirm vulnerabilities were successfully eliminated",
+     "ans": "Verify"
+    }
+   ],
+   "exp": "Topic 23.3.2: The six phases of the Vulnerability Management Life Cycle are Discover -> Prioritize assets -> Assess -> Report -> Remediate -> Verify.",
+   "module": 23,
+   "topic": "23.3.2",
+   "hint": "Apuntes Mód. 23 (Ciclo de Gestión de Vulnerabilidades): 1. Discover -> 2. Prioritize assets -> 3. Assess -> 4. Report -> 5. Remediate -> 6. Verify."
+  },
+  {
+   "id": 123,
+   "type": "match",
+   "q": "123. Match each phase of the ISO-27001 Plan-Do-Check-Act (PDCA) continuous improvement cycle with its activity.",
+   "choices": [
+    "Act",
+    "Do",
+    "Check",
+    "Plan"
+   ],
+   "pairs": [
+    {
+     "prompt": "Establish ISMS scope, security policies, risk assessment, and control objectives",
+     "ans": "Plan"
+    },
+    {
+     "prompt": "Implement and operate the selected security controls, risk treatment plan, and staff awareness",
+     "ans": "Do"
+    },
+    {
+     "prompt": "Monitor, audit, and review ISMS performance against policies and objectives",
+     "ans": "Check"
+    },
+    {
+     "prompt": "Take corrective and preventive actions to continually improve the ISMS",
+     "ans": "Act"
+    }
+   ],
+   "exp": "Topic 23.4.2: ISO-27001 uses the PDCA cycle (Plan -> Do -> Check -> Act) to ensure continuous improvement of an Information Security Management System.",
+   "module": 23,
+   "topic": "23.4.2",
+   "hint": "Apuntes Mód. 23 (ISO-27001 PDCA): Plan (diseñar políticas/riesgos) -> Do (implantar controles) -> Check (auditar/medir) -> Act (aplicar mejoras correctivas)."
+  },
+  {
+   "id": 124,
+   "type": "match",
+   "q": "124. Match each of the five NIST Cybersecurity Framework (CSF) core functions with its purpose.",
+   "choices": [
+    "Recover",
+    "Detect",
+    "Identify",
+    "Respond",
+    "Protect"
+   ],
+   "pairs": [
+    {
+     "prompt": "Develop organizational understanding to manage cybersecurity risk to systems, assets, data, and capabilities",
+     "ans": "Identify"
+    },
+    {
+     "prompt": "Develop and implement safeguards to ensure delivery of critical infrastructure services",
+     "ans": "Protect"
+    },
+    {
+     "prompt": "Develop and implement activities to identify the occurrence of a cybersecurity event in a timely manner",
+     "ans": "Detect"
+    },
+    {
+     "prompt": "Take action regarding a detected cybersecurity incident to contain its impact",
+     "ans": "Respond"
+    },
+    {
+     "prompt": "Maintain resilience plans and restore any capabilities or services impaired due to an incident",
+     "ans": "Recover"
+    }
+   ],
+   "exp": "Topic 23.4.3: The five NIST CSF core functions are Identify, Protect, Detect, Respond, and Recover.",
+   "module": 23,
+   "topic": "23.4.3",
+   "hint": "Apuntes Mód. 23 (NIST CSF): Identify (activos/riesgos) -> Protect (salvaguardas) -> Detect (descubrir eventos) -> Respond (contener) -> Recover (restaurar servicios)."
+  },
+  {
+   "id": 125,
+   "type": "single",
+   "q": "125. Which risk response strategy is applied when an organization decides that the cost of mitigating a low-probability vulnerability exceeds the potential financial loss and formally accepts the risk?",
+   "opts": [
+    "Risk sharing",
+    "Risk avoidance",
+    "Risk reduction",
+    "Risk retention (acceptance)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 23.3.1: Risk retention (or acceptance) occurs when management accepts the risk and its potential consequences without further mitigation.",
+   "module": 23,
+   "topic": "23.3.1",
+   "hint": "Apuntes Mód. 23 (Gestión de Riesgos): Risk retention (aceptación) consiste en asumir el riesgo y sus consecuencias cuando el coste de mitigarlo no compensa."
+  },
+  {
+   "id": 126,
+   "type": "single",
+   "q": "126. Why is monitoring outbound DNS traffic for abnormally long subdomains or high query volumes to Dynamic DNS (DDNS) providers important for a SOC analyst?",
+   "opts": [
+    "Outbound DNS queries on UDP port 53 indicate a hardware failure in the network tap.",
+    "DNS queries always carry encrypted SSL certificates that bypass perimeter switches.",
+    "DDNS servers automatically assign IPv4 private addresses to local workstations.",
+    "Malware uses DNS tunneling to exfiltrate encoded stolen data inside subdomain queries and leverages free DDNS providers to rapidly rotate CnC server IPs."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 24.1.2: Threat actors encode stolen data in DNS subdomain labels (DNS tunneling) and use free DDNS services to change command-and-control IP mappings rapidly.",
+   "module": 24,
+   "topic": "24.1.2",
+   "hint": "Apuntes Mód. 24 (DNS Monitoring): El malware codifica datos robados en subdominios (DNS tunneling) y usa servicios DDNS gratuitos para cambiar rápidamente la IP de su servidor CnC."
+  },
+  {
+   "id": 127,
+   "type": "single",
+   "q": "127. What are two operational drawbacks of deploying an inline SSL/HTTPS decryption and inspection appliance at the network perimeter? (Choose two.)",
+   "opts": [
+    "It raises user privacy and regulatory compliance concerns when inspecting personal encrypted traffic (such as banking or health sites).",
+    "It permanently disables TLS 1.3 across all external websites on the Internet.",
+    "It introduces processing delays (latency) on encrypted web sessions.",
+    "It requires every internal workstation to use a static public IPv4 address.",
+    "It blocks all syslog messages sent over UDP port 514."
+   ],
+   "ans": [
+    0,
+    2
+   ],
+   "exp": "Topic 24.1.3: Decrypting and inspecting HTTPS traffic adds computational latency and introduces privacy issues, requiring careful policy exclusions for sensitive personal categories.",
+   "module": 24,
+   "topic": "24.1.3",
+   "hint": "Apuntes Mód. 24 (HTTPS Decryption): Descifrar e inspeccionar HTTPS introduce retrasos de procesamiento (latencia) y problemas de privacidad."
+  },
+  {
+   "id": 128,
+   "type": "single",
+   "q": "128. When configuring perimeter ACLs to defend against IP address spoofing, why should packets arriving on an external Internet-facing interface with private RFC 1918 source IP addresses be denied?",
+   "opts": [
+    "Permitting RFC 1918 source IPs from the Internet disables NAT overload automatically.",
+    "External routers use RFC 1918 addresses only for NTP Stratum 0 synchronization.",
+    "RFC 1918 addresses are reserved exclusively for IPv6 multicast routing updates.",
+    "Private RFC 1918 addresses (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) are non-routable on the public Internet, so external packets claiming them as source IPs are spoofed."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 24.2.1: Because RFC 1918 private addresses are never legitimately routed across the public Internet, any inbound packet from an external interface with a private source IP is spoofed.",
+   "module": 24,
+   "topic": "24.2.1",
+   "hint": "Apuntes Mód. 24 (ACLs anti-spoofing): Las IPs privadas RFC 1918 no son enrutables en Internet; si llegan desde el exterior como origen, son suplantadas."
+  },
+  {
+   "id": 129,
+   "type": "single",
+   "q": "129. What is a critical security limitation of a standalone Generic Routing Encapsulation (GRE) tunnel compared to an IPsec VPN?",
+   "opts": [
+    "GRE encapsulates multiple Layer 3 protocols into a point-to-point tunnel, but it does NOT provide encryption or confidentiality by itself.",
+    "GRE requires installing an OCSP responder on every endpoint host.",
+    "GRE encrypts traffic with 256-bit AES but cannot carry IPv4 routing updates.",
+    "GRE works only over local Wi-Fi networks and cannot cross IP routers."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 24.2.3: GRE encapsulates any Layer 3 protocol across an IP network, but sends traffic in cleartext unless paired with IPsec ('GRE over IPsec').",
+   "module": 24,
+   "topic": "24.2.3",
+   "hint": "Apuntes Mód. 24 (GRE vs IPsec): GRE encapsula cualquier protocolo de Capa 3, pero NO cifra los datos por sí solo (suele combinarse con IPsec)."
+  },
+  {
+   "id": 130,
+   "type": "single",
+   "q": "130. How does a network load balancer improve both availability and security monitoring for high-traffic web applications?",
+   "opts": [
+    "It converts all TCP port 443 sessions into unencrypted TFTP transfers.",
+    "It distributes incoming client requests across multiple backend servers to prevent overload while acting as a central point to terminate SSL and inspect traffic.",
+    "It disables Spanning Tree Protocol on distribution switches.",
+    "It blocks all outbound HTTP POST requests from internal employees."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 24.2.5: Load balancers distribute traffic across server pools for high availability/resilience and often centralize TLS termination and traffic inspection.",
+   "module": 24,
+   "topic": "24.2.5",
+   "hint": "Apuntes Mód. 24 (Load Balancing): Reparte la carga entrante entre varios servidores para garantizar disponibilidad y centraliza la inspección/descifrado."
+  },
+  {
+   "id": 131,
+   "type": "single",
+   "q": "131. Which type of Network Security Monitoring (NSM) data records the 5-tuple details of a network conversation—such as source/destination IPs, ports, protocol, duration, and bytes transferred—without capturing the full packet payload?",
+   "opts": [
+    "Alert data",
+    "Statistical baseline data",
+    "Session data",
+    "Full packet capture (PCAP)"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 25.1.2: Session data summarizes conversations between hosts (5-tuples, timestamps, duration, packet/byte counts), whereas transaction data captures application-level requests/responses and PCAP captures full packets.",
+   "module": 25,
+   "topic": "25.1.2",
+   "hint": "Apuntes Mód. 25 (Tipos de datos NSM): Session data contiene los detalles del flujo (5-tuplas, bytes y duración) sin guardar el contenido completo."
+  },
+  {
+   "id": 132,
+   "type": "single",
+   "q": "132. Which Cisco IOS technology embedded inside Next-Generation Firewalls and routers uses deep packet inspection to recognize over 1,000 Layer 7 applications (such as Skype, BitTorrent, or Facebook) for Application Visibility and Control (AVC)?",
+   "opts": [
+    "Spanning Tree Protocol (STP)",
+    "NBAR2 (Next-Generation Network-Based Application Recognition)",
+    "Dynamic ARP Inspection (DAI)",
+    "ICMPv6 Neighbor Discovery"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 25.3.3: Cisco AVC relies on NBAR2 for deep packet inspection and Layer 7 application classification, NetFlow to export metrics, and Cisco Prime for dashboard reporting.",
+   "module": 25,
+   "topic": "25.3.3",
+   "hint": "Apuntes Mód. 25 (Cisco AVC): NBAR2 reconoce aplicaciones de Capa 7 mediante inspección profunda, NetFlow exporta estadísticas y Prime genera dashboards."
+  },
+  {
+   "id": 133,
+   "type": "multi",
+   "select": 2,
+   "q": "133. Which two types of information recorded in web proxy logs are especially valuable when investigating suspected malware command-and-control or data exfiltration? (Choose two.)",
+   "opts": [
+    "Full requested URLs, HTTP methods (GET/POST), and HTTP response status codes",
+    "NTFS Master File Table sector offsets on local workstations",
+    "Physical rack temperature in degrees Celsius",
+    "Client source IP addresses, timestamps, and User-Agent strings",
+    "STP Bridge Protocol Data Unit timers"
+   ],
+   "ans": [
+    0,
+    3
+   ],
+   "exp": "Topic 25.3.6: Proxy logs record client IPs, timestamps, full URLs, HTTP methods, status codes, bytes transferred, and User-Agent strings.",
+   "module": 25,
+   "topic": "25.3.6",
+   "hint": "Apuntes Mód. 25 (Proxy Logs): Registran la IP origen del cliente, marca temporal, URL completa, método HTTP, código de estado y User-Agent."
+  },
+  {
+   "id": 134,
+   "type": "single",
+   "q": "134. What is the difference between an 'intrusion event' and a 'network discovery event' on a Cisco Next-Generation IPS (NGIPS) with FirePOWER services?",
+   "opts": [
+    "Both events are generated exclusively when a user logs into Windows locally.",
+    "An intrusion event occurs only on Layer 1 hubs, whereas a network discovery event occurs only on NTP servers.",
+    "An intrusion event logs normal DHCP renewals, whereas a network discovery event blocks SQL injection queries.",
+    "An intrusion event triggers when traffic matches an exploit signature or anomaly policy, whereas a network discovery event logs changes in observed hosts, operating systems, or open services on the network."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 25.3.7: FirePOWER NGFW/NGIPS logs connection events, intrusion events (signature/policy violations), host/endpoint events, and network discovery events (topology/OS/service changes).",
+   "module": 25,
+   "topic": "25.3.7",
+   "hint": "Apuntes Mód. 25 (NGFW / NGIPS): Intrusion event = tráfico que coincide con regla/firma de ataque; Network discovery event = cambios detectados en hosts, SO o servicios."
+  },
+  {
+   "id": 135,
+   "type": "single",
+   "q": "135. Why is configuring Cisco routers and switches to send syslog messages to a centralized SIEM preferred over storing logs solely in the device's local RAM buffer?",
+   "opts": [
+    "Local RAM log buffers are volatile (lost on reboot) and limited in size, whereas a centralized SIEM preserves logs persistently and correlates events across all network devices.",
+    "Cisco IOS devices cannot generate severity levels 0 through 4 locally.",
+    "Centralized syslog servers eliminate the need for NTP clock synchronization.",
+    "Local RAM log buffers encrypt every message with RSA-4096 automatically."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 25.2.4 & 25.3.5: Local router RAM buffers overwrite old entries and vanish upon reboot; forwarding logs to a centralized SIEM ensures persistence, tamper resistance, and cross-device correlation.",
+   "module": 25,
+   "topic": "25.3.5",
+   "hint": "Apuntes Mód. 25 (Syslog & SIEM): El búfer RAM local es pequeño y volátil (se borra al reiniciar); enviar logs al SIEM los conserva y permite correlacionar múltiples equipos."
+  },
+  {
+   "id": 136,
+   "type": "match",
+   "q": "136. Match each layer of the three-tier Security Onion architecture with the components that operate at that layer.",
+   "choices": [
+    "Analysis Layer (Top tier)",
+    "Data Layer (Bottom tier)",
+    "Detection Layer (Middle tier)"
+   ],
+   "pairs": [
+    {
+     "prompt": "PCAPs, session data, transaction data, host logs, alert data, and syslog records",
+     "ans": "Data Layer (Bottom tier)"
+    },
+    {
+     "prompt": "Snort, Suricata, Zeek (Bro), OSSEC, Wazuh, and CapME",
+     "ans": "Detection Layer (Middle tier)"
+    },
+    {
+     "prompt": "Sguil, Wireshark, Kibana, and ELSA consoles used by analysts to investigate alerts",
+     "ans": "Analysis Layer (Top tier)"
+    }
+   ],
+   "exp": "Topic 26.1.2: Security Onion's three-tier architecture separates Data collection/storage, Detection engines (NIDS/HIDS), and Analysis interfaces (Sguil, Wireshark, Kibana/ELSA).",
+   "module": 26,
+   "topic": "26.1.2",
+   "hint": "Apuntes Mód. 26 (Arquitectura Security Onion): Data (PCAPs, logs) -> Detection (Snort, Suricata, Zeek, OSSEC, Wazuh, CapME) -> Analysis (Sguil, Wireshark, Kibana/ELSA)."
+  },
+  {
+   "id": 137,
+   "type": "single",
+   "q": "137. In a Snort intrusion detection rule, what are the two main structural sections that make up the rule syntax?",
+   "opts": [
+    "The DHCPDISCOVER flag and the GIADDR relay address",
+    "The Ethernet preamble and the 4-byte Frame Check Sequence",
+    "The public key certificate and the OCSP stapling response",
+    "The rule header (action, protocol, source/destination IPs and ports, direction) and the rule options (enclosed in parentheses, containing msg, content, sid, and rev)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 26.1.6: Every Snort rule consists of a Rule Header (e.g., alert tcp $EXTERNAL_NET any -> $HOME_NET 80) followed by Rule Options in parentheses (msg, content, sid, rev).",
+   "module": 26,
+   "topic": "26.1.6",
+   "hint": "Apuntes Mód. 26 (Estructura de regla Snort): Se divide en Rule Header (acción, protocolo, IPs, dirección, puertos) y Rule Options entre paréntesis (msg, content, sid, rev)."
+  },
+  {
+   "id": 138,
+   "type": "single",
+   "q": "138. During alert evaluation, what is the most dangerous alert classification for an organization's security posture, and why?",
+   "opts": [
+    "False negative — an actual malicious attack occurred, but security sensors failed to generate an alert, leaving the intrusion undetected.",
+    "True positive — an actual intrusion triggered a high-priority alert in Sguil.",
+    "True negative — normal traffic passed through the firewall without triggering any alert.",
+    "False positive — benign traffic triggered an alert that required an analyst to close it."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 26.2.2: A false negative means a real attack bypassed detection completely without raising an alarm, leaving the attacker active inside the network.",
+   "module": 26,
+   "topic": "26.2.2",
+   "hint": "Apuntes Mód. 26 (Evaluación de alertas): False Negative (falso negativo) es el más peligroso porque un ataque real pasa desapercibido sin generar alerta."
+  },
+  {
+   "id": 139,
+   "type": "single",
+   "q": "139. How does deterministic security analysis differ from probabilistic security analysis?",
+   "opts": [
+    "Deterministic analysis relies on random guessing, whereas probabilistic analysis guarantees 100% certainty on every packet.",
+    "Deterministic analysis evaluates fixed, predefined conditions that always produce the same known outcome (such as standard protocol compliance), whereas probabilistic analysis uses statistical techniques to estimate outcomes when random variables are involved.",
+    "Deterministic analysis requires Elasticsearch, whereas probabilistic analysis works only on MS-DOS.",
+    "Deterministic analysis applies only to wireless Wi-Fi beacons, whereas probabilistic analysis applies only to physical cables."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 26.2.3: Deterministic analysis tests predictable, rule-based steps with certain outcomes; probabilistic analysis estimates risk when random variables (like dynamic ports or evasive malware) are present.",
+   "module": 26,
+   "topic": "26.2.3",
+   "hint": "Apuntes Mód. 26 (Análisis Determinista vs Probabilístico): Determinista = condiciones predefinidas con resultado fijo; Probabilístico = usa estadística ante variables aleatorias e incertidumbre."
+  },
+  {
+   "id": 140,
+   "type": "single",
+   "q": "140. Which HIDS tools included in Security Onion monitor host file integrity, system logs, and rootkit indicators on endpoints?",
+   "opts": [
+    "NetFlow and NBAR2",
+    "Snort and Suricata",
+    "OSSEC and Wazuh",
+    "CapME and Wireshark"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 26.1.2: OSSEC and Wazuh are Host-based Intrusion Detection Systems (HIDS), whereas Snort and Suricata are Network-based IDSs (NIDS).",
+   "module": 26,
+   "topic": "26.1.2",
+   "hint": "Apuntes Mód. 26 (Security Onion): OSSEC y Wazuh son HIDS (basados en host); Snort y Suricata son NIDS (basados en red)."
+  },
+  {
+   "id": 141,
+   "type": "match",
+   "q": "141. Match each Elastic Stack (ELK) component in Security Onion with its core function.",
+   "choices": [
+    "Beats",
+    "Logstash",
+    "Elasticsearch",
+    "Kibana",
+    "ElastAlert"
+   ],
+   "pairs": [
+    {
+     "prompt": "Distributed search and analytics engine that indexes and stores normalized security data for near real-time queries",
+     "ans": "Elasticsearch"
+    },
+    {
+     "prompt": "Data ingestion pipeline that accepts logs in native formats and normalizes fields into a common schema",
+     "ans": "Logstash"
+    },
+    {
+     "prompt": "Web-based visualization interface for exploring Elasticsearch indices and building interactive dashboards",
+     "ans": "Kibana"
+    },
+    {
+     "prompt": "Lightweight shipper plugins installed on endpoints/servers to send telemetry into Logstash or Elasticsearch",
+     "ans": "Beats"
+    },
+    {
+     "prompt": "Alerting engine that queries Elasticsearch on user-defined rules and sends notifications on anomalies",
+     "ans": "ElastAlert"
+    }
+   ],
+   "exp": "Topic 27.1.1 & 27.1.3: Beats ships logs -> Logstash normalizes them -> Elasticsearch indexes/stores them -> Kibana visualizes dashboards -> ElastAlert triggers rule-based alerts.",
+   "module": 27,
+   "topic": "27.1.1",
+   "hint": "Apuntes Mód. 27 (Elastic Stack): Beats (envía datos) -> Logstash (normaliza) -> Elasticsearch (indexa/almacena) -> Kibana (visualiza) -> ElastAlert (genera alertas)."
+  },
+  {
+   "id": 142,
+   "type": "single",
+   "q": "142. Which Elastic Stack component in Security Onion periodically manages index lifecycles by deleting or archiving older indices to prevent storage exhaustion?",
+   "opts": [
+    "CapME",
+    "WinDbg",
+    "Tcpdump",
+    "Curator"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Topic 27.1.1 & 27.1.4: Elasticsearch Curator automates index management, retention, and deletion/archiving of old indices based on disk thresholds or age.",
+   "module": 27,
+   "topic": "27.1.1",
+   "hint": "Apuntes Mód. 27 (ELK / Curator): Curator gestiona la retención y borrado/archivado automático de índices antiguos en Elasticsearch."
+  },
+  {
+   "id": 143,
+   "type": "match",
+   "q": "143. Match each Sguil alert-handling action and hotkey with its purpose.",
+   "choices": [
+    "Expire Event (F8)",
+    "Escalate Event (F9)",
+    "Categorize True Positive (F1–F7)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Clears a confirmed false positive from the active Real Time Events queue",
+     "ans": "Expire Event (F8)"
+    },
+    {
+     "prompt": "Moves an uncertain or complex alert to the Escalated Events tab for Tier 2 investigation",
+     "ans": "Escalate Event (F9)"
+    },
+    {
+     "prompt": "Classifies a validated true positive incident into one of seven standard incident categories",
+     "ans": "Categorize True Positive (F1–F7)"
+    }
+   ],
+   "exp": "Topic 27.2.4: In Sguil, F8 expires false positives, F9 escalates uncertain alerts, and F1–F7 categorize validated true positives.",
+   "module": 27,
+   "topic": "27.2.4",
+   "hint": "Apuntes Mód. 27 (Event Handling en Sguil): F8 = expirar falso positivo; F9 = escalar alerta dudosa; F1–F7 = categorizar verdadero positivo."
+  },
+  {
+   "id": 144,
+   "type": "multi",
+   "select": 2,
+   "q": "144. From the Sguil console, which two pivoting tools can an analyst launch directly from an alert to inspect the full Layer 4 TCP transcript or the raw captured packets? (Choose two.)",
+   "opts": [
+    "Windows Registry Editor (regedit.exe)",
+    "CapME (to view an easy-to-read ASCII transcript of the Layer 4 session)",
+    "Active Directory Schema snap-in (schmmgmt.dll)",
+    "Cisco Packet Tracer topology builder",
+    "Wireshark (to inspect the full raw PCAP packets down to Layer 2)"
+   ],
+   "ans": [
+    1,
+    4
+   ],
+   "exp": "Topic 27.2.3: Sguil allows right-click pivoting directly into CapME for readable TCP session transcripts, Wireshark for full PCAP inspection, and Kibana/Bro logs.",
+   "module": 27,
+   "topic": "27.2.3",
+   "hint": "Apuntes Mód. 27 (Pivoting desde Sguil): Permite pivotar directamente hacia CapME (transcripción legible de sesión TCP), Wireshark (PCAP completo) o Kibana."
+  },
+  {
+   "id": 145,
+   "type": "single",
+   "q": "145. Why is data archiving important in Network Security Monitoring (NSM) operations even after alerts have been triaged?",
+   "opts": [
+    "Data archiving automatically blocks inbound ICMPv6 Neighbor Solicitations.",
+    "Dormant malware or newly discovered zero-day IOCs may surface weeks or months later, requiring historical logs and PCAPs for retrospective investigation and legal compliance.",
+    "Data archiving eliminates the need for log normalization in Logstash.",
+    "Data archiving compresses active RAM handles so CPUs run at twice their clock speed."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 27.1.4: Archiving historical NSM data allows analysts to perform retrospective searches when new IOCs emerge and satisfies regulatory/forensic retention mandates.",
+   "module": 27,
+   "topic": "27.1.4",
+   "hint": "Apuntes Mód. 27 (Data Archiving): Conservar datos históricos permite investigar retrospectivamente cuando se descubren nuevas amenazas tiempo después y cumplir normativas."
+  },
+  {
+   "id": 146,
+   "type": "match",
+   "q": "146. Order the evidence collection sequence from MOST volatile to LEAST volatile according to RFC 3227 guidelines.",
+   "choices": [
+    "CPU registers and cache",
+    "Temporary file systems and swap space",
+    "Non-volatile hard disks and SSDs",
+    "System RAM (routing tables, ARP cache, process table, kernel stats)",
+    "Remote logging servers and archival backup media"
+   ],
+   "pairs": [
+    {
+     "prompt": "1st (Most volatile — lost in nanoseconds if power drops)",
+     "ans": "CPU registers and cache"
+    },
+    {
+     "prompt": "2nd (Volatile system memory and active network/process tables)",
+     "ans": "System RAM (routing tables, ARP cache, process table, kernel stats)"
+    },
+    {
+     "prompt": "3rd (Temporary runtime storage)",
+     "ans": "Temporary file systems and swap space"
+    },
+    {
+     "prompt": "4th (Persistent local storage)",
+     "ans": "Non-volatile hard disks and SSDs"
+    },
+    {
+     "prompt": "5th (Least volatile — preserved off-host)",
+     "ans": "Remote logging servers and archival backup media"
+    }
+   ],
+   "exp": "Topic 28.1.4: RFC 3227 mandates collecting evidence from most volatile to least volatile: CPU registers/cache -> RAM -> temporary/swap -> local disks -> remote logs/archival media.",
+   "module": 28,
+   "topic": "28.1.4",
+   "hint": "Apuntes Mód. 28 (Orden de volatilidad RFC 3227): 1. Registros CPU/caché -> 2. RAM -> 3. Archivos temporales/swap -> 4. Discos duros -> 5. Logs remotos y backups."
+  },
+  {
+   "id": 147,
+   "type": "single",
+   "q": "147. Why must a forensic investigator compute a cryptographic hash (such as SHA-256) immediately after acquiring a bit-stream image of a suspect hard drive and never analyze the original drive directly?",
+   "opts": [
+    "To encrypt the suspect's passwords so even the court cannot read them.",
+    "To preserve the original media unaltered ('best evidence') and prove mathematically that the forensic copy remained 100% intact throughout analysis and chain of custody.",
+    "To convert the NTFS Master File Table into an ext2 partition.",
+    "To compress the disk image so it fits inside a single UDP DNS packet."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Topic 28.1.5 & 28.1.6: Working on a verified bit-stream copy preserves the original 'best evidence', and matching SHA-256 hashes prove data integrity across the chain of custody.",
+   "module": 28,
+   "topic": "28.1.6",
+   "hint": "Apuntes Mód. 28 (Cadena de custodia e integridad): Nunca se analiza el disco original; se trabaja sobre una copia bit a bit verificada con hash criptográfico (SHA-256)."
+  },
+  {
+   "id": 148,
+   "type": "single",
+   "q": "148. What are the four core vertices (nodes) of the Diamond Model of Intrusion Analysis?",
+   "opts": [
+    "Plan, Do, Check, and Act",
+    "Confidentiality, Integrity, Availability, and Non-Repudiation",
+    "Adversary, Capability, Infrastructure, and Victim",
+    "Reconnaissance, Weaponization, Delivery, and Exploitation"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Topic 28.3.1: The Diamond Model represents every intrusion event using four core vertices: Adversary, Capability, Infrastructure, and Victim.",
+   "module": 28,
+   "topic": "28.3.1",
+   "hint": "Apuntes Mód. 28 (Diamond Model): Sus 4 vértices principales son Adversary (adversario), Capability (capacidad/herramienta), Infrastructure (infraestructura) y Victim (víctima)."
+  },
+  {
+   "id": 149,
+   "type": "single",
+   "q": "149. What is the purpose of the MITRE ATT&CK framework in threat intelligence and incident analysis?",
+   "opts": [
+    "It provides a globally accessible knowledge base of real-world adversary Tactics, Techniques, and Procedures (TTPs) across every stage of an attack lifecycle.",
+    "It issues commercial SSL/TLS certificates for e-commerce domains.",
+    "It replaces all perimeter firewalls with host-based TCP Wrappers.",
+    "It assigns dynamic IPv6 addresses to Linux sensors in Security Onion."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 28.1.8: MITRE ATT&CK catalogs adversary Tactics (the 'why'), Techniques (the 'how'), and Procedures based on real-world observations.",
+   "module": 28,
+   "topic": "28.1.8",
+   "hint": "Apuntes Mód. 28 (MITRE ATT&CK): Base de conocimiento global que clasifica las tácticas, técnicas y procedimientos (TTPs) reales de los adversarios."
+  },
+  {
+   "id": 150,
+   "type": "single",
+   "q": "150. During which phase of the NIST Incident Response Life Cycle does the CSIRT hold a 'lessons learned' meeting, document the timeline of the incident, and update security policies and playbooks?",
+   "opts": [
+    "Post-Incident Activities",
+    "Containment, Eradication, and Recovery",
+    "Detection and Analysis",
+    "Preparation"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Topic 28.4.7: Post-Incident Activities focus on documenting the incident report, conducting lessons-learned reviews, and improving controls/playbooks for the future.",
+   "module": 28,
+   "topic": "28.4.7",
+   "hint": "Apuntes Mód. 28 (NIST Incident Response): En Post-Incident Activities se documenta el incidente, se celebran reuniones de lecciones aprendidas y se actualizan defensas."
+  }
+ ],
+ "cheatSheet": [
+  {
+   "cat": "siglas",
+   "term": "PII / PHI / PSI",
+   "mod": "Mód. 1",
+   "desc": "PII: Información de Identificación Personal (DNI, VIN, fotos). PHI: Información Médica Protegida (historial clínico, HIPAA/RGPD, inmutable). PSI: Credenciales de acceso (usuarios, contraseñas, tokens)."
+  },
+  {
+   "cat": "siglas",
+   "term": "SIEM vs. SOAR",
+   "mod": "Mód. 2 / 15",
+   "desc": "SIEM: Recolecta, normaliza y correlaciona logs/eventos generando alertas. SOAR: Orquesta y automatiza respuestas mediante playbooks/runbooks conectados por APIs para evitar la fatiga de alertas."
+  },
+  {
+   "cat": "siglas",
+   "term": "MTTD / MTTC / MTTR / Dwell Time",
+   "mod": "Mód. 2",
+   "desc": "Dwell Time: Tiempo total del atacante dentro antes de ser expulsado. MTTD: Tiempo medio de detección. MTTC: Tiempo medio de contención/aislamiento. MTTR: Tiempo medio de respuesta y remediación completa."
+  },
+  {
+   "cat": "siglas",
+   "term": "HAL (Hardware Abstraction Layer)",
+   "mod": "Mód. 3",
+   "desc": "Capa de software en Windows NT que oculta las particularidades del hardware físico al núcleo (Ntoskrnl.exe) para que el kernel no tenga que reescribirse para cada placa o CPU."
+  },
+  {
+   "cat": "siglas",
+   "term": "User Mode vs. Kernel Mode (BSOD)",
+   "mod": "Mód. 3",
+   "desc": "User Mode: Aplicaciones aisladas sin acceso directo a hardware/RAM física; si fallan, se cierran sin tirar el SO. Kernel Mode: Núcleo y drivers críticos con acceso total; un fallo aquí provoca un BSOD."
+  },
+  {
+   "cat": "siglas",
+   "term": "NTFS / MFT / MACE / ADS",
+   "mod": "Mód. 3",
+   "desc": "MFT: Master File Table (ubicación y ACLs de cada archivo). MACE: Marcas temporales forenses (Modify, Access, Create, Entry Modified). ADS: Alternate Data Streams (flujos ocultos tras ':', detectables con dir /r)."
+  },
+  {
+   "cat": "siglas",
+   "term": "KMCS (Kernel Mode Code Signing)",
+   "mod": "Mód. 3",
+   "desc": "Comprobación realizada por Winload.exe durante el arranque de Windows para exigir que todos los controladores en modo núcleo estén firmados digitalmente."
+  },
+  {
+   "cat": "siglas",
+   "term": "UAC & Principio de Menor Privilegio",
+   "mod": "Mód. 3",
+   "desc": "Trabajar con cuenta estándar y elevar solo procesos concretos con 'Ejecutar como administrador' (UAC otorga un token privilegiado puntual)."
+  },
+  {
+   "cat": "siglas",
+   "term": "WMI (Windows Management Instrumentation)",
+   "mod": "Mód. 3",
+   "desc": "Infraestructura de telemetría y gestión de Windows (consola wmimgmt.msc, consultas WQL tipo SQL). Muy usada por atacantes en técnicas fileless / Living off the Land."
+  },
+  {
+   "cat": "siglas",
+   "term": "SLAAC & ICMPv6 NDP (RS, RA, NS, NA, DAD)",
+   "mod": "Mód. 7 / 11",
+   "desc": "SLAAC autoconfigura IPv6 sin servidor DHCPv6 usando mensajes ICMPv6: RS (host pide config), RA (router envía prefijo y gateway link-local), NS/NA (sustituyen a ARP para resolver MAC), DAD (NS a su propia IP para evitar duplicados)."
+  },
+  {
+   "cat": "siglas",
+   "term": "ARP & DAI (Dynamic ARP Inspection)",
+   "mod": "Mód. 8",
+   "desc": "ARP resuelve IPv4 -> MAC mediante ARP Request (Broadcast FF-FF-FF-FF-FF-FF) y ARP Reply (Unicast). Vulnerabilidad: ARP Spoofing/Poisoning. Mitigación: DAI."
+  },
+  {
+   "cat": "siglas",
+   "term": "TCP 3-Way Handshake & 4-Way Termination",
+   "mod": "Mód. 9",
+   "desc": "Inicio (3 pasos): 1. SYN -> 2. SYN-ACK -> 3. ACK. Cierre normal (4 pasos): 1. FIN -> 2. ACK -> 3. FIN -> 4. ACK. Flags: URG, ACK, PSH, RST, SYN, FIN."
+  },
+  {
+   "cat": "siglas",
+   "term": "MSS vs. MTU & SACK",
+   "mod": "Mód. 9",
+   "desc": "MTU Ethernet = 1500 bytes. Restando 20B de IPv4 y 20B de TCP, el MSS (Maximum Segment Size) por defecto es 1460 bytes. SACK permite acusar recibo de segmentos discontinuos."
+  },
+  {
+   "cat": "siglas",
+   "term": "DHCP (Proceso DORA)",
+   "mod": "Mód. 10",
+   "desc": "1. DHCPDISCOVER (Broadcast cliente, Dst IP 255.255.255.255) -> 2. DHCPOFFER -> 3. DHCPREQUEST -> 4. DHCPACK (o DHCPNAK). DHCPv6 no entrega default gateway (lo da RA)."
+  },
+  {
+   "cat": "siglas",
+   "term": "Registros DNS (A, AAAA, NS, MX) & DDNS & WHOIS",
+   "mod": "Mód. 10",
+   "desc": "A: IPv4. AAAA: IPv6. NS: Servidor de nombres autoritativo. MX: Servidor de correo. DDNS: Actualiza IPs dinámicas al instante (abusado por malware para CnC). WHOIS: Consulta propietario mediante FQDN."
+  },
+  {
+   "cat": "siglas",
+   "term": "NAT / PAT (Inside/Outside Local/Global)",
+   "mod": "Mód. 10 / 24",
+   "desc": "Inside Local: IP privada del PC. Inside Global: IP pública traducida en el router frontera. Outside Global: IP pública enrutable del servidor destino en Internet. PAT (NAT Overload) multiplexa usando puertos."
+  },
+  {
+   "cat": "siglas",
+   "term": "HTTP Status Codes (1xx - 5xx)",
+   "mod": "Mód. 10",
+   "desc": "1xx: Informativo. 2xx: Éxito (200 OK). 3xx: Redirección (302 cushioning). 4xx: Error del cliente (403, 404). 5xx: Error del servidor (500, 503)."
+  },
+  {
+   "cat": "siglas",
+   "term": "STP & Multilayer Switching (SVI vs. Routed Port)",
+   "mod": "Mód. 11",
+   "desc": "STP: Bloquea puertos redundantes para evitar bucles de Capa 2 (BPDU). SVI: Interfaz virtual de Capa 3 asociada a una VLAN. Routed Port: Puerto físico de switch configurado como interfaz de router (sin VLAN ni STP)."
+  },
+  {
+   "cat": "siglas",
+   "term": "WLAN: CSMA/CA, Passive vs. Active, LWAP & WLC",
+   "mod": "Mód. 11",
+   "desc": "Wi-Fi (802.11) usa CSMA/CA (RTS/CTS/ACK). Descubrimiento: Pasivo (AP envía Beacon frames) vs. Activo (cliente envía Probe Request). Etapas: 1. Discover -> 2. Authenticate -> 3. Associate. WLC gestiona APs ligeros (LWAP)."
+  },
+  {
+   "cat": "siglas",
+   "term": "Firewall Architectures (DMZ & ZPF)",
+   "mod": "Mód. 12",
+   "desc": "DMZ: Zona intermedia para servidores públicos (Web, Mail, DNS). ZPF (Zone-Based Policy Firewall): Bloquea tráfico entre zonas por defecto; la 'self zone' representa al propio router."
+  },
+  {
+   "cat": "siglas",
+   "term": "IDS vs. IPS & HIPS",
+   "mod": "Mód. 12",
+   "desc": "IDS: Fuera de línea (offline), no introduce latencia ni bloquea tráfico, vulnerable a evasión. IPS: En línea (inline), bloquea paquetes y normaliza flujos, puede añadir latencia/jitter. HIPS: Basado en host, sin visión global de red."
+  },
+  {
+   "cat": "siglas",
+   "term": "Cisco WSA / ESA / CES / AMP",
+   "mod": "Mód. 12 / 22",
+   "desc": "WSA: Proxy/pasarela web segura. ESA/CES: Seguridad de correo on-premise / nube. AMP: Protección avanzada contra malware antes, durante y después (análisis retrospectivo y trayectoria de archivo con Talos)."
+  },
+  {
+   "cat": "siglas",
+   "term": "ACLs: Estándar vs. Extendida",
+   "mod": "Mód. 12",
+   "desc": "Estándar: Filtra únicamente por dirección IPv4 de origen. Extendida: Filtra por protocolo, IP origen, IP destino y puertos TCP/UDP origen/destino."
+  },
+  {
+   "cat": "siglas",
+   "term": "SNMP, NetFlow, SPAN, Syslog & NTP",
+   "mod": "Mód. 12 / 15",
+   "desc": "SNMP: Gestión de nodos (Get, Set, Traps, MIB). NetFlow: Estadísticas de flujos IP (7 campos). SPAN: Port mirroring en switches Cisco. Syslog: Logs centralizados. NTP: Sincronización horaria por estratos (Stratum 0 = reloj atómico, 16 = desincronizado)."
+  },
+  {
+   "cat": "siglas",
+   "term": "AAA: TACACS+ vs. RADIUS",
+   "mod": "Mód. 12 / 19",
+   "desc": "TACACS+: Usa TCP, cifra TODO el paquete y separa Authentication, Authorization y Accounting. RADIUS: Usa UDP, cifra SOLO la contraseña y combina Autenticación + Autorización en un único proceso."
+  },
+  {
+   "cat": "siglas",
+   "term": "GRE vs. IPsec VPN",
+   "mod": "Mód. 12 / 24",
+   "desc": "GRE: Túnel punto a punto capaz de encapsular cualquier protocolo de Capa 3, pero NO cifra por sí solo. IPsec: Suite IETF que aporta confidencialidad, integridad, autenticación y control de acceso en Capa 3."
+  },
+  {
+   "cat": "siglas",
+   "term": "IOC vs. IOA & Estándares CTI (AIS, CybOX, STIX, TAXII)",
+   "mod": "Mód. 13 / 20",
+   "desc": "IOC: Evidencia forense reactiva (IP, hash, dominio). IOA: Enfoque proactivo basado en TTPs en tiempo real. AIS: Intercambio automatizado de CISA. CybOX: Esquemas de observables. STIX: Lenguaje estructurado CTI. TAXII: Protocolo de transporte sobre HTTPS."
+  },
+  {
+   "cat": "siglas",
+   "term": "TIP & Organizaciones (SANS, MITRE, FIRST)",
+   "mod": "Mód. 20",
+   "desc": "TIP: Plataforma que agrega múltiples fuentes de inteligencia en formato usable. SANS: Internet Storm Center y formación. MITRE: Catálogo CVE. FIRST: Cooperación mundial de CSIRTs."
+  },
+  {
+   "cat": "siglas",
+   "term": "PKI, CRL vs. OCSP & Cisco SSL Appliance",
+   "mod": "Mód. 21",
+   "desc": "CRL: Lista periódica de certificados revocados. OCSP: Consulta en tiempo real del estado de un certificado. Cisco SSL Appliance: Descifra tráfico SSL/TLS para enviarlo a inspección IPS."
+  },
+  {
+   "cat": "siglas",
+   "term": "Attack Surface (Software, Network, Human)",
+   "mod": "Mód. 22",
+   "desc": "Software: Vulnerabilidades en apps web/cloud/host. Network: Protocolos cableados/Wi-Fi/IoT (capa transporte). Human: Ingeniería social, insiders y errores de usuario."
+  },
+  {
+   "cat": "siglas",
+   "term": "CVSS Base Metrics & Risk Management",
+   "mod": "Mód. 23",
+   "desc": "Attack Vector (AV) mide la proximidad del atacante al activo vulnerable. Estrategias de riesgo: Avoidance (evitar), Reduction (mitigar/parchear), Sharing/Transfer (asegurar/terceros), Retention/Acceptance (asumir)."
+  },
+  {
+   "cat": "siglas",
+   "term": "ISMS, ISO 27001 (PDCA) & NIST CSF",
+   "mod": "Mód. 23",
+   "desc": "ISMS: Marco sistemático multicapa de mejora continua (Plan-Do-Check-Act). Funciones NIST CSF: Identify, Protect (salvaguardas), Detect, Respond, Recover."
+  },
+  {
+   "cat": "siglas",
+   "term": "Tipos de Datos NSM (Alert, Session, Transaction, Statistical)",
+   "mod": "Mód. 25",
+   "desc": "Alert: Generados por IDS/IPS. Session: Conversaciones/flujos (5-tuplas, bytes, duración). Transaction: Logs de servidor/host con resultado de peticiones. Statistical: Métricas de rendimiento y línea base."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puertos 20 / 21 — FTP (TCP)",
+   "mod": "Mód. 4 / 10",
+   "desc": "Puerto 21: Control y comandos FTP. Puerto 20: Transferencia activa de datos. Transmite en texto plano (inseguro; preferir SFTP sobre SSH puerto 22)."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puerto 22 — SSH / SFTP (TCP)",
+   "mod": "Mód. 4",
+   "desc": "Administración remota cifrada y transferencia segura de archivos. En bastionado (hardening), deshabilitar el login directo de root por SSH."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puerto 23 — Telnet (TCP)",
+   "mod": "Mód. 4",
+   "desc": "Acceso remoto por consola SIN cifrar (texto plano). Crítico bloquearlo mediante ACLs o sustituirlo por SSH."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puertos 25, 110, 143 — Email (SMTP, POP3, IMAP)",
+   "mod": "Mód. 4 / 10",
+   "desc": "SMTP (TCP 25): Envío y retransmisión de correo (usa DNS para localizar el servidor destino). POP3 (TCP 110): Descarga y borra del servidor. IMAP (TCP 143): Sincroniza copias y mantiene los correos en el servidor."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puerto 53 — DNS (UDP y TCP)",
+   "mod": "Mód. 4 / 10",
+   "desc": "Usa UDP 53 para consultas cliente-servidor (hasta 512 bytes) y TCP 53 para transferencias de zona entre servidores DNS o respuestas grandes (DDNS)."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puertos 67 / 68 — DHCP (UDP)",
+   "mod": "Mód. 4 / 10",
+   "desc": "Puerto 67: Servidor DHCP. Puerto 68: Cliente DHCP. Encapsulado sobre UDP."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puerto 69 — TFTP (UDP)",
+   "mod": "Mód. 4 / 10",
+   "desc": "Protocolo trivial de transferencia de archivos sin autenticación ni listado de directorios; muy baja sobrecarga."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puertos 80 (HTTP) y 443 (HTTPS) — TCP",
+   "mod": "Mód. 4 / 10",
+   "desc": "HTTP (TCP 80): Web en texto plano. HTTPS (TCP 443): Web cifrada sobre SSL/TLS."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puerto 123 — NTP (UDP)",
+   "mod": "Mód. 4 / 12",
+   "desc": "Sincronización horaria entre dispositivos de red. Esencial para correlacionar logs Syslog."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puertos 161 / 162 — SNMP (UDP)",
+   "mod": "Mód. 4 / 12",
+   "desc": "Puerto 161: Consultas Get/Set del gestor al agente. Puerto 162: Envío asíncrono de Traps (alertas) del agente al gestor."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puerto 514 — Syslog (UDP)",
+   "mod": "Mód. 12 / 24",
+   "desc": "Envío centralizado de mensajes de registro del sistema desde routers, switches, firewalls y servidores."
+  },
+  {
+   "cat": "puertos",
+   "term": "Puerto 3389 — RDP (TCP)",
+   "mod": "Mód. 3",
+   "desc": "Escritorio Remoto de Windows (mstsc.exe). Nunca debe exponerse directamente a Internet sin VPN/MFA."
+  },
+  {
+   "cat": "comandos",
+   "term": "dir /r (Windows CMD)",
+   "mod": "Mód. 3",
+   "desc": "Muestra los flujos de datos alternativos ocultos (ADS - Alternate Data Streams) asociados a archivos en particiones NTFS."
+  },
+  {
+   "cat": "comandos",
+   "term": "netstat -abno / netstat -r (Windows)",
+   "mod": "Mód. 3 / 6",
+   "desc": "netstat -abno: Lista conexiones activas (-a), ejecutables (-b, requiere Admin), formato numérico (-n) y PID (-o). netstat -r: Muestra la tabla de enrutamiento del host."
+  },
+  {
+   "cat": "comandos",
+   "term": "Comando net (share, use, user, localgroup, session)",
+   "mod": "Mód. 3",
+   "desc": "net share: Gestiona carpetas compartidas locales. net use: Conecta/mapea recursos compartidos en red. net session: Lista/cierra sesiones activas. net user / net localgroup: Audita cuentas y administradores."
+  },
+  {
+   "cat": "comandos",
+   "term": "Visor de Eventos Windows: Event IDs 4624 y 4625",
+   "mod": "Mód. 3 / 25",
+   "desc": "Consola eventvwr.msc. Registro Security: ID 4624 = Inicio de sesión exitoso (Logon Success). ID 4625 = Intento de inicio de sesión fallido (Logon Failure). System log: drivers, procesos y hardware."
+  },
+  {
+   "cat": "comandos",
+   "term": "Herramientas Windows: secpol.msc, resmon, taskmgr, rammap",
+   "mod": "Mód. 3",
+   "desc": "secpol.msc: Directivas de seguridad local y contraseñas. resmon.exe: Monitor de recursos (puertos en escucha y handles). taskmgr.exe: Administrador de tareas (pestaña Details para afinidad/PID)."
+  },
+  {
+   "cat": "comandos",
+   "term": "ipconfig /displaydns & tracert (Windows)",
+   "mod": "Mód. 7 / 10",
+   "desc": "ipconfig /displaydns: Muestra la caché DNS local. tracert: Traza cada salto de router incrementando el TTL de 1 en 1 hasta recibir ICMP Time Exceeded."
+  },
+  {
+   "cat": "comandos",
+   "term": "Logs clave en Linux (/var/log/)",
+   "mod": "Mód. 4",
+   "desc": "/var/log/auth.log (Debian/Ubuntu) y /var/log/secure (Red Hat/CentOS): Autenticación, SSH y sudo. /var/log/dmesg: Búfer circular del kernel en el arranque temprano. /var/log/messages: Eventos generales."
+  },
+  {
+   "cat": "comandos",
+   "term": "Permisos Linux: ls -l, chmod (Octal) y chown",
+   "mod": "Mód. 4",
+   "desc": "Notación octal: r=4, w=2, x=1 (ej. 750 = rwxr-x---). ls -l muestra tipo (- archivo, d directorio, l symlink), permisos, enlaces duros, propietario, grupo y tamaño."
+  },
+  {
+   "cat": "comandos",
+   "term": "Procesos y Señales Linux: ps, top, kill",
+   "mod": "Mód. 4",
+   "desc": "ps aux: Foto estática de procesos. top: Monitor dinámico en tiempo real (salir con 'q'). kill -15 (SIGTERM): Cierre limpio por defecto. kill -9 (SIGKILL): Terminación forzada inmediata. kill -1 (SIGHUP): Recargar configuración."
+  },
+  {
+   "cat": "comandos",
+   "term": "Auditoría y Captura Linux: chkrootkit, rkhunter, lsof, tcpdump",
+   "mod": "Mód. 4 / 15 / 25",
+   "desc": "chkrootkit / rkhunter: Detectan rootkits y hashes alterados. lsof: Lista archivos abiertos y sockets por proceso. tcpdump: Capturador de paquetes completos por línea de comandos (CLI)."
+  },
+  {
+   "cat": "comandos",
+   "term": "Firewalls Linux: TCP Wrappers, iptables y nftables",
+   "mod": "Mód. 22",
+   "desc": "TCP Wrappers: Control de acceso por IP/servicio. iptables: Reglas sobre módulos Netfilter del kernel. nftables: Sucesor moderno que ejecuta bytecode en una máquina virtual dentro del kernel."
+  },
+  {
+   "cat": "chuleta",
+   "term": "Súper Chuleta: Cifrado Simétrico vs. Asimétrico",
+   "mod": "Mód. 21",
+   "desc": "Simétrico (AES, 3DES, RC4): 1 sola clave compartida (pre-shared/secret key), muy rápido, ideal para tráfico masivo/VPN. Asimétrico (RSA, ECC, Diffie-Hellman): Par Pública + Privada; más lento, ideal para intercambio de claves y firmas."
+  },
+  {
+   "cat": "chuleta",
+   "term": "Súper Chuleta: Regla de Oro de Claves Asimétricas",
+   "mod": "Mód. 21",
+   "desc": "• Cifrar con PÚBLICA -> Descifrar con PRIVADA = Confidencialidad (solo el destinatario lo lee).\n• Cifrar con PRIVADA -> Descifrar con PÚBLICA = Autenticación / Firma Digital (demuestra quién lo envió)."
+  },
+  {
+   "cat": "chuleta",
+   "term": "Súper Chuleta: ¿Qué garantiza una Firma Digital?",
+   "mod": "Mód. 21",
+   "desc": "3 servicios: 1) Autenticidad del origen (publisher), 2) Integridad (no modificado en tránsito), 3) No Repudio. OJO TRAMPA: La firma digital NO cifra ni da confidencialidad a los datos."
+  },
+  {
+   "cat": "chuleta",
+   "term": "Súper Chuleta: Propiedades de Funciones Hash (MD5, SHA-256)",
+   "mod": "Mód. 21",
+   "desc": "Entrada de longitud variable -> Salida de longitud FIJA (fixed length), unidireccional (one-way / irreversible) y resistente a colisiones. HMAC añade una clave secreta para autenticar origen."
+  },
+  {
+   "cat": "chuleta",
+   "term": "Súper Chuleta: El Viaje del Paquete (IP vs. MAC)",
+   "mod": "Mód. 6 / 8 / 11",
+   "desc": "• Las direcciones IP de Origen y Destino (Capa 3) NUNCA cambian de extremo a extremo.\n• Las direcciones MAC de Origen y Destino (Capa 2) CAMBIAN EN CADA SALTO (router) al desencapsular y reencapsular la trama."
+  },
+  {
+   "cat": "chuleta",
+   "term": "Súper Chuleta: Modelo OSI (7) vs. TCP/IP (4) y PDUs",
+   "mod": "Mód. 5",
+   "desc": "TCP/IP: Aplicación (Datos) -> Transporte (Segmento + Puertos) -> Internet (Paquete + IP) -> Acceso a la Red (Trama/Frame + MAC, mínimo 64B + FCS) -> Física (Bits)."
+  },
+  {
+   "cat": "chuleta",
+   "term": "Súper Chuleta: Diferencias clave en IPv6 frente a IPv4",
+   "mod": "Mód. 6 / 16",
+   "desc": "128 bits (8 hextetos hexadecimales, '::' solo una vez). Los routers IPv6 NO fragmentan paquetes, por lo que desaparecen 3 campos de cabecera IPv4: Identification, Flags y Fragment Offset. TTL pasa a llamarse Hop Limit."
+  },
+  {
+   "cat": "chuleta",
+   "term": "Súper Chuleta: Rangos Privados IPv4 (RFC 1918)",
+   "mod": "Mód. 10",
+   "desc": "• Clase A: 10.0.0.0 – 10.255.255.255 (/8)\n• Clase B: 172.16.0.0 – 172.31.255.255 (/12) — ¡Ojo: 172.68.x.x es PÚBLICA!\n• Clase C: 192.168.0.0 – 192.168.255.255 (/16)"
+  },
+  {
+   "cat": "chuleta",
+   "term": "Súper Chuleta: Cinco Nueves de Alta Disponibilidad",
+   "mod": "Mód. 2",
+   "desc": "1 año = 525.600 minutos. 99.9% = 8,76 h caída/año. 99.99% = 52,56 min caída/año. 99.999% ('cinco nueves') = ~5,25 minutos de caída al año."
+  }
+ ],
+ "cheatSheetCategories": [
+  {
+   "id": "all",
+   "label": "Todas"
+  },
+  {
+   "id": "siglas",
+   "label": "Siglas & Conceptos"
+  },
+  {
+   "id": "puertos",
+   "label": "Puertos & Protocolos"
+  },
+  {
+   "id": "comandos",
+   "label": "Comandos & Logs"
+  },
+  {
+   "id": "chuleta",
+   "label": "Súper Chuleta Cripto/Redes"
+  }
+ ],
+ "demo": "cert",
+ "demoNote": "De prueba · para preparar la certificación Cisco CyberOps Associate"
+}

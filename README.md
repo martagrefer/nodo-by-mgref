@@ -53,10 +53,10 @@ En [Releases](../../releases/latest) está la última APK (`NodoByMGref-vX.Y.apk
   - Cada push a `main` genera una APK de prueba en *Actions → ejecución → Artifacts*.
   - Para publicar: sube `versionName` y `versionCode` (+1) en `app/build.gradle` y crea la Release `vX.Y`.
     Si la etiqueta no coincide con `versionName`, no se publica.
-- Vista previa web: `npm run dev` (`server.js`, puerto 3000), o abrir `app/src/main/assets/index.html` en el navegador.
+- Vista previa web: `npm run dev` (`server.js`, puerto 3000). Ya no basta con abrir `index.html` por `file://` en el navegador: los bancos `data/*.json` se cargan por XHR (en la app Android funciona; en escritorio usa un servidor HTTP).
 
 ## Para asistentes de IA que editen este repositorio
-- El simulador es un único HTML: `app/src/main/assets/index.html`.
+- El simulador está dividido en `app/src/main/assets/` (`index.html`, `css/`, `js/`, `data/`). Ver «Mapa de arquitectura» en `CLAUDE.md`.
 - **No tocar** la firma de `app/build.gradle`, ni crear keystores, ni subir APKs, ni modificar el flujo de GitHub Actions.
 - Parte siempre de la última versión de `main`. Nunca sustituyas `.github/workflows/`, `README.md` ni `app/build.gradle`
   por copias antiguas, y no añadas `gradlew` ni `gradle/wrapper/` (GitHub usa Gradle 8.7).
