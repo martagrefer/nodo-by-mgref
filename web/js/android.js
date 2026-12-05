@@ -347,37 +347,15 @@ const _baseJumpToFilteredIndexApp = jumpToFilteredIndex;
 jumpToFilteredIndex = function(idx) { hideAppHome(); _baseJumpToFilteredIndexApp(idx); };
 
 // En la app el tour solo se ve si se pide (la pantalla de Inicio ya explica las opciones).
-// En la web sale solo la primera vez que se entra (se marca como visto al empezar, aunque se cierre
-// la página a medias) y arranca sobre Inicio: los primeros pasos (los que tienen `home` en TOUR_STEPS)
-// explican la propia pantalla de Inicio; al pasar a los pasos que señalan botones de las preguntas,
-// Inicio se cierra; al terminar se vuelve a Inicio, en la vista en que estaba.
-let tourFromHome = false, tourPrevHomeView = 'subjects';
+// En la web sigue saliendo solo la primera vez, como siempre; Inicio se cierra para no taparlo.
 const _baseStartTourApp = startInteractiveTour;
 startInteractiveTour = function(force) {
  if (!force) {
   if (IS_ANDROID_APP) return;
   try { if (localStorage.getItem(TOUR_STORAGE_KEY) === 'true') return; } catch (e) { /* sin almacenamiento */ }
-  try { localStorage.setItem(TOUR_STORAGE_KEY, 'true'); } catch (e) { /* sin almacenamiento */ }
  }
- tourFromHome = isAppHomeOpen();
- tourPrevHomeView = appHomeView;
+ hideAppHome();
  _baseStartTourApp(true);
-};
-const _baseRenderTourStepApp = renderTourStep;
-renderTourStep = function() {
- const step = TOUR_STEPS[currentTourStep];
- if (step && step.home) {
-  // Paso de Inicio: se muestra la vista que toca (lista de asignaturas o Inicio de la asignatura)
-  if (!isAppHomeOpen() || appHomeView !== step.home) { appHomeView = step.home; appHomePicker = null; showAppHome(); }
- } else if (isAppHomeOpen()) {
-  hideAppHome();
- }
- _baseRenderTourStepApp();
-};
-const _baseEndTourApp = endInteractiveTour;
-endInteractiveTour = function(markSeen = true) {
- _baseEndTourApp(markSeen);
- if (tourFromHome) { tourFromHome = false; appHomeView = tourPrevHomeView; showAppHome(); }
 };
 
 // ---------------------------------------------------------------------------
@@ -403,7 +381,8 @@ function showAppHome() {
 function hideAppHome() {
  const h = document.getElementById('app-home');
  if (h) h.classList.add('hidden');
- window.scrollTo(0, 0);}
+ window.scrollTo(0, 0);
+}
 
 function appHomeGo(action) {
  const st = getState();
