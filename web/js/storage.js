@@ -238,6 +238,11 @@ function sanitizeSubjectProgress(sid, s, ss) {
   // Días de estudio por semana (1-6; sin el campo = 7)
   const wdn = Number(s.planner.weekDays);
   if (Number.isInteger(wdn) && wdn >= 1 && wdn <= 6) pl.weekDays = wdn;
+  // Cuota de hoy del plan (fecha, preguntas hechas y objetivo)
+  const dl = s.planner.daily;
+  if (isObj(dl) && /^\d{4}-\d{2}-\d{2}$/.test(dl.date || '') && Number.isFinite(Number(dl.done)) && Number.isFinite(Number(dl.target))) {
+   pl.daily = { date: dl.date, done: Math.max(0, Math.floor(Number(dl.done))), target: Math.max(1, Math.floor(Number(dl.target))) };
+  }
   subject.planner = pl;
  }
 
