@@ -225,6 +225,9 @@ function renderAppSettingsPanel() {
     <label class="home-btn" style="cursor:pointer">⬆️ Importar mazo<input type="file" accept=".json,application/json" class="hidden" onchange="importDeckFile(event)"></label></div>
    <div class="set-row"><span>Plantilla de ejemplo<small>Descarga un .json con la estructura esperada.</small></span>
     <button type="button" class="home-btn" onclick="deckDownloadTemplate()">⬇️ Plantilla .json</button></div>
+   <div class="set-row"><span>Importar paquete (.zip)<small>Asignatura completa: manifest.json, preguntas, imágenes (exhibits/) y apuntes (notes/). Funciona sin conexión.</small></span>
+    <label class="home-btn" style="cursor:pointer">📦 Importar .zip<input type="file" accept=".zip,application/zip,application/x-zip-compressed" class="hidden" onchange="importSubjectPack(event)"></label></div>
+   <p class="nodo-legal-note"><b>Derechos de autor:</b> no importes material de Cisco con derechos de autor (temarios, presentaciones, exámenes o preguntas oficiales). Usa solo tus propios apuntes.</p>
    <div class="set-row"><span>Historial de fallos<small>Respalda en JSON las preguntas falladas de esta asignatura.</small></span>
     <button type="button" class="home-btn" onclick="exportFailedToJson()">⬇️ Exportar fallos .json</button></div>
   </section>
