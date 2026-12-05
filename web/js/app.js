@@ -104,7 +104,7 @@ function renderAppHome() {
       <span class="home-plan-meta">${pctChip}${extraChip}<span class="home-plan-go" aria-hidden="true">${ni('arrowR')}</span></span>
      </button>`;
     }).join('')}</div>
-    <div class="home-plan-actions"><button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('plan')">${ni('play')} Empezar el plan</button></div>${rvPlanStudiedNoteText() ? `<p class="home-plan-note" style="margin:8px 0 0;font-size:.8rem;line-height:1.4;opacity:.75">ℹ️ ${escapeHtml(rvPlanStudiedNoteText())}</p>` : ''}`
+    <div class="home-plan-actions"><button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('plan')">${ni('play')} Empezar el plan</button></div><p class="home-plan-note" style="margin:8px 0 0;font-size:.8rem;line-height:1.4;opacity:.75">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>`
   : `<div class="home-plan-text">¡Todo al día! Todos tus temas están por encima de tu objetivo (${goal}%).</div>
     <div class="home-plan-actions"><button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('quickexam')">${ni('zap')} Simulacro rápido (25 preg.)</button></div>`;
 

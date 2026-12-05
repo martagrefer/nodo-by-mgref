@@ -116,11 +116,10 @@ function rvStartPlan() {
  startReviewSession(ids, `Plan de hoy: ${plan.map(m => reviewModuleTag(m.module)).join(' + ')} (${ids.length} preg.)`);
 }
 
-// Aviso bajo «Empezar el plan»: solo si hay algún tema marcado como estudiado
-function rvPlanStudiedNoteText() {
- const studied = (getSubjProfile().planner || {}).studied || {};
- if (!Object.values(studied).some(s => s && !s.off)) return '';
- return 'En los temas que marcaste como estudiados, el plan solo te pregunta fallos, trampas y preguntas sin ver. Para repasarlo todo, empieza una sesión de práctica.';
+// Aviso bajo «Empezar el plan»: qué incluye el plan de hoy
+function rvPlanStudiedNoteText(n) {
+ const k = typeof n === 'number' ? n : computeTodayPlan(computeModuleReview(), getUserProfile().targetScore || 75).length;
+ return `${k === 1 ? 'Tu tema más urgente' : `Tus ${k} temas más urgentes`}. En los ya estudiados, solo fallos y preguntas nuevas.`;
 }
 
 function getRecentFails(limit = 10) {
@@ -172,7 +171,7 @@ function renderReviewPanel() {
  const plan = computeTodayPlan(mods, goal);
  const planHtml = plan.length
   ? `<ul class="space-y-1.5 my-2">${plan.map(m => `<li class="text-xs sm:text-sm"><strong class="font-mono text-indigo-700 dark:text-indigo-300">${reviewModuleTag(m.module)}</strong> ${escapeHtml(m.name)} <span class="text-slate-500 dark:text-slate-400">— ${escapeHtml(m.reasons.join(' · '))}</span></li>`).join('')}</ul>
-     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Empezar el plan de hoy</button>${rvPlanStudiedNoteText() ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">ℹ️ ${escapeHtml(rvPlanStudiedNoteText())}</p>` : ''}`
+     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Empezar el plan de hoy</button><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>`
   : `<p class="text-xs text-slate-600 dark:text-slate-300 my-1">🎉 No hay nada pendiente: todos los temas están por encima de tu objetivo (${goal}%).</p>`;
 
  // --- Semáforo ---
