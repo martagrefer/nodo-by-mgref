@@ -1,0 +1,3159 @@
+{
+ "id": "redes",
+ "shortName": "CCNA1",
+ "fullName": "CCNA1: Introducción a las Redes",
+ "icon": "🌐",
+ "hasStudiedScopeToggle": false,
+ "defaultMaxModule": 13,
+ "maxAllModule": 13,
+ "moduleNames": {
+  "1": "Módulo 1: El Modelo OSI y las 7 Capas",
+  "2": "Módulo 2: Capa de Enlace de Datos (Data Link Layer)",
+  "3": "Módulo 3: Conmutación Ethernet (Ethernet Switching)",
+  "4": "Módulo 4: Capa de Red (Network Layer)",
+  "5": "Módulo 5: Resolución de Direcciones (ARP y ND)",
+  "6": "Módulo 6: Configuración Básica de Router y Switches",
+  "7": "Módulo 7: Direccionamiento IPv4, Subnetting y VLSM",
+  "8": "Módulo 8: Direccionamiento IPv6 (SLAAC y DHCPv6)",
+  "9": "Módulo 9: Protocolo ICMP, Ping y Traceroute",
+  "10": "Módulo 10: Capa de Transporte (TCP, UDP, Puertos y Sockets)",
+  "11": "Módulo 11: Capa de Aplicación (HTTP, DNS, DHCP, Email, FTP/SMB)",
+  "12": "Módulo 12: Seguridad de Red, SSH y Hardening IOS",
+  "13": "Módulo 13: Diseño y Troubleshooting de Redes Pequeñas"
+ },
+ "questions": [
+  {
+   "id": 1,
+   "type": "match",
+   "q": "1. Empareja cada capa del modelo OSI con su Unidad de Datos de Protocolo (PDU) correspondiente.",
+   "choices": [
+    "Trama (Frame)",
+    "Paquete (Packet)",
+    "Bits",
+    "Datos (Data)",
+    "Segmento / Datagrama"
+   ],
+   "pairs": [
+    {
+     "prompt": "Capa 1 — Física (Physical)",
+     "ans": "Bits"
+    },
+    {
+     "prompt": "Capa 2 — Enlace de Datos (Data Link)",
+     "ans": "Trama (Frame)"
+    },
+    {
+     "prompt": "Capa 3 — Red (Network)",
+     "ans": "Paquete (Packet)"
+    },
+    {
+     "prompt": "Capa 4 — Transporte (Transport)",
+     "ans": "Segmento / Datagrama"
+    },
+    {
+     "prompt": "Capas 5, 6 y 7 — Sesión, Presentación y Aplicación",
+     "ans": "Datos (Data)"
+    }
+   ],
+   "exp": "Módulo 1 (Modelo OSI): En el proceso de encapsulación de arriba abajo, las capas superiores manejan Datos, Transporte crea Segmentos (TCP) o Datagramas (UDP), Red genera Paquetes, Enlace de Datos construye Tramas y Física transmite Bits.",
+   "module": 1,
+   "topic": "1.1 Capas OSI y PDUs",
+   "hint": "Apuntes Redes Mód. 1 (Las 7 Capas OSI): Capa 1 = Bits | Capa 2 = Trama | Capa 3 = Paquete | Capa 4 = Segmento/Datagrama | Capas 5-7 = Datos."
+  },
+  {
+   "id": 2,
+   "type": "multi",
+   "select": 3,
+   "q": "2. ¿Cuáles son las tres funciones principales que desempeña la Capa 6 (Presentación) del modelo OSI? (Elige tres.)",
+   "opts": [
+    "Cifrado y descifrado de la información para garantizar confidencialidad en tránsito (TLS/SSL).",
+    "Detección de colisiones eléctricas en medios compartidos mediante CSMA/CD.",
+    "Selección de la mejor ruta entre redes remotas mediante tablas de enrutamiento.",
+    "Compresión de datos para reducir su tamaño y optimizar el ancho de banda.",
+    "Traducción de formatos y sintaxis de datos (como ASCII, UTF-8, JPEG o MP4)."
+   ],
+   "ans": [
+    0,
+    3,
+    4
+   ],
+   "exp": "Módulo 1 (Capa de Presentación): Actúa como traductora y adaptadora asegurando que los datos sean legibles mediante formato/sintaxis, cifrado/descifrado y compresión.",
+   "module": 1,
+   "topic": "1.6 Capa de Presentación",
+   "hint": "Apuntes Redes Mód. 1 (Capa 6 - Presentación): Sus tres funciones vitales son Formato/sintaxis, Cifrado/descifrado y Compresión."
+  },
+  {
+   "id": 3,
+   "type": "single",
+   "q": "3. ¿Qué capa del modelo OSI se encarga de iniciar, gestionar, sincronizar y finalizar los diálogos entre dos aplicaciones de red, estableciendo puntos de control para reanudar el flujo si se interrumpe la conexión?",
+   "opts": [
+    "Capa 5 — Sesión (Session)",
+    "Capa 3 — Red (Network)",
+    "Capa 1 — Física (Physical)",
+    "Capa 2 — Enlace de Datos (Data Link)"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 1 (Capa de Sesión): La Capa 5 gestiona los diálogos (sesiones) entre aplicaciones origen y destino mediante protocolos como NetBIOS, RPC o PPTP.",
+   "module": 1,
+   "topic": "1.5 Capa de Sesión",
+   "hint": "Apuntes Redes Mód. 1 (Capa 5 - Sesión): Inicia, mantiene, sincroniza y cierra los diálogos entre aplicaciones (NetBIOS, RPC, PPTP)."
+  },
+  {
+   "id": 4,
+   "type": "single",
+   "q": "4. En el modelo OSI, ¿qué capa es responsable de proporcionar transferencia de datos fiable vecino a vecino dentro del mismo enlace local utilizando direcciones físicas de 48 bits y control de errores por FCS/CRC?",
+   "opts": [
+    "Capa 7 — Aplicación (Application)",
+    "Capa 4 — Transporte (Transport)",
+    "Capa 6 — Presentación (Presentation)",
+    "Capa 2 — Enlace de Datos (Data Link)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 1 (Capa de Enlace de Datos): La Capa 2 opera salto a salto (vecino a vecino) en el enlace local usando direcciones MAC de 48 bits y comprobación FCS/CRC.",
+   "module": 1,
+   "topic": "1.2 Capa de Enlace de Datos",
+   "hint": "Apuntes Redes Mód. 1 (Capa 2): Direccionamiento físico MAC (48 bits), subcapas LLC/MAC y control de errores FCS/CRC vecino a vecino."
+  },
+  {
+   "id": 5,
+   "type": "single",
+   "q": "5. Un técnico sustituye la tarjeta de red Ethernet cableada de un servidor por un adaptador Wi-Fi, y el navegador web sigue funcionando sin necesidad de modificar su código. ¿Qué ventaja de los modelos de capas explica este comportamiento?",
+   "opts": [
+    "Todas las tarjetas de red comparten exactamente la misma dirección MAC de fábrica.",
+    "La Capa 7 traduce automáticamente las ondas de radio Wi-Fi en pulsos eléctricos RS-232.",
+    "El aislamiento entre capas permite que los cambios tecnológicos en capas inferiores no afecten al funcionamiento de las capas superiores.",
+    "El navegador web opera directamente en la Capa 1 gestionando el voltaje de la antena."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 1 y 2 (Modelos de capas): La modularidad evita que los avances o cambios de hardware en una capa (Física/Enlace) obliguen a reescribir las aplicaciones de capas superiores.",
+   "module": 1,
+   "topic": "1.1 Beneficios del Modelo en Capas",
+   "hint": "Apuntes Redes (Modelos de capas): Cada capa resuelve un problema concreto y se apoya en la inferior, aislando los cambios de hardware respecto al software."
+  },
+  {
+   "id": 6,
+   "type": "single",
+   "q": "6. ¿Cuál es la función principal de la Capa 3 (Red) del modelo OSI?",
+   "opts": [
+    "La conversión de tramas en señales luminosas o pulsos eléctricos sobre el medio físico.",
+    "El direccionamiento lógico de extremo a extremo y el enrutamiento (routing) para mover paquetes entre redes distintas.",
+    "La segmentación de archivos grandes y la multiplexación mediante números de puerto.",
+    "La compresión de imágenes JPEG y vídeos MP4 antes de su visualización."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 1 (Capa de Red): La Capa 3 asigna direcciones lógicas (IPv4/IPv6) y determina la mejor ruta a través de routers entre redes diferentes.",
+   "module": 1,
+   "topic": "1.3 Capa de Red",
+   "hint": "Apuntes Redes Mód. 1 (Capa 3 - Red): Direccionamiento lógico de extremo a extremo y enrutamiento (routing) entre redes distintas."
+  },
+  {
+   "id": 7,
+   "type": "single",
+   "q": "7. ¿Qué capa del modelo OSI tiene como unidad de datos los Bits y se ocupa de los voltajes eléctricos, pulsos de luz, conectores RJ-45 y cables de par trenzado o fibra óptica?",
+   "opts": [
+    "Capa 5 — Sesión (Session)",
+    "Capa 3 — Red (Network)",
+    "Capa 2 — Enlace de Datos (Data Link)",
+    "Capa 1 — Física (Physical)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 1 (Capa Física): La Capa 1 transmite la señal binaria pura (0s y 1s) sobre el medio físico mediante cables, conectores y transceptores.",
+   "module": 1,
+   "topic": "1.1 Capa Física",
+   "hint": "Apuntes Redes Mód. 1 (Capa 1 - Física): PDU = Bits; transmite señales eléctricas, ópticas o de radio a través de cables y conectores."
+  },
+  {
+   "id": 8,
+   "type": "single",
+   "q": "8. ¿Cuál es el orden correcto de las capas del modelo OSI desde la capa inferior (Capa 1) hasta la capa superior (Capa 7)?",
+   "opts": [
+    "Física, Red, Enlace de Datos, Transporte, Presentación, Sesión, Aplicación",
+    "Aplicación, Presentación, Sesión, Transporte, Red, Enlace de Datos, Física",
+    "Enlace de Datos, Física, Red, Sesión, Transporte, Aplicación, Presentación",
+    "Física, Enlace de Datos, Red, Transporte, Sesión, Presentación, Aplicación"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 1 (Regla mnemotécnica): De abajo arriba (1 a 7): Física, Enlace, Red, Transporte, Sesión, Presentación, Aplicación ('Fácil Es Recordar Transporte Si Pensamos en Aplicaciones').",
+   "module": 1,
+   "topic": "1.1 Orden de las 7 Capas OSI",
+   "hint": "Apuntes Redes Mód. 1: 'Fácil Es Recordar Transporte Si Pensamos en Aplicaciones' -> Física (1), Enlace (2), Red (3), Transporte (4), Sesión (5), Presentación (6), Aplicación (7)."
+  },
+  {
+   "id": 9,
+   "type": "single",
+   "q": "9. ¿Qué capa del modelo OSI proporciona la interfaz directa y los protocolos (como HTTP, DNS, DHCP o SMTP) que utilizan los programas y navegadores del usuario para acceder a los servicios de red?",
+   "opts": [
+    "Capa 4 — Transporte (Transport)",
+    "Capa 5 — Sesión (Session)",
+    "Capa 2 — Enlace de Datos (Data Link)",
+    "Capa 7 — Aplicación (Application)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 1 (Capa de Aplicación): Es la capa más cercana al usuario final y suministra los protocolos de red directamente a las aplicaciones.",
+   "module": 1,
+   "topic": "1.7 Capa de Aplicación",
+   "hint": "Apuntes Redes Mód. 1 (Capa 7 - Aplicación): Capa más cercana al usuario; incluye HTTP/HTTPS, DNS, DHCP, SMTP/IMAP y SSH."
+  },
+  {
+   "id": 10,
+   "type": "single",
+   "q": "10. Durante el proceso de desencapsulación en un equipo receptor, ¿en qué orden se van retirando los encabezados a medida que los datos suben desde la tarjeta de red hacia el programa del usuario?",
+   "opts": [
+    "Bits -> Paquete (Capa 3) -> Trama (Capa 2) -> Segmento (Capa 4) -> Datos",
+    "Datos -> Segmento -> Paquete -> Trama -> Bits",
+    "Bits -> Trama (Capa 2) -> Paquete (Capa 3) -> Segmento (Capa 4) -> Datos (Capas superiores)",
+    "Trama -> Bits -> Segmento -> Paquete -> Datos"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 1 y 2 (Desencapsulación): El receptor lee los Bits físicos, desencapsula la Trama MAC (Capa 2), extrae el Paquete IP (Capa 3), lee el puerto del Segmento (Capa 4) y entrega los Datos a la aplicación.",
+   "module": 1,
+   "topic": "1.1 Desencapsulación",
+   "hint": "Apuntes Redes: Encapsulación baja (Datos -> Segmento -> Paquete -> Trama -> Bits); Desencapsulación sube (Bits -> Trama -> Paquete -> Segmento -> Datos)."
+  },
+  {
+   "id": 11,
+   "type": "single",
+   "q": "11. ¿Cuál es la función principal de la subcapa LLC (Logical Link Control - IEEE 802.2) dentro de la Capa de Enlace de Datos?",
+   "opts": [
+    "Asignar direcciones IP privadas dinámicas a los clientes Wi-Fi.",
+    "Controlar el voltaje eléctrico en los pines del conector RJ-45.",
+    "Comunicarse con la Capa 3 (Red) colocando una etiqueta en la trama que identifica qué protocolo de red (como IPv4 o IPv6) viaja encapsulado.",
+    "Calcular la ruta más corta entre dos routers remotos mediante OSPF."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 2 (Subcapas LLC y MAC): La subcapa LLC (IEEE 802.2, implementada en software/drivers) actúa de enlace con la Capa 3 indicando qué protocolo de red contiene la trama.",
+   "module": 2,
+   "topic": "2.2 Subcapas LLC y MAC",
+   "hint": "Apuntes Redes Mód. 2 (Subcapa LLC): Vive en el software (drivers), estándar IEEE 802.2, e identifica qué protocolo de Capa 3 (IPv4/IPv6) va dentro de la trama."
+  },
+  {
+   "id": 12,
+   "type": "match",
+   "q": "12. Empareja cada organización de estandarización con su ámbito principal en las redes de comunicaciones.",
+   "choices": [
+    "ISO",
+    "IEEE",
+    "IETF",
+    "ITU"
+   ],
+   "pairs": [
+    {
+     "prompt": "Define protocolos de capas superiores como TCP, UDP e IP mediante documentos RFC",
+     "ans": "IETF"
+    },
+    {
+     "prompt": "Crea los estándares de redes locales y Wi-Fi de la familia 802 (802.2, 802.3 Ethernet, 802.11 WLAN)",
+     "ans": "IEEE"
+    },
+    {
+     "prompt": "Desarrolló el modelo de referencia OSI de 7 capas y protocolos como HDLC",
+     "ans": "ISO"
+    },
+    {
+     "prompt": "Agencia de la ONU enfocada en telecomunicaciones globales, redes telefónicas y estándares como Q.921",
+     "ans": "ITU"
+    }
+   ],
+   "exp": "Módulo 2 (Organizaciones y Estándares): IETF publica RFCs (TCP/IP); IEEE define la familia 802 (LAN/WLAN); ISO creó el modelo OSI; ITU regula telecomunicaciones globales.",
+   "module": 2,
+   "topic": "2.3 Organizaciones y Estándares",
+   "hint": "Apuntes Redes Mód. 2: IETF = RFCs (TCP/IP); IEEE = 802.3 Ethernet / 802.11 Wi-Fi; ISO = Modelo OSI; ITU = telecomunicaciones globales."
+  },
+  {
+   "id": 13,
+   "type": "single",
+   "q": "13. Un administrador consulta un diagrama que muestra la ubicación exacta de los armarios rack, las salas de servidores y el recorrido físico de los cables entre plantas. ¿Qué tipo de diagrama está revisando?",
+   "opts": [
+    "Diagrama de topología lógica",
+    "Tabla de enrutamiento dinámico",
+    "Mapa de sockets TCP/UDP",
+    "Diagrama de topología física"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 2 (Topología Física vs Lógica): La topología física documenta salas, racks, dispositivos y cableado real; la topología lógica muestra redes IP, subredes, interfaces y flujos de datos.",
+   "module": 2,
+   "topic": "2.4 Topología Física vs Lógica",
+   "hint": "Apuntes Redes Mód. 2: Topología Física = mapa de cables, racks y salas; Topología Lógica = mapa de redes IP, interfaces y rutas de datos."
+  },
+  {
+   "id": 14,
+   "type": "single",
+   "q": "14. ¿Qué ocurre cuando se conectan varios ordenadores a un Hub Ethernet antiguo?",
+   "opts": [
+    "El hub enruta paquetes IPv6 entre subredes distintas sin necesidad de router.",
+    "Su topología física es en estrella, pero su topología lógica funciona como un bus compartido donde todos reciben todo y ocurren colisiones.",
+    "Su topología física es en anillo y su topología lógica es malla completa sin colisiones.",
+    "Cada puerto del hub crea un dominio de colisión independiente en modo Full-Duplex."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 2 (Topología Física vs Lógica): Un hub se cablea físicamente en estrella hacia un punto central, pero lógicamente repite la señal por todos los puertos como un bus compartido.",
+   "module": 2,
+   "topic": "2.4 Hub: Física vs Lógica",
+   "hint": "Apuntes Redes Mód. 2: Ejemplo clásico: el Hub tiene topología física en Estrella, pero topología lógica en Bus."
+  },
+  {
+   "id": 15,
+   "type": "match",
+   "q": "15. Empareja cada topología física WAN con su característica estructural.",
+   "choices": [
+    "Hub-and-Spoke (Centro y Radio)",
+    "Malla Completa (Full Mesh)",
+    "Punto a Punto (Point-to-Point)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Enlace directo y permanente entre únicamente dos dispositivos o sedes",
+     "ans": "Punto a Punto (Point-to-Point)"
+    },
+    {
+     "prompt": "Una sede central interconecta todas las sucursales, obligando al tráfico entre sucursales a pasar por el centro",
+     "ans": "Hub-and-Spoke (Centro y Radio)"
+    },
+    {
+     "prompt": "Todos los routers están interconectados directamente entre sí, ofreciendo máxima redundancia y disponibilidad",
+     "ans": "Malla Completa (Full Mesh)"
+    }
+   ],
+   "exp": "Módulo 2 (Topologías WAN): Punto a punto une 2 nodos; Hub-and-Spoke centraliza el tráfico en un nodo Hub; Full Mesh conecta todos contra todos.",
+   "module": 2,
+   "topic": "2.5 Topologías WAN",
+   "hint": "Apuntes Redes Mód. 2 (Topologías WAN): Punto a punto = 2 nodos; Hub-and-Spoke = estrella WAN con sede central; Full Mesh = todos conectados con todos."
+  },
+  {
+   "id": 16,
+   "type": "single",
+   "q": "16. ¿Por qué las redes inalámbricas Wi-Fi (IEEE 802.11) utilizan CSMA/CA (Prevención de Colisiones) en lugar de CSMA/CD (Detección de Colisiones)?",
+   "opts": [
+    "Porque CSMA/CD solo funciona con direcciones IPv6 de 128 bits.",
+    "Porque las redes Wi-Fi operan siempre en modo Full-Duplex con cables coaxiales separados.",
+    "Porque en el medio inalámbrico semidúplex un dispositivo no puede escuchar colisiones en el aire mientras está transmitiendo, por lo que reserva el canal previamente.",
+    "Porque los puntos de acceso Wi-Fi no utilizan direcciones MAC de Capa 2."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 2 (Métodos de Control de Acceso): En radiofrecuencia half-duplex no es posible escuchar mientras se transmite; CSMA/CA escucha el medio, reserva el turno y espera confirmación ACK.",
+   "module": 2,
+   "topic": "2.6 CSMA/CD vs CSMA/CA",
+   "hint": "Apuntes Redes Mód. 2 (Control de Acceso): Ethernet con hubs usa CSMA/CD (detecta colisión); Wi-Fi 802.11 usa CSMA/CA (evita colisión reservando el aire y esperando ACK)."
+  },
+  {
+   "id": 17,
+   "type": "single",
+   "q": "17. ¿Qué diferencia fundamental existe entre la comunicación Half-Duplex y Full-Duplex?",
+   "opts": [
+    "En Half-Duplex no existen colisiones, mientras que Full-Duplex es exclusivo de los hubs antiguos.",
+    "Full-Duplex funciona únicamente en conexiones inalámbricas Wi-Fi de 2,4 GHz.",
+    "En Half-Duplex los dispositivos pueden enviar o recibir pero no simultáneamente (pudiendo sufrir colisiones), mientras que en Full-Duplex envían y reciben a la vez sin colisiones.",
+    "Half-Duplex duplica el ancho de banda nominal respecto a Full-Duplex."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 2 (Half-Duplex vs Full-Duplex): Half-Duplex es como un walkie-talkie (un sentido cada vez); Full-Duplex es como una llamada telefónica (bidireccional simultáneo, sin colisiones).",
+   "module": 2,
+   "topic": "2.6 Half-Duplex vs Full-Duplex",
+   "hint": "Apuntes Redes Mód. 2: Half-Duplex = walkie-talkie (enviar O recibir, hay colisiones); Full-Duplex = teléfono (enviar Y recibir a la vez, cero colisiones)."
+  },
+  {
+   "id": 18,
+   "type": "single",
+   "q": "18. ¿Qué ocurre con las direcciones MAC de Capa 2 y las direcciones IP de Capa 3 cuando un paquete viaja desde PC1, atraviesa los routers R1 y R2, y llega a un Servidor Web remoto?",
+   "opts": [
+    "Las direcciones MAC permanecen fijas de extremo a extremo y las direcciones IP cambian en cada switch.",
+    "Las direcciones IP de origen y destino permanecen intactas durante todo el viaje, mientras que las direcciones MAC se destruyen y reescriben en cada salto de router.",
+    "Tanto las direcciones IP como las direcciones MAC permanecen sin cambios desde PC1 hasta el Servidor Web.",
+    "Tanto las direcciones IP como las direcciones MAC se reemplazan por ceros en cada router."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 2 (El Viaje de la Trama): El paquete IP (la 'carta') mantiene sus IPs origen/destino intactas de extremo a extremo; la trama de Capa 2 (el 'sobre') se crea y destruye con nuevas MACs en cada salto.",
+   "module": 2,
+   "topic": "2.8 Viaje de la Trama Host-Router-Host",
+   "hint": "Apuntes Redes Mód. 2 (Regla de oro): IP = la carta (NUNCA cambia). Trama MAC = el sobre (se destruye y crea uno nuevo en cada salto)."
+  },
+  {
+   "id": 19,
+   "type": "multi",
+   "select": 2,
+   "q": "19. ¿Cuáles dos protocolos son ejemplos típicos de protocolos de Capa 2 utilizados en enlaces WAN de larga distancia entre routers? (Choose two / Elige dos.)",
+   "opts": [
+    "HDLC (High-Level Data Link Control)",
+    "Ethernet IEEE 802.3",
+    "ICMPv6 Neighbor Discovery",
+    "PPP (Point-to-Point Protocol)",
+    "DHCPv4"
+   ],
+   "ans": [
+    0,
+    3
+   ],
+   "exp": "Módulo 2 (Protocolos LAN vs WAN): Mientras Ethernet domina las redes locales (LAN), enlaces WAN punto a punto utilizan protocolos de Capa 2 como PPP, HDLC o Frame Relay.",
+   "module": 2,
+   "topic": "2.9 Protocolos LAN vs WAN",
+   "hint": "Apuntes Redes Mód. 2 (LAN vs WAN): LAN = Ethernet; WAN = PPP, HDLC y Frame Relay."
+  },
+  {
+   "id": 20,
+   "type": "single",
+   "q": "20. ¿Qué acción realiza un router cuando recibe una trama Ethernet cuya comprobación matemática FCS (Frame Check Sequence) en el tráiler NO coincide con el cálculo realizado al recibirla?",
+   "opts": [
+    "Corrige automáticamente los bits dañados y reenvía la trama al siguiente salto.",
+    "Convierte la trama en un mensaje broadcast para que la procesen todos los hosts.",
+    "Envía la trama al servidor DNS para que repare la cabecera IP.",
+    "Descarta la trama inmediatamente por considerarla corrupta."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 2 (Anatomía de la Trama): La Capa 2 realiza detección de errores mediante FCS/CRC; si el valor no coincide, la trama está dañada y se descarta sin procesarse.",
+   "module": 2,
+   "topic": "2.7 Anatomía de la Trama (Tráiler FCS)",
+   "hint": "Apuntes Redes Mód. 2 (Tráiler): Si el cálculo CRC al recibir no coincide con el FCS, la trama se corrompió en el viaje y se descarta."
+  },
+  {
+   "id": 21,
+   "type": "single",
+   "q": "21. ¿Cuál es la principal desventaja de una topología física LAN en Estrella (Star) frente a una en Bus?",
+   "opts": [
+    "Si se corta el cable de un único ordenador, toda la oficina deja de funcionar.",
+    "Requiere conectar todos los ordenadores en un único cable coaxial compartido.",
+    "Impide utilizar cables de par trenzado con conectores RJ-45.",
+    "Si el dispositivo central (switch o hub) falla, toda la red conectada a él pierde conectividad."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 2 (Topologías LAN): En Estrella, si falla un cable individual solo cae ese equipo, pero el nodo central (switch) es un punto único de fallo si no tiene redundancia.",
+   "module": 2,
+   "topic": "2.5 Topologías Físicas LAN",
+   "hint": "Apuntes Redes Mód. 2 (Topología en Estrella): Ventaja = si rompe un cable solo cae un PC; Desventaja = si falla el switch central cae toda la red."
+  },
+  {
+   "id": 22,
+   "type": "single",
+   "q": "22. En un escenario donde PC1 envía datos a R1 por Ethernet, R1 se conecta a R2 mediante un enlace serial WAN configurado con PPP, y R2 entrega los datos a un servidor por Ethernet, ¿cuántas tramas de Capa 2 distintas se crean a lo largo del recorrido?",
+   "opts": [
+    "1 única trama Ethernet que viaja sin modificarse desde PC1 hasta el servidor.",
+    "6 tramas idénticas enviadas por broadcast en cada interfaz.",
+    "2 tramas PPP y ningún paquete IP de Capa 3.",
+    "3 tramas (Ethernet -> PPP -> Ethernet), transportando todas ellas el mismo paquete IP original."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 2 (Viaje de la Trama y Protocolos WAN): Cada salto usa la trama de Capa 2 propia de su medio: Trama 1 Ethernet (PC1->R1), Trama 2 PPP (R1->R2) y Trama 3 Ethernet (R2->Servidor), manteniendo 1 solo paquete IP.",
+   "module": 2,
+   "topic": "2.8 Encapsulación Multi-Salto",
+   "hint": "Apuntes Redes Mód. 2: En el viaje PC1 -> R1 -> R2 -> Servidor se usa 1 Paquete IP intacto y 3 Tramas de Capa 2 diferentes (Ethernet, PPP, Ethernet)."
+  },
+  {
+   "id": 23,
+   "type": "single",
+   "q": "23. ¿Por qué las redes Ethernet modernas construidas con switches ya no necesitan ejecutar el algoritmo CSMA/CD?",
+   "opts": [
+    "Porque los switches modernos eliminan el uso de direcciones MAC de 48 bits.",
+    "Porque cada puerto del switch crea una conexión privada punto a punto en modo Full-Duplex, haciendo imposibles las colisiones.",
+    "Porque Ethernet moderna opera exclusivamente sobre enlaces inalámbricos 802.11.",
+    "Porque los switches bloquean todo el tráfico unicast por defecto."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 3 (Subcapas de Ethernet): Con switches modernos las conexiones son Full-Duplex (envío y recepción simultáneos en carriles separados), por lo que no hay colisiones ni se requiere CSMA/CD.",
+   "module": 3,
+   "topic": "3.1 Ethernet Full-Duplex",
+   "hint": "Apuntes Redes Mód. 3: Con switches las conexiones son Full-Duplex -> las colisiones son imposibles y CSMA/CD ya no es necesario."
+  },
+  {
+   "id": 24,
+   "type": "single",
+   "q": "24. Una dirección MAC Ethernet tiene una longitud de 48 bits expresados en 12 dígitos hexadecimales (por ejemplo, 00-60-2F-3A-07-BC). ¿Qué representan los primeros 3 bytes (6 primeros dígitos hexadecimales)?",
+   "opts": [
+    "La dirección IPv4 del router de puerta de enlace predeterminada.",
+    "El número de serie aleatorio asignado por el servidor DHCP.",
+    "La suma de comprobación CRC de la trama Ethernet.",
+    "El OUI (Organizationally Unique Identifier), código asignado por el IEEE para identificar al fabricante de la tarjeta de red."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 3 (Construcción de la MAC): Los primeros 24 bits (3 bytes / 6 dígitos hex) son el OUI asignado por el IEEE al fabricante (ej. Cisco 00-60-2F) y los últimos 24 bits son el identificador único asignado por el vendedor.",
+   "module": 3,
+   "topic": "3.2 Direcciones MAC y OUI",
+   "hint": "Apuntes Redes Mód. 3: MAC (48 bits = 12 hex) = 3 bytes OUI (fabricante, asignado por IEEE) + 3 bytes número de serie del vendedor."
+  },
+  {
+   "id": 25,
+   "type": "match",
+   "q": "25. Empareja cada tipo de trama Ethernet con su dirección MAC de destino característica.",
+   "choices": [
+    "01-00-5E-xx-xx-xx",
+    "Dirección MAC única de una sola NIC",
+    "FF-FF-FF-FF-FF-FF",
+    "33-33-xx-xx-xx-xx"
+   ],
+   "pairs": [
+    {
+     "prompt": "Broadcast Ethernet (difusión a todos los hosts de la LAN)",
+     "ans": "FF-FF-FF-FF-FF-FF"
+    },
+    {
+     "prompt": "Multicast IPv4 encapsulado en Ethernet",
+     "ans": "01-00-5E-xx-xx-xx"
+    },
+    {
+     "prompt": "Multicast IPv6 encapsulado en Ethernet",
+     "ans": "33-33-xx-xx-xx-xx"
+    },
+    {
+     "prompt": "Unicast Ethernet (uno a uno)",
+     "ans": "Dirección MAC única de una sola NIC"
+    }
+   ],
+   "exp": "Módulo 3 (Tipos de envío Ethernet): Broadcast = FF-FF-FF-FF-FF-FF; Multicast IPv4 empieza por 01-00-5E; Multicast IPv6 empieza por 33-33; Unicast usa la MAC individual del destino.",
+   "module": 3,
+   "topic": "3.2 Unicast, Broadcast y Multicast",
+   "hint": "Apuntes Redes Mód. 3: Broadcast = FF-FF-FF-FF-FF-FF | Multicast IPv4 = 01-00-5E | Multicast IPv6 = 33-33."
+  },
+  {
+   "id": 26,
+   "type": "single",
+   "q": "26. ¿Qué desastre ocurre en una red conmutada si conectas dos switches mediante dos cables redundantes sin tener activado el protocolo STP (Spanning Tree Protocol)?",
+   "opts": [
+    "Los cables pasan a funcionar en modo inalámbrico 802.11.",
+    "Las direcciones IPv4 se convierten automáticamente en direcciones APIPA 169.254.x.x.",
+    "Los switches apagan automáticamente todos sus puertos y borran su memoria flash.",
+    "Una tormenta de broadcast (broadcast storm) que duplica tramas en bucle infinito hasta saturar todo el ancho de banda y colapsar la red."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 3 (STP): Sin STP, las tramas broadcast o unknown unicast circulan indefinidamente entre ambos switches generando una tormenta de broadcast que tumba la red.",
+   "module": 3,
+   "topic": "3.2 Spanning Tree Protocol (STP)",
+   "hint": "Apuntes Redes Mód. 3 (STP): Sin STP, dos cables entre switches crean un bucle infinito y una tormenta de broadcast (broadcast storm); STP bloquea lógicamente uno de los puertos."
+  },
+  {
+   "id": 27,
+   "type": "single",
+   "q": "27. ¿Cuál es el tamaño mínimo válido de una trama Ethernet (sin contar los 8 bytes de Preámbulo y SFD), y qué ocurre si una tarjeta de red recibe una trama menor?",
+   "opts": [
+    "128 bytes; el switch añade ceros al final de la cabecera IP.",
+    "46 bytes; las tramas menores se reenvían como broadcast a toda la red.",
+    "1500 bytes; las tramas menores se descartan por falta de datos.",
+    "64 bytes; cualquier trama inferior a 64 bytes se considera una 'runt frame' (fragmento de colisión) y se descarta."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 3 (Formato del Ethernet Frame): El tamaño mínimo de una trama Ethernet es 64 bytes (máximo 1518 bytes sin VLAN). Si el paquete de Capa 3 es muy pequeño, la NIC añade un 'pad' (relleno) para llegar a 64 bytes; si mide menos de 64B es una runt frame y se descarta.",
+   "module": 3,
+   "topic": "3.4 Tamaño Mínimo y Runt Frames",
+   "hint": "Apuntes Redes Mód. 3 (Ethernet Frame): Tamaño mínimo = 64 bytes (la NIC añade 'pad' si el paquete es pequeño). Menos de 64 bytes = 'runt frame' (se descarta)."
+  },
+  {
+   "id": 28,
+   "type": "single",
+   "q": "28. En la cabecera de una trama Ethernet II, ¿qué valor hexadecimal en el campo Type/Length indica que el contenido encapsulado es un paquete IPv4 frente a un paquete IPv6?",
+   "opts": [
+    "0x0800 indica IPv4 y 0x86DD indica IPv6",
+    "0x0806 indica IPv4 y 0x0800 indica IPv6",
+    "0x86DD indica IPv4 y 0x0806 indica IPv6",
+    "0xFFFF indica IPv4 y 0x0000 indica IPv6"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 3 (Encabezado Ethernet): En el campo Type (2 bytes), 0x0800 identifica IPv4, 0x86DD identifica IPv6 y 0x0806 identifica ARP.",
+   "module": 3,
+   "topic": "3.4 Campo Type/Length de Ethernet",
+   "hint": "Apuntes Redes Mód. 3: Códigos Type Ethernet: 0x0800 = IPv4 | 0x86DD = IPv6 | 0x0806 = ARP."
+  },
+  {
+   "id": 29,
+   "type": "single",
+   "q": "29. ¿Cómo construye y actualiza dinámicamente un switch Ethernet su Tabla de Direcciones MAC (tabla CAM)?",
+   "opts": [
+    "Examinando la dirección MAC de ORIGEN y el puerto de entrada de cada trama que recibe.",
+    "Consultando periódicamente al servidor DNS mediante peticiones TCP puerto 53.",
+    "Examinando únicamente la dirección MAC de DESTINO de las tramas salientes.",
+    "Leyendo las direcciones IPv4 configuradas en las tarjetas de red de los ordenadores."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 3 (El Cerebro del Switch): El switch aprende asociando la dirección MAC de ORIGEN con el puerto por el que entró la trama, y toma decisiones de reenvío mirando la MAC de DESTINO.",
+   "module": 3,
+   "topic": "3.5 Aprendizaje y Reenvío del Switch",
+   "hint": "Apuntes Redes Mód. 3 (Tabla MAC/CAM): Aprende mirando la MAC de ORIGEN (y puerto de entrada); reenvía mirando la MAC de DESTINO."
+  },
+  {
+   "id": 30,
+   "type": "match",
+   "q": "30. Empareja cada método de reenvío de tramas en un switch con su comportamiento y nivel de latencia.",
+   "choices": [
+    "Cut-Through: Fast-Forward",
+    "Cut-Through: Fragment-Free",
+    "Store-and-Forward"
+   ],
+   "pairs": [
+    {
+     "prompt": "Recibe la trama completa en búfer y verifica el CRC (FCS) antes de reenviar; descarta tramas con errores",
+     "ans": "Store-and-Forward"
+    },
+    {
+     "prompt": "Ofrece la latencia más baja posible reenviando inmediatamente tras leer la dirección MAC de destino",
+     "ans": "Cut-Through: Fast-Forward"
+    },
+    {
+     "prompt": "Lee los primeros 64 bytes de la trama para filtrar fragmentos de colisión antes de empezar a reenviar",
+     "ans": "Cut-Through: Fragment-Free"
+    }
+   ],
+   "exp": "Módulo 3 (Métodos de Reenvío): Store-and-Forward comprueba el FCS completo; Fast-Forward ofrece la menor latencia leyendo solo hasta la MAC destino; Fragment-Free lee 64 bytes para evitar runt frames.",
+   "module": 3,
+   "topic": "3.6 Store-and-Forward vs Cut-Through",
+   "hint": "Apuntes Redes Mód. 3: Store-and-Forward = lee entera y comprueba CRC/FCS. Fast-Forward = menor latencia (solo lee MAC destino). Fragment-Free = lee primeros 64 bytes."
+  },
+  {
+   "id": 31,
+   "type": "single",
+   "q": "31. ¿Qué ventaja ofrece el búfer de memoria compartida (shared memory buffering) frente al búfer basado en puerto en un switch moderno?",
+   "opts": [
+    "Asigna dinámicamente memoria de un fondo común a cualquier puerto según la demanda, evitando que un puerto congestionado bloquee tramas dirigidas a puertos libres y facilitando la conmutación asimétrica.",
+    "Elimina la necesidad de tener una tabla de direcciones MAC en el switch.",
+    "Convierte todas las interfaces Gigabit en interfaces seriales Half-Duplex.",
+    "Asigna una cantidad rígida e inamovible de memoria a cada puerto aunque no tenga cable conectado."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 3 (Búfer de Memoria): La memoria compartida evita el bloqueo de cabecera de cola (head-of-line blocking) y permite conmutación asimétrica entre puertos de distinta velocidad (ej. servidor 10 Gbps y PCs 1 Gbps).",
+   "module": 3,
+   "topic": "3.6 Búfer de Memoria del Switch",
+   "hint": "Apuntes Redes Mód. 3 (Búfer): La memoria compartida es una 'piscina' común dinámica que evita bloqueos y permite conmutación asimétrica (ej. 10 Gbps a 1 Gbps)."
+  },
+  {
+   "id": 32,
+   "type": "single",
+   "q": "32. ¿Qué función cumple la característica Auto-MDIX en los switches Ethernet actuales?",
+   "opts": [
+    "Asigna direcciones IPv6 Link-Local a todos los puertos troncalizados.",
+    "Negocia automáticamente las contraseñas SSH entre el switch y el router.",
+    "Detecta automáticamente el tipo de cable Ethernet conectado (recto o cruzado) y ajusta internamente los pares de transmisión y recepción para que el enlace funcione.",
+    "Bloquea las tramas multicast procedentes de servidores de vídeo."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 3 (Auto-MDIX): Elimina la necesidad de distinguir entre cable directo (straight-through) y cruzado (crossover) al reconfigurar internamente los pines de forma automática.",
+   "module": 3,
+   "topic": "3.6 Auto-MDIX",
+   "hint": "Apuntes Redes Mód. 3 (Auto-MDIX): Detecta automáticamente si conectas un cable recto o cruzado y adapta los pines internos."
+  },
+  {
+   "id": 33,
+   "type": "single",
+   "q": "33. Dos switches están conectados directamente entre sí. Uno tiene el puerto configurado manualmente en Full-Duplex y el otro está en Half-Duplex. ¿Qué síntoma observarán los usuarios?",
+   "opts": [
+    "El enlace permanece activo (up/up), pero la comunicación es extremadamente lenta debido a colisiones tardías y retransmisiones continuas (Duplex Mismatch).",
+    "La velocidad del enlace se duplica pasando de 100 Mbps a 200 Mbps.",
+    "Los switches cambian automáticamente a enrutamiento dinámico OSPF.",
+    "El enlace cae físicamente a estado 'down/down' al instante."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 3 y 13 (Duplex Mismatch): Un desajuste de dúplex (un extremo en Full y otro en Half) no tumba el enlace físico pero provoca colisiones constantes y caída drástica del rendimiento.",
+   "module": 3,
+   "topic": "3.6 Duplex Mismatch",
+   "hint": "Apuntes Redes Mód. 3 (Duplex Mismatch): Un lado en Full-Duplex y otro en Half-Duplex -> la red no se cae, pero va lentísima por colisiones continuas."
+  },
+  {
+   "id": 34,
+   "type": "single",
+   "q": "34. ¿Cuál es la función de los 8 primeros bytes de una trama Ethernet (7 bytes de Preámbulo + 1 byte de SFD - Start Frame Delimiter)?",
+   "opts": [
+    "Identificar el número de VLAN etiquetado por el switch.",
+    "Almacenar las direcciones IPv4 de origen y destino del paquete.",
+    "Sincronizar los relojes entre emisor y receptor e indicar exactamente dónde comienza la trama.",
+    "Contener el código CRC de detección de errores al final de la trama."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 3 (Formato del Ethernet Frame): El Preámbulo (7 bytes) y el SFD (1 byte) sincronizan la recepción física e indican el inicio real de la trama.",
+   "module": 3,
+   "topic": "3.4 Preámbulo y SFD",
+   "hint": "Apuntes Redes Mód. 3: Preámbulo (7B) + SFD (1B) = 8 bytes iniciales de sincronización ('¡Atención, aquí empieza una trama!')."
+  },
+  {
+   "id": 35,
+   "type": "single",
+   "q": "35. Cuando un switch recibe una trama unicast cuya dirección MAC de destino SÍ figura en su tabla MAC asociada al puerto Gi0/5, ¿cómo procede el switch?",
+   "opts": [
+    "Inunda (flooding) la trama por todos los puertos activos excepto el puerto de entrada.",
+    "Descarta la trama y envía una solicitud ARP en broadcast.",
+    "Envía la trama al router para que traduzca la MAC mediante NAT.",
+    "Reenvía la trama únicamente por el puerto Gi0/5 (filtrado / filtering), sin enviarla al resto de puertos."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 3 (Destino Conocido - Filtering): Si la MAC de destino está en la tabla CAM, el switch filtra la trama y la envía exclusivamente por el puerto específico del destinatario.",
+   "module": 3,
+   "topic": "3.5 Filtering vs Flooding",
+   "hint": "Apuntes Redes Mód. 3: Destino desconocido = Flooding (todos los puertos menos entrada). Destino conocido = Filtering (solo por el puerto exacto)."
+  },
+  {
+   "id": 36,
+   "type": "single",
+   "q": "36. ¿Cómo gestiona un switch Ethernet básico (sin IGMP/Multicast Snooping activado) una trama de multidifusión (Multicast) entrante?",
+   "opts": [
+    "La descarta inmediatamente porque los switches de Capa 2 no reconocen direcciones multicast.",
+    "La trata igual que un broadcast, inundándola (flooding) por todos los puertos excepto por el puerto de entrada.",
+    "La convierte en una trama unicast dirigida a la MAC FF-FF-FF-FF-FF-FF.",
+    "La reenvía exclusivamente por el puerto conectado al servidor DHCP."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 3 (Tipos de envío - Multicast): Sin multicast snooping configurado, un switch estándar no sabe qué hosts pertenecen al grupo multicast y la inunda por todos los puertos salvo el de origen.",
+   "module": 3,
+   "topic": "3.2 Comportamiento del Switch ante Multicast",
+   "hint": "Apuntes Redes Mód. 3 (Multicast): En modo por defecto sin snooping, el switch inunda la trama multicast por todos los puertos menos por el que entró."
+  },
+  {
+   "id": 37,
+   "type": "multi",
+   "select": 3,
+   "q": "37. ¿Cuáles son las tres características fundamentales que definen el funcionamiento del protocolo IP (tanto IPv4 como IPv6)? (Elige tres.)",
+   "opts": [
+    "Fiable con retransmisión automática de paquetes mediante acuses de recibo ACK.",
+    "Mejor esfuerzo (Best Effort): no garantiza la entrega ni reordena paquetes perdidos o desordenados.",
+    "Sin conexión (Connectionless): envía paquetes sin establecer sesión previa con el destino.",
+    "Independiente de los medios (Media Independent): opera igual sobre cobre, fibra óptica o Wi-Fi.",
+    "Orientado a conexión con saludo de tres vías (3-Way Handshake) obligatorio."
+   ],
+   "ans": [
+    1,
+    2,
+    3
+   ],
+   "exp": "Módulo 4 (Características de IP): IP es sin conexión, de mejor esfuerzo (no fiable) e independiente del medio físico; la fiabilidad se delega a TCP en Capa 4.",
+   "module": 4,
+   "topic": "4.1 Características del Protocolo IP",
+   "hint": "Apuntes Redes Mód. 4 (Capa 3): Las 3 características de IP son Sin conexión, Mejor esfuerzo (best effort) e Independiente de los medios."
+  },
+  {
+   "id": 38,
+   "type": "single",
+   "q": "38. ¿Qué ocurre cuando un router recibe un paquete IPv4 cuyo campo Time-to-Live (TTL) vale 1 y debe reenviarlo hacia otra red?",
+   "opts": [
+    "El router traduce la IP de origen mediante NAT64 y continúa el envío.",
+    "El router reinicia el TTL a 255 y reenvía el paquete con prioridad máxima.",
+    "El router decrementa el TTL a 0, descarta el paquete y envía un mensaje ICMP Time Exceeded al origen para evitar bucles infinitos.",
+    "El router fragmenta el paquete en dos trozos con TTL 128 cada uno."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 4 (Encabezado IPv4 - TTL): Cada router resta 1 al TTL; si llega a 0, el paquete se descarta y se notifica al emisor con ICMP Time Exceeded.",
+   "module": 4,
+   "topic": "4.2 Campo TTL en IPv4",
+   "hint": "Apuntes Redes Mód. 4 (TTL): Cada router resta 1 al TTL. Si llega a 0, el paquete se descarta para evitar bucles eternos."
+  },
+  {
+   "id": 39,
+   "type": "single",
+   "q": "39. ¿Qué inconveniente arquitectónico introduce NAT (Network Address Translation) en las redes IPv4?",
+   "opts": [
+    "Desactiva la tabla de enrutamiento de los routers frontera.",
+    "Obliga a todos los dispositivos de la LAN a utilizar direcciones IPv6 públicas.",
+    "Duplica el tamaño de todos los encabezados Ethernet de 14 a 28 bytes.",
+    "Rompe la conectividad directa de extremo a extremo, impidiendo que servidores externos inicien conexiones directamente hacia dispositivos internos sin traducción previa."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 4 (NAT): Aunque NAT permitió sobrevivir al agotamiento de IPv4 traduciendo IPs privadas a públicas, oculta los hosts internos rompiendo la conectividad directa de extremo a extremo.",
+   "module": 4,
+   "topic": "4.2 NAT y Conectividad Extremo a Extremo",
+   "hint": "Apuntes Redes Mód. 4 (NAT): NAT traduce IPs privadas a públicas, pero rompe la conectividad de extremo a extremo (un servidor externo no puede iniciar conexión directa con tu móvil)."
+  },
+  {
+   "id": 40,
+   "type": "multi",
+   "select": 3,
+   "q": "40. ¿Qué tres mejoras arquitectónicas introduce el encabezado de IPv6 (40 bytes fijos) respecto al encabezado de IPv4? (Elige tres.)",
+   "opts": [
+    "Elimina por completo el campo Header Checksum para que los routers no tengan que recalcularlo en cada salto.",
+    "Reduce el tamaño de las direcciones IP de 128 bits a 16 bits.",
+    "Prohíbe que los routers intermedios fragmenten paquetes, delegando el ajuste de tamaño al host origen (Path MTU Discovery).",
+    "Hace obligatorio el uso de NAT en todos los routers domésticos.",
+    "Renombra Time-to-Live (TTL) a Hop Limit y Protocol a Next Header, añadiendo el campo Flow Label."
+   ],
+   "ans": [
+    0,
+    2,
+    4
+   ],
+   "exp": "Módulo 4 (Cambios de IPv4 a IPv6): IPv6 simplifica el encabezado fijo de 40B eliminando el Header Checksum y la fragmentación en routers, renombrando TTL -> Hop Limit, Protocol -> Next Header y ToS -> Traffic Class.",
+   "module": 4,
+   "topic": "4.3 Mejoras del Encabezado IPv6",
+   "hint": "Apuntes Redes Mód. 4 (IPv4 vs IPv6): IPv6 tiene encabezado fijo de 40B, quita Header Checksum, los routers NO fragmentan y renombra TTL->Hop Limit y Protocol->Next Header."
+  },
+  {
+   "id": 41,
+   "type": "single",
+   "q": "41. En la tabla de enrutamiento de un host Windows (netstat -r), ¿qué representa la entrada de destino '0.0.0.0' con máscara '0.0.0.0'?",
+   "opts": [
+    "La dirección de bucle invertido (Loopback) para probar la tarjeta de red.",
+    "La ruta por defecto (Default Gateway): indica que cualquier paquete hacia una red remota desconocida debe enviarse a la dirección IP del router local.",
+    "La dirección de broadcast de capa física para descubrir servidores DHCP.",
+    "Una interfaz administrativa apagada mediante el comando shutdown."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 4 (La Decisión de un Host): La ruta 0.0.0.0 con máscara 0.0.0.0 es la ruta por defecto que envía todo tráfico remoto hacia el Default Gateway.",
+   "module": 4,
+   "topic": "4.4 Ruta por Defecto del Host",
+   "hint": "Apuntes Redes Mód. 4 (Default Gateway): Network Destination 0.0.0.0 y Netmask 0.0.0.0 significa 'cualquier destino remoto desconocido -> envíalo al Default Gateway'."
+  },
+  {
+   "id": 42,
+   "type": "match",
+   "q": "42. Empareja cada código de origen de ruta en una tabla de enrutamiento Cisco IOS con su significado.",
+   "choices": [
+    "O / D",
+    "S*",
+    "L",
+    "S",
+    "C"
+   ],
+   "pairs": [
+    {
+     "prompt": "Red conectada directamente a una interfaz activa del router",
+     "ans": "C"
+    },
+    {
+     "prompt": "Dirección IP exacta (/32) configurada en la interfaz local del propio router",
+     "ans": "L"
+    },
+    {
+     "prompt": "Ruta estática configurada manualmente por el administrador",
+     "ans": "S"
+    },
+    {
+     "prompt": "Ruta estática por defecto (Gateway of last resort)",
+     "ans": "S*"
+    },
+    {
+     "prompt": "Rutas aprendidas dinámicamente mediante protocolos OSPF (O) o EIGRP (D)",
+     "ans": "O / D"
+    }
+   ],
+   "exp": "Módulo 4 (Códigos de Tabla de Enrutamiento): C = Connected, L = Local, S = Static, S* = Default Static Route, O = OSPF, D = EIGRP.",
+   "module": 4,
+   "topic": "4.5 Códigos de Tabla de Enrutamiento",
+   "hint": "Apuntes Redes Mód. 4 (Resumen): C = Conectada | L = Local | S = Estática | S* = Ruta por defecto | O = OSPF | D = EIGRP."
+  },
+  {
+   "id": 43,
+   "type": "single",
+   "q": "43. ¿Qué diferencia principal existe entre los protocolos de enrutamiento dinámico OSPF y EIGRP?",
+   "opts": [
+    "EIGRP es un protocolo estático manual, mientras que OSPF solo funciona con direcciones IPv4 privadas.",
+    "OSPF utiliza únicamente cables seriales, mientras que EIGRP funciona solo por Wi-Fi.",
+    "OSPF es exclusivo de switches de Capa 2, mientras que EIGRP funciona solo en servidores Windows.",
+    "OSPF es un estándar abierto interoperable entre routers de cualquier fabricante, mientras que EIGRP fue desarrollado originalmente por Cisco y mantiene precalculada una ruta de respaldo."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 4 (Enrutamiento Dinámico): OSPF (Open Shortest Path First) es un estándar abierto multifabricante; EIGRP (Enhanced IGRP) fue creado por Cisco, destaca por su rapidez y guarda una ruta de respaldo.",
+   "module": 4,
+   "topic": "4.5 OSPF vs EIGRP",
+   "hint": "Apuntes Redes Mód. 4 (Enrutamiento Dinámico): OSPF = estándar abierto universal. EIGRP = creado por Cisco, muy rápido y calcula ruta de respaldo."
+  },
+  {
+   "id": 44,
+   "type": "single",
+   "q": "44. ¿Qué ocurre en una red que depende exclusivamente de enrutamiento estático si se cae el router intermedio R2 que conectaba R1 con una sucursal remota?",
+   "opts": [
+    "R1 negocia automáticamente una nueva ruta a través de R3 usando OSPF sin intervención humana.",
+    "Los switches de la LAN asumen el enrutamiento de Capa 3 automáticamente.",
+    "El paquete se convierte en un broadcast global por todo Internet.",
+    "R1 no detecta automáticamente la caída y seguirá enviando paquetes hacia R2 hasta que un administrador modifique manualmente la ruta."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 4 (Enrutamiento Estático vs Dinámico): Las rutas estáticas son manuales y no se adaptan solas ante fallos de topología, a diferencia del enrutamiento dinámico.",
+   "module": 4,
+   "topic": "4.5 Limitación del Enrutamiento Estático",
+   "hint": "Apuntes Redes Mód. 4: Desventaja del enrutamiento estático: si un enlace/router cae, el router no se adapta solo; el admin debe cambiarlo a mano."
+  },
+  {
+   "id": 45,
+   "type": "single",
+   "q": "45. ¿Cuál es la función del nuevo campo 'Flow Label' (Etiqueta de Flujo) introducido en el encabezado de IPv6?",
+   "opts": [
+    "Indicar el número de bytes de relleno (padding) añadidos por la tarjeta Ethernet.",
+    "Almacenar la contraseña cifrada de acceso SSH al router.",
+    "Marcar paquetes pertenecientes a un mismo flujo (como una videollamada) para que los routers les apliquen el mismo tratamiento de prioridad sin inspeccionar cada paquete en profundidad.",
+    "Sustituir a la dirección MAC de origen en redes Wi-Fi."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 4 (Cambios de IPv4 a IPv6): Flow Label permite etiquetar flujos de tráfico continuo para que los routers los procesen de forma uniforme y eficiente.",
+   "module": 4,
+   "topic": "4.3 Campo Flow Label en IPv6",
+   "hint": "Apuntes Redes Mód. 4 (IPv6): Flow Label marca un flujo de paquetes (ej. videollamada) para que los routers los traten igual sin inspeccionarlos a fondo."
+  },
+  {
+   "id": 46,
+   "type": "single",
+   "q": "46. En el encabezado de IPv4, ¿qué valores decimales en el campo 'Protocol' identifican respectivamente a TCP y a UDP?",
+   "opts": [
+    "1 para TCP y 53 para UDP",
+    "80 para TCP y 443 para UDP",
+    "6 para TCP y 17 para UDP",
+    "17 para TCP y 6 para UDP"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 4 (Encabezado IPv4): El campo Protocol indica el protocolo de Capa 4 encapsulado: 1 = ICMP, 6 = TCP y 17 = UDP.",
+   "module": 4,
+   "topic": "4.2 Campo Protocol en IPv4",
+   "hint": "Apuntes Redes Mód. 4 (Encabezado IPv4): Protocol = 6 significa TCP; Protocol = 17 significa UDP."
+  },
+  {
+   "id": 47,
+   "type": "single",
+   "q": "47. ¿Qué tamaño fijo en bytes tiene el encabezado básico de un paquete IPv6 frente al tamaño mínimo del encabezado de IPv4?",
+   "opts": [
+    "20 bytes fijos en IPv6 frente a 40 bytes mínimos en IPv4",
+    "128 bytes fijos en IPv6 frente a 32 bytes mínimos en IPv4",
+    "40 bytes fijos en IPv6 frente a 20 bytes mínimos en IPv4",
+    "8 bytes fijos en IPv6 frente a 64 bytes mínimos en IPv4"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 4 (Encabezado IPv4 vs IPv6): IPv4 tiene un encabezado variable de al menos 20 bytes, mientras que IPv6 utiliza un encabezado simplificado de tamaño fijo de 40 bytes.",
+   "module": 4,
+   "topic": "4.3 Tamaño de Encabezado IPv6",
+   "hint": "Apuntes Redes Mód. 4: IPv4 = 20 bytes (mínimo); IPv6 = 40 bytes fijos (más limpio y rápido de procesar)."
+  },
+  {
+   "id": 48,
+   "type": "single",
+   "q": "48. ¿Cómo decide un ordenador si un paquete IPv4 va dirigido a un vecino en su misma red local o a un host remoto en otra red?",
+   "opts": [
+    "Midiendo el tiempo de ida y vuelta (RTT) con traceroute antes de cada paquete.",
+    "Aplicando la operación lógica AND bit a bit entre su IP y su máscara de subred, y comparando el resultado con la operación AND entre la IP de destino y su máscara.",
+    "Enviando un paquete ICMP Echo Request a los servidores raíz de Internet.",
+    "Comprobando si la dirección MAC de destino empieza por 01-00-5E."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 4 y 7 (Operación AND): Si el identificador de red obtenido tras hacer AND coincide, el host es local; si difiere, es remoto y el paquete se entrega al Default Gateway.",
+   "module": 4,
+   "topic": "4.4 Decisión Local vs Remoto",
+   "hint": "Apuntes Redes Mód. 4 y 7: El PC compara la porción de red mediante la operación lógica AND: si coincide es local; si no, lo manda al Default Gateway."
+  },
+  {
+   "id": 49,
+   "type": "single",
+   "q": "49. PC1 (192.168.10.10/24) desea enviar un paquete a un servidor ubicado en 10.1.1.10/24 (una red remota). ¿Qué dirección MAC de destino colocará PC1 en la trama Ethernet de salida?",
+   "opts": [
+    "La dirección MAC de la impresora más cercana en la LAN",
+    "La dirección MAC de la interfaz local del router que actúa como su Default Gateway",
+    "La dirección MAC de la tarjeta de red del servidor remoto 10.1.1.10",
+    "La dirección MAC de broadcast FF-FF-FF-FF-FF-FF"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 5 (Destino Local vs Remoto): Cuando el destino está en una red remota, la trama de Capa 2 siempre lleva como MAC de destino la del router local (Default Gateway).",
+   "module": 5,
+   "topic": "5.1 Destino Local vs Remoto",
+   "hint": "Apuntes Redes Mód. 5 (Escenario B - Extranjero/Remoto): Cuando el destino es remoto, la MAC de destino es siempre la de la puerta de enlace por defecto (router)."
+  },
+  {
+   "id": 50,
+   "type": "single",
+   "q": "50. ¿Cómo se envían respectivamente una Solicitud ARP (ARP Request) y una Respuesta ARP (ARP Reply) en una red IPv4?",
+   "opts": [
+    "Tanto ARP Request como ARP Reply se envían como Broadcast a todos los puertos.",
+    "ARP Request se envía como Broadcast (FF-FF-FF-FF-FF-FF) a toda la LAN, y ARP Reply se envía como Unicast directamente al solicitante.",
+    "Tanto ARP Request como ARP Reply se envían como Multicast a ff02::1.",
+    "ARP Request se envía como Unicast al servidor DNS, y ARP Reply se envía como Multicast."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 5 (ARP): La Solicitud ARP es un broadcast de Capa 2 para preguntar quién tiene una IPv4; solo el dueño responde con un ARP Reply unicast.",
+   "module": 5,
+   "topic": "5.2 Solicitud y Respuesta ARP",
+   "hint": "Apuntes Redes Mód. 5 (ARP): ARP Request = Broadcast ('grito' a FF-FF-FF-FF-FF-FF); ARP Reply = Unicast (respuesta directa)."
+  },
+  {
+   "id": 51,
+   "type": "single",
+   "q": "51. ¿Qué ocurre con las entradas almacenadas dinámicamente en la caché ARP de un ordenador con Windows si no se utilizan durante un período de tiempo?",
+   "opts": [
+    "Se convierten automáticamente en entradas IPv6 Link-Local.",
+    "Un temporizador de la caché ARP las elimina automáticamente (en Windows suele oscilar entre 15 y 45 segundos) para mantener la tabla actualizada.",
+    "Se transfieren al servidor DHCP como reservas estáticas.",
+    "Permanecen grabadas de forma permanente en la NVRAM hasta que se formatea el disco."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 5 (La Caché ARP): Las entradas dinámicas no son permanentes; un temporizador las purga tras un tiempo de inactividad (15 a 45 segundos en Windows modernos).",
+   "module": 5,
+   "topic": "5.2 Caché ARP y Temporizadores",
+   "hint": "Apuntes Redes Mód. 5 (Caché ARP): Las entradas caducan por temporizador (en Windows moderno entre 15 y 45 segundos si no se usan)."
+  },
+  {
+   "id": 52,
+   "type": "single",
+   "q": "52. ¿Qué protocolo utiliza IPv6 en lugar de ARP para descubrir direcciones MAC de vecinos y routers en el enlace local, y sobre qué protocolo opera?",
+   "opts": [
+    "ARP versión 2 sobre UDP puerto 67 utilizando difusión global.",
+    "Neighbor Discovery (ND / NDP), integrado directamente dentro de ICMPv6, utilizando mensajes Multicast en lugar de Broadcast.",
+    "Spanning Tree Protocol (STP) mediante BPDUs.",
+    "DHCPv6 Stateful mediante tramas broadcast FF-FF-FF-FF-FF-FF."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 5 (ND - El Traductor de IPv6): IPv6 prescinde de ARP y de broadcasts, integrando Neighbor Discovery (ND) en ICMPv6 mediante mensajes multicast.",
+   "module": 5,
+   "topic": "5.3 Neighbor Discovery (ND) en IPv6",
+   "hint": "Apuntes Redes Mód. 5 (ND): IPv6 no usa ARP ni broadcast; usa Neighbor Discovery (ND) dentro de ICMPv6 con mensajes Multicast."
+  },
+  {
+   "id": 53,
+   "type": "match",
+   "q": "53. Empareja cada mensaje del protocolo Neighbor Discovery (ND) de ICMPv6 con su equivalente funcional.",
+   "choices": [
+    "Router Advertisement (RA)",
+    "Neighbor Solicitation (NS)",
+    "Router Solicitation (RS)",
+    "Neighbor Advertisement (NA)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Pregunta multicast para averiguar la dirección MAC asociada a una IPv6 vecina (equivalente a ARP Request)",
+     "ans": "Neighbor Solicitation (NS)"
+    },
+    {
+     "prompt": "Respuesta unicast entregando la dirección MAC propia (equivalente a ARP Reply)",
+     "ans": "Neighbor Advertisement (NA)"
+    },
+    {
+     "prompt": "Mensaje enviado al arrancar para localizar routers IPv6 en el enlace",
+     "ans": "Router Solicitation (RS)"
+    },
+    {
+     "prompt": "Anuncio enviado por el router con el prefijo de red y su dirección como Default Gateway",
+     "ans": "Router Advertisement (RA)"
+    }
+   ],
+   "exp": "Módulo 5 (Mensajes ND en ICMPv6): NS/NA resuelven direcciones MAC entre vecinos; RS/RA permiten descubrir routers y autoconfigurar prefijos y puerta de enlace.",
+   "module": 5,
+   "topic": "5.3 Mensajes NS, NA, RS y RA",
+   "hint": "Apuntes Redes Mód. 5 (ND): NS/NA = resolución de vecinos (como ARP); RS/RA = descubrimiento de routers y configuración SLAAC."
+  },
+  {
+   "id": 54,
+   "type": "single",
+   "q": "54. Cuando PC1 (192.168.10.10/24) envía un paquete a PC2 (192.168.10.11/24) dentro de la misma subred local, ¿cuál es la dirección MAC de destino en la trama Ethernet?",
+   "opts": [
+    "La dirección MAC de broadcast FF-FF-FF-FF-FF-FF",
+    "La dirección MAC física de la tarjeta de red de PC2",
+    "La dirección MAC de la interfaz LAN del router R1",
+    "La dirección MAC 01-00-5E-00-00-05"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 5 (Escenario A - Destino Local): Al estar ambos equipos en la misma red local, la trama Ethernet se dirige directamente a la MAC física del dispositivo destino.",
+   "module": 5,
+   "topic": "5.1 Entrega Directa Local",
+   "hint": "Apuntes Redes Mód. 5 (Escenario A - Vecino): Cuando el destino es local, la MAC de destino es la del propio dispositivo destino."
+  },
+  {
+   "id": 55,
+   "type": "single",
+   "q": "55. ¿Cuál es la ventaja principal de que IPv6 utilice Multicast en lugar de Broadcast en el proceso Neighbor Solicitation (NS)?",
+   "opts": [
+    "Permite que las solicitudes NS atraviesen todos los routers de Internet hasta el destino.",
+    "Evita interrumpir a todos los dispositivos de la red local, dirigiendo la consulta únicamente al grupo multicast específico al que escucha el propietario de esa IPv6.",
+    "Cifra automáticamente todas las tramas Ethernet con claves RSA de 2048 bits.",
+    "Elimina la necesidad de que las interfaces tengan direcciones Link-Local."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 5 (Multicast vs Broadcast en ND): Mientras el broadcast de ARP obliga a todas las NICs de la LAN a procesar la trama, el multicast de NS solo afecta al nodo objetivo.",
+   "module": 5,
+   "topic": "5.3 Eficiencia de Multicast en ND",
+   "hint": "Apuntes Redes Mód. 5: ARP es un 'grito' broadcast que molesta a toda la oficina; ND usa multicast dirigido solo al destinatario."
+  },
+  {
+   "id": 56,
+   "type": "single",
+   "q": "56. ¿Qué comando universal permite visualizar la tabla ARP (asociaciones IP <-> MAC) en un ordenador con Windows, Linux o macOS?",
+   "opts": [
+    "ipconfig /flushdns",
+    "show ip interface brief",
+    "ping 127.0.0.1",
+    "arp -a"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 5 y 13 (Comandos de Host): El comando 'arp -a' muestra las entradas dinámicas y estáticas de la caché ARP del host.",
+   "module": 5,
+   "topic": "5.2 Inspección de Caché ARP",
+   "hint": "Apuntes Redes Mód. 5 y 13: 'arp -a' muestra la tabla ARP (relación IP <-> MAC) en el host."
+  },
+  {
+   "id": 57,
+   "type": "single",
+   "q": "57. ¿Qué diferencia de seguridad existe entre configurar una contraseña con 'enable secret class' frente a configurarla en consola con 'password cisco'?",
+   "opts": [
+    "'enable secret' solo protege el puerto físico de consola, mientras que 'password' protege el modo privilegiado.",
+    "'enable secret' guarda la contraseña con un algoritmo de cifrado fuerte por defecto, mientras que 'password' la almacena en texto plano hasta ejecutar 'service password-encryption'.",
+    "'password cisco' usa cifrado SHA-256 fuerte, mientras que 'enable secret' se guarda siempre en texto plano.",
+    "Ambos comandos requieren tener configurado un servidor DNS externo antes de aplicarse."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 6 (Enable secret vs password): 'enable secret' cifra la contraseña automáticamente con hashing fuerte; las contraseñas de línea (console/vty) van en texto plano salvo que se active 'service password-encryption'.",
+   "module": 6,
+   "topic": "6.1 Contraseñas y Cifrado IOS",
+   "hint": "Apuntes Redes Mód. 6: enable secret = cifrado fuerte automático. password en líneas = texto plano hasta ejecutar 'service password-encryption'."
+  },
+  {
+   "id": 58,
+   "type": "single",
+   "q": "58. Acabas de configurar el nombre, contraseñas e interfaces en un router Cisco. Si se corta el suministro eléctrico en ese momento sin haber ejecutado ningún comando de guardado, ¿qué ocurre con tus cambios?",
+   "opts": [
+    "El router arranca directamente en modo de configuración global con los cambios aplicados.",
+    "Se transfieren automáticamente a un servidor TFTP en la red local.",
+    "Se conservan intactos porque Cisco IOS guarda cada comando automáticamente en la memoria flash.",
+    "Se pierden por completo porque estaban almacenados en la memoria RAM volátil (running-config) y no se copiaron a la NVRAM (startup-config)."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 6 (RAM vs NVRAM): Los cambios activos residen en running-config (RAM volátil); hay que ejecutar 'copy running-config startup-config' para guardarlos en la NVRAM permanente.",
+   "module": 6,
+   "topic": "6.1 Guardar Configuración (RAM vs NVRAM)",
+   "hint": "Apuntes Redes Mód. 6 (Paso 7): running-config está en RAM (volátil). Usa 'copy running-config startup-config' para guardarlo en NVRAM."
+  },
+  {
+   "id": 59,
+   "type": "single",
+   "q": "59. Has asignado una dirección IPv4 y máscara de subred a la interfaz GigabitEthernet 0/0/0 de un router nuevo, pero al comprobar 'show ip interface brief' aparece como 'administratively down'. ¿Qué comando olvidaste ejecutar?",
+   "opts": [
+    "terminal monitor",
+    "no shutdown",
+    "no ip domain-lookup",
+    "service password-encryption"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 6 (Configuración de Interfaces): Por seguridad, todas las interfaces de un router Cisco vienen apagadas por defecto (administratively down) y deben activarse con 'no shutdown'.",
+   "module": 6,
+   "topic": "6.2 Activar Interfaces (no shutdown)",
+   "hint": "Apuntes Redes Mód. 6 (Paso 4): Las interfaces de router vienen apagadas por defecto ('administratively down'); se encienden con 'no shutdown'."
+  },
+  {
+   "id": 60,
+   "type": "single",
+   "q": "60. Al ejecutar 'show ip interface brief' en un router, observas que una interfaz muestra 'Status: up' y 'Protocol: down'. ¿Qué indica este estado?",
+   "opts": [
+    "El cable Ethernet está desconectado o roto físicamente.",
+    "Existe conexión física activa (Capa 1), pero hay un problema o desajuste de configuración en la Capa 2 (encapsulación o keepalives).",
+    "La interfaz ha sido apagada manualmente por el administrador con el comando shutdown.",
+    "La interfaz está funcionando perfectamente en todas las capas."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 6 (Status vs Protocol): Status mide Capa 1 (física) y Protocol mide Capa 2 (enlace). Up/Down indica cable conectado pero fallo de protocolo en Capa 2 (ej. PPP vs HDLC).",
+   "module": 6,
+   "topic": "6.2 Diagnóstico Status vs Protocol",
+   "hint": "Apuntes Redes Mód. 6: Status = Capa 1 (física). Protocol = Capa 2 (enlace). Status up / Protocol down = cable bien, pero fallo de encapsulación/configuración en Capa 2."
+  },
+  {
+   "id": 61,
+   "type": "single",
+   "q": "61. Un administrador desea gestionar remotamente por SSH un switch de Capa 2 desde una subred diferente. Además de configurar una IP en la SVI (interface vlan 1), ¿qué comando global debe configurar en el switch?",
+   "opts": [
+    "enable secret class",
+    "no ip routing",
+    "transport input telnet",
+    "ip default-gateway <IP-del-router>"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 6 (Default Gateway para un Switch): Para que un switch de Capa 2 pueda responder paquetes de gestión remota procedentes de otra subred, necesita tener configurado 'ip default-gateway'.",
+   "module": 6,
+   "topic": "6.3 Default Gateway en Switches",
+   "hint": "Apuntes Redes Mód. 6 (Default Gateway Switch): Un switch Capa 2 necesita 'ip default-gateway [IP_router]' en configuración global para responder administración remota desde otras redes."
+  },
+  {
+   "id": 62,
+   "type": "single",
+   "q": "62. ¿Para qué sirve el comando 'no ip domain-lookup' en la configuración inicial de un router o switch Cisco?",
+   "opts": [
+    "Bloquea las consultas DNS de todos los ordenadores conectados a la LAN.",
+    "Evita que el dispositivo intente traducir mediante broadcast DNS cualquier comando mal escrito en la consola, ahorrando esperas innecesarias.",
+    "Desactiva el enrutamiento de paquetes IPv4 entre interfaces GigabitEthernet.",
+    "Borra la tabla de enrutamiento dinámica almacenada en RAM."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 6 y Guía de Comandos: Por defecto IOS interpreta una palabra desconocida como un nombre de host e intenta resolverla por DNS; 'no ip domain-lookup' evita ese bloqueo.",
+   "module": 6,
+   "topic": "6.1 Configuración Básica IOS",
+   "hint": "Apuntes Redes (Guía Comandos): 'no ip domain-lookup' evita que el router busque por DNS si te equivocas al escribir un comando."
+  },
+  {
+   "id": 63,
+   "type": "single",
+   "q": "63. Un administrador introduce 'banner motd #Acceso restringido#'. ¿Cuál es la función de los caracteres '#' al principio y al final del texto?",
+   "opts": [
+    "Indican que el mensaje solo se mostrará a los usuarios conectados por SSH.",
+    "Comentan la línea para que el router ignore el banner al arrancar.",
+    "Cifran el mensaje del día utilizando el algoritmo MD5.",
+    "Actúan como caracteres delimitadores que marcan el inicio y el final del mensaje del día, y no deben aparecer dentro del propio texto."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 6 (Banner MOTD): Los caracteres delimitadores (como # o $) enmarcan el mensaje; si ese mismo carácter aparece dentro del texto, el banner se corta prematuramente.",
+   "module": 6,
+   "topic": "6.1 Banner MOTD y Delimitadores",
+   "hint": "Apuntes Redes Mód. 6: El carácter delimitador (ej. #) marca inicio y fin del banner; nunca debe usarse dentro del texto del mensaje."
+  },
+  {
+   "id": 64,
+   "type": "match",
+   "q": "64. Empareja cada comando de verificación de Cisco IOS con la información principal que muestra.",
+   "choices": [
+    "show ip route",
+    "show interfaces",
+    "show running-config",
+    "show ip interface brief"
+   ],
+   "pairs": [
+    {
+     "prompt": "Resumen rápido de todas las interfaces IPv4, sus direcciones IP y su estado físico/protocolo (up/up)",
+     "ans": "show ip interface brief"
+    },
+    {
+     "prompt": "Estadísticas físicas detalladas de Capa 1/2, dirección MAC (BIA), MTU y errores CRC o colisiones",
+     "ans": "show interfaces"
+    },
+    {
+     "prompt": "Tabla de enrutamiento de Capa 3 con redes conectadas, estáticas, dinámicas y Gateway of Last Resort",
+     "ans": "show ip route"
+    },
+    {
+     "prompt": "Archivo completo de configuración activa almacenado actualmente en la memoria RAM",
+     "ans": "show running-config"
+    }
+   ],
+   "exp": "Módulo 6 y Guía de Comandos: Comandos esenciales de verificación en modo EXEC privilegiado (#).",
+   "module": 6,
+   "topic": "6.2 Comandos Show en IOS",
+   "hint": "Apuntes Redes Mód. 6 y Guía: show ip interface brief = resumen rápido; show interfaces = detalles físicos y errores CRC; show ip route = rutas; show running-config = config en RAM."
+  },
+  {
+   "id": 65,
+   "type": "single",
+   "q": "65. ¿Qué combinación de teclas o comando permite volver directamente desde cualquier submodo de configuración (por ejemplo, Router(config-if)#) hasta el modo EXEC privilegiado (Router#)?",
+   "opts": [
+    "El comando 'enable'",
+    "La tecla 'Tab'",
+    "El comando 'exit'",
+    "El comando 'end' (o Ctrl+Z)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Guía de Comandos (Navegación): 'exit' retrocede un único nivel, mientras que 'end' (o Ctrl+Z) regresa directamente al modo EXEC privilegiado (#).",
+   "module": 6,
+   "topic": "6.1 Navegación entre Modos IOS",
+   "hint": "Apuntes Redes (Guía Comandos): 'exit' sale un nivel hacia atrás; 'end' vuelve directamente al modo Privilegiado (#)."
+  },
+  {
+   "id": 66,
+   "type": "single",
+   "q": "66. ¿Qué comando configura un cierre automático de sesión tras 6 minutos y 30 segundos de inactividad en las líneas virtuales VTY de un router?",
+   "opts": [
+    "transport input ssh 6 30",
+    "security passwords min-length 6",
+    "exec-timeout 6 30",
+    "login block-for 6 attempts 30"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Guía de Comandos (Acceso Remoto SSH): El comando 'exec-timeout [minutos] [segundos]' cierra la sesión automáticamente tras el tiempo de inactividad indicado.",
+   "module": 6,
+   "topic": "6.1 Tiempo de Espera en Líneas VTY",
+   "hint": "Apuntes Redes (Guía Comandos): 'exec-timeout [min] [seg]' cierra la sesión VTY/consola automáticamente tras inactividad."
+  },
+  {
+   "id": 67,
+   "type": "single",
+   "q": "67. ¿Qué comando de modo de configuración global en Cisco IOS permite seleccionar simultáneamente los puertos FastEthernet 0/1 hasta el 0/24 para aplicarles una misma configuración (como apagarlos con shutdown)?",
+   "opts": [
+    "show ip interface brief 0/1-24",
+    "interface fastEthernet 0/1",
+    "line vty 0 24",
+    "interface range fastEthernet 0/1 - 24"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Guía de Comandos (Hardening): 'interface range [rango]' permite agrupar múltiples interfaces físicas para configurarlas o apagarlas a la vez.",
+   "module": 6,
+   "topic": "6.2 Configuración por Rangos de Interfaces",
+   "hint": "Apuntes Redes (Guía Comandos): 'interface range [rango]' selecciona varias interfaces a la vez (ej. f0/1-24)."
+  },
+  {
+   "id": 68,
+   "type": "single",
+   "q": "68. Cuando se configura una SVI (Switch Virtual Interface) en un switch Cisco para administración remota, ¿con qué VLAN está asociada por defecto de fábrica?",
+   "opts": [
+    "VTY 0",
+    "VLAN 999",
+    "VLAN 1",
+    "VLAN 100"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 6 y Guía de Comandos: De fábrica, los switches Cisco incluyen la SVI predeterminada 'interface vlan 1', a la que se asigna IP, máscara y 'no shutdown'.",
+   "module": 6,
+   "topic": "6.3 SVI Predeterminada (VLAN 1)",
+   "hint": "Apuntes Redes (Guía Comandos): La SVI predeterminada en un switch Cisco es 'interface vlan 1'."
+  },
+  {
+   "id": 69,
+   "type": "single",
+   "q": "69. ¿Qué indica la longitud de prefijo '/24' escrita junto a una dirección IPv4 como 192.168.10.10/24?",
+   "opts": [
+    "Que la red admite exactamente 24 ordenadores conectados simultáneamente.",
+    "Que los primeros 24 bits de la máscara de subred están a 1 (255.255.255.0) e identifican la porción de red, dejando 8 bits para hosts.",
+    "Que los últimos 24 bits corresponden a la dirección física MAC.",
+    "Que el paquete puede atravesar un máximo de 24 routers antes de descartarse."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 7 (Longitud de Prefijo): /24 significa 24 bits consecutivos a 1 en la máscara (255.255.255.0), separando 24 bits de red y 8 bits de host.",
+   "module": 7,
+   "topic": "7.1 Máscara y Prefijo IPv4",
+   "hint": "Apuntes Redes Mód. 7: La longitud de prefijo (/24) es el número de 1s consecutivos que tiene la máscara de subred (255.255.255.0)."
+  },
+  {
+   "id": 70,
+   "type": "single",
+   "q": "70. Para la red 192.168.10.0/24, ¿cuál es el rango completo de direcciones IPv4 válidas que se pueden asignar a los hosts (PCs, impresoras, interfaces de router)?",
+   "opts": [
+    "De 192.168.10.1 a 192.168.10.254",
+    "De 192.168.10.1 a 192.168.10.255",
+    "De 192.168.10.0 a 192.168.10.255",
+    "De 192.168.10.0 a 192.168.10.254"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 7 (Direcciones Clave): En una red /24, .0 (todos los bits de host a 0) es la dirección de red y .255 (todos los bits de host a 1) es broadcast; las direcciones usables van de .1 a .254.",
+   "module": 7,
+   "topic": "7.2 Direcciones de Red, Broadcast y Host",
+   "hint": "Apuntes Redes Mód. 7: La primera (.0) es dirección de red y la última (.255) es broadcast. Usables = de .1 a .254."
+  },
+  {
+   "id": 71,
+   "type": "single",
+   "q": "71. Un ordenador con Windows muestra la dirección IPv4 169.254.48.12 en su adaptador de red. ¿Qué significa esta dirección y qué conectividad permite?",
+   "opts": [
+    "Es una dirección pública asignada por el ISP que permite navegar por Internet sin NAT.",
+    "Es una dirección APIPA autoasignada porque falló el contacto con el servidor DHCP; permite comunicarse con otros hosts APIPA de la misma red local, pero NO salir a Internet.",
+    "Es una dirección de multicast reservada para routers OSPF.",
+    "Es la dirección de bucle invertido (Loopback) del sistema operativo."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 7 (APIPA): Cuando DHCP falla, Windows autoasigna una IP en el bloque 169.254.0.0/16. Permite comunicación local con otros equipos APIPA, pero los routers no la enrutan hacia Internet.",
+   "module": 7,
+   "topic": "7.2 APIPA (169.254.x.x)",
+   "hint": "Apuntes Redes Mód. 7 (APIPA): Rango 169.254.x.x = plan B automático cuando falla DHCP. Sirve en red local con otros APIPA, pero NO sale a Internet."
+  },
+  {
+   "id": 72,
+   "type": "multi",
+   "select": 3,
+   "q": "72. ¿Cuáles son los tres bloques de direcciones IPv4 privadas definidos en el estándar RFC 1918? (Elige tres.)",
+   "opts": [
+    "10.0.0.0/8 (10.0.0.0 a 10.255.255.255)",
+    "192.168.0.0/16 (192.168.0.0 a 192.168.255.255)",
+    "224.0.0.0/4 (224.0.0.0 a 239.255.255.255)",
+    "169.254.0.0/16 (169.254.0.0 a 169.254.255.255)",
+    "172.16.0.0/12 (172.16.0.0 a 172.31.255.255)"
+   ],
+   "ans": [
+    0,
+    1,
+    4
+   ],
+   "exp": "Módulo 7 (Direcciones Privadas RFC 1918): Los tres rangos privados no enrutables en Internet son 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16.",
+   "module": 7,
+   "topic": "7.3 Direcciones Privadas RFC 1918",
+   "hint": "Apuntes Redes Mód. 7 (RFC 1918): 10.0.0.0/8, 172.16.0.0/12 (hasta 172.31.255.255) y 192.168.0.0/16."
+  },
+  {
+   "id": 73,
+   "type": "single",
+   "q": "73. ¿Por qué el antiguo sistema de direccionamiento con clase (Classful Addressing: Clases A, B y C) aceleró el agotamiento de las direcciones IPv4?",
+   "opts": [
+    "Porque asignaba a cada ordenador tres direcciones IPv4 públicas simultáneamente.",
+    "Porque las redes de Clase C solo permitían conectar 2 ordenadores como máximo.",
+    "Porque imponía tamaños fijos rígidos (/8, /16, /24), obligando a empresas que necesitaban por ejemplo 500 IPs a pedir una Clase B de 65.534 IPs y desperdiciar más de 64.000 direcciones.",
+    "Porque prohibía utilizar números impares en el último octeto de cualquier IP."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 7 (Classful vs Classless): El sistema con clase desperdiciaba enormes bloques de direcciones al no permitir máscaras intermedias; el direccionamiento sin clase (CIDR/subnetting) resolvió este despilfarro.",
+   "module": 7,
+   "topic": "7.3 Classful vs Classless Addressing",
+   "hint": "Apuntes Redes Mód. 7 (Classful): Si necesitabas 500 IPs, una Clase C (254) no llegaba y debías pedir una Clase B (65.534), desperdiciando más de 64.000 IPs."
+  },
+  {
+   "id": 74,
+   "type": "single",
+   "q": "74. ¿Cuál es la dirección de red y la dirección de broadcast de la subred a la que pertenece el host 192.168.1.96/26?",
+   "opts": [
+    "Dirección de red: 192.168.1.96 | Dirección de broadcast: 192.168.1.127",
+    "Dirección de red: 192.168.1.64 | Dirección de broadcast: 192.168.1.127",
+    "Dirección de red: 192.168.1.64 | Dirección de broadcast: 192.168.1.95",
+    "Dirección de red: 192.168.1.0 | Dirección de broadcast: 192.168.1.255"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 7 (Subnetting): Con máscara /26 (255.255.255.192), los saltos son de 64: .0-.63, .64-.127, .128-.191, .192-.255. El host .96 cae en la subred 192.168.1.64 con broadcast 192.168.1.127.",
+   "module": 7,
+   "topic": "7.4 Cálculo de Subredes /26",
+   "hint": "Apuntes Redes Mód. 7: /26 = máscara .192 = bloques de 64 direcciones (.0-.63, .64-.127...). El .96 pertenece a la red .64 y su broadcast es .127."
+  },
+  {
+   "id": 75,
+   "type": "single",
+   "q": "75. Necesitas configurar un enlace WAN punto a punto entre dos routers sin desperdiciar direcciones IPv4. ¿Qué máscara de subred proporciona exactamente 2 direcciones IP de host utilizables?",
+   "opts": [
+    "/29 (255.255.255.248)",
+    "/28 (255.255.255.240)",
+    "/24 (255.255.255.0)",
+    "/30 (255.255.255.252)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 7 (VLSM): Con /30 quedan 2 bits de host: 2^2 - 2 = 2 direcciones IP utilizables (una para cada extremo del enlace entre routers).",
+   "module": 7,
+   "topic": "7.4 VLSM y Enlaces WAN /30",
+   "hint": "Apuntes Redes Mód. 7 (VLSM): Para enlaces WAN entre 2 routers se usa /30 (255.255.255.252), que deja 2 bits de host: 2^2 - 2 = 2 IPs útiles."
+  },
+  {
+   "id": 76,
+   "type": "single",
+   "q": "76. ¿Qué es VLSM (Variable-Length Subnet Masking / Máscaras de Subred de Longitud Variable) y qué problema resuelve?",
+   "opts": [
+    "Sustituye los routers por switches no gestionables en toda la empresa.",
+    "Permite subdividir una subred en subredes más pequeñas usando máscaras de distinto tamaño según los hosts reales de cada segmento, evitando desperdiciar IPs en enlaces pequeños.",
+    "Obliga a todas las subredes de una empresa a tener exactamente la misma máscara /24.",
+    "Asigna direcciones IPv6 de 128 bits a interfaces Ethernet de Capa 2."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 7 (VLSM): VLSM consiste en 'subnetear una subred' aplicando máscaras de diferente longitud a cada red (ej. /26 para LANs grandes y /30 para enlaces WAN) para aprovechar al máximo el espacio IPv4.",
+   "module": 7,
+   "topic": "7.4 VLSM",
+   "hint": "Apuntes Redes Mód. 7 (VLSM): Es 'subnetear una subred' usando máscaras de distintos tamaños según la necesidad de cada red."
+  },
+  {
+   "id": 77,
+   "type": "single",
+   "q": "77. ¿Qué rango completo de direcciones IPv4 está reservado para Multicast (multidifusión), y qué protocolo usan los hosts para suscribirse a un grupo multicast?",
+   "opts": [
+    "De 169.254.0.0 a 169.254.255.255, utilizando el protocolo DHCP",
+    "De 127.0.0.0 a 127.255.255.255, utilizando el protocolo ICMP",
+    "De 224.0.0.0 a 239.255.255.255, utilizando el protocolo IGMP",
+    "De 192.168.0.0 a 192.168.255.255, utilizando el protocolo ARP"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 7 (Dirección de Multicast): IPv4 reserva el bloque 224.0.0.0 a 239.255.255.255 para multidifusión y los hosts se suscriben a grupos mediante IGMP.",
+   "module": 7,
+   "topic": "7.2 Multicast IPv4 e IGMP",
+   "hint": "Apuntes Redes Mód. 7 (Multicast): Rango 224.0.0.0 a 239.255.255.255; suscripción mediante IGMP (ej. OSPF usa 224.0.0.5)."
+  },
+  {
+   "id": 78,
+   "type": "single",
+   "q": "78. ¿Qué bloque IPv4 está reservado para direcciones de bucle local (Loopback) con el fin de comprobar que la pila de software TCP/IP del propio equipo funciona correctamente?",
+   "opts": [
+    "255.255.255.255/32",
+    "172.16.0.0/12",
+    "10.0.0.0/8",
+    "127.0.0.0/8 (siendo 127.0.0.1 la más conocida)"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 7 (Loopback): El bloque 127.0.0.0/8 (típicamente 127.0.0.1) prueba la pila TCP/IP interna del host sin sacar tráfico por el cable de red.",
+   "module": 7,
+   "topic": "7.2 Direcciones Loopback",
+   "hint": "Apuntes Redes Mód. 7 (Loopback): Rango 127.0.0.0/8 (127.0.0.1) comprueba el software TCP/IP local sin salir de la tarjeta de red."
+  },
+  {
+   "id": 79,
+   "type": "single",
+   "q": "79. ¿Cuántas direcciones de host utilizables proporciona una subred con máscara 255.255.255.240 (/28)?",
+   "opts": [
+    "6 hosts utilizables",
+    "14 hosts utilizables (16 direcciones totales menos red y broadcast)",
+    "30 hosts utilizables",
+    "16 hosts utilizables"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 7 (Subnetting): /28 deja 32 - 28 = 4 bits de host. 2^4 - 2 = 16 - 2 = 14 direcciones de host utilizables.",
+   "module": 7,
+   "topic": "7.4 Cálculo de Hosts /28",
+   "hint": "Apuntes Redes Mód. 7: Fórmula 2^h - 2. Con /28 quedan 4 bits de host: 2^4 - 2 = 14 hosts útiles."
+  },
+  {
+   "id": 80,
+   "type": "single",
+   "q": "80. ¿Por qué los administradores de red suelen aplicar un diseño de subredes muy estricto y ajustado en la DMZ (Zona Desmilitarizada) mientras que son mucho más flexibles en la Intranet interna?",
+   "opts": [
+    "Porque la DMZ utiliza exclusivamente direcciones APIPA 169.254.x.x.",
+    "Porque la DMZ utiliza direcciones IPv4 públicas escasas y costosas, mientras que la Intranet usa direcciones IPv4 privadas (RFC 1918) gratuitas y abundantes.",
+    "Porque los servidores de la DMZ no pueden utilizar máscaras mayores de /16.",
+    "Porque en la Intranet está prohibido utilizar subredes /24."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 7 (Subneteo de IPs Públicas vs Privadas): En la Intranet sobran IPs privadas (ej. 10.0.0.0/8) y se prima la comodidad organizativa (/24); en la DMZ se usan IPs públicas escasas y se ajusta al máximo.",
+   "module": 7,
+   "topic": "7.4 Subneteo en Intranet vs DMZ",
+   "hint": "Apuntes Redes Mód. 7: Intranet = IPs privadas abundantes (flexibilidad, ej. bloques /24); DMZ = IPs públicas escasas y caras (máxima eficiencia)."
+  },
+  {
+   "id": 81,
+   "type": "single",
+   "q": "81. Si tomas una red base 192.168.1.0/24 y 'tomas prestados' 3 bits de la porción de host para crear subredes de tamaño fijo, ¿cuántas subredes obtienes y cuál es la nueva máscara?",
+   "opts": [
+    "6 subredes con máscara /27 (255.255.255.224) y 32 hosts útiles cada una",
+    "8 subredes (2^3) con máscara /27 (255.255.255.224) y 30 hosts útiles cada una",
+    "3 subredes con máscara /25 (255.255.255.128) y 126 hosts útiles cada una",
+    "8 subredes con máscara /26 (255.255.255.192) y 62 hosts útiles cada una"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 7 (Subnetting): Tomar prestados 3 bits desde /24 da /27 (255.255.255.224), creando 2^3 = 8 subredes, cada una con 5 bits de host (2^5 - 2 = 30 hosts útiles).",
+   "module": 7,
+   "topic": "7.4 Cálculo de Subredes y Hosts",
+   "hint": "Apuntes Redes Mód. 7: Subredes = 2^(bits prestados) = 2^3 = 8. Hosts útiles = 2^(bits restantes) - 2 = 2^5 - 2 = 30. Máscara = /27 (.224)."
+  },
+  {
+   "id": 82,
+   "type": "single",
+   "q": "82. ¿Cuál es la representación decimal punteada de la dirección IPv4 binaria 11000000.10101000.00001010.00000001?",
+   "opts": [
+    "172.16.10.1",
+    "192.168.1.10",
+    "192.168.10.1",
+    "10.168.10.1"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 7 (Binario a Decimal): 11000000 = 128+64 = 192; 10101000 = 128+32+8 = 168; 00001010 = 8+2 = 10; 00000001 = 1 -> 192.168.10.1.",
+   "module": 7,
+   "topic": "7.1 Conversión Binario a Decimal",
+   "hint": "Apuntes Redes Mód. 7: Suma los pesos binarios (128, 64, 32, 16, 8, 4, 2, 1): 11000000 = 192, 10101000 = 168, 00001010 = 10, 00000001 = 1."
+  },
+  {
+   "id": 83,
+   "type": "match",
+   "q": "83. Empareja cada técnica de migración y coexistencia IPv4/IPv6 con su funcionamiento.",
+   "choices": [
+    "Dual Stack (Pila Dual)",
+    "Translation (NAT64)",
+    "Tunneling (Tunelización)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Los dispositivos ejecutan simultáneamente las pilas de protocolos IPv4 e IPv6 sobre la misma interfaz de red",
+     "ans": "Dual Stack (Pila Dual)"
+    },
+    {
+     "prompt": "Encapsula paquetes IPv6 dentro de paquetes IPv4 para cruzar una infraestructura que solo soporta IPv4",
+     "ans": "Tunneling (Tunelización)"
+    },
+    {
+     "prompt": "Un router intermediario traduce encabezados entre un host exclusivamente IPv6 y un servidor exclusivamente IPv4",
+     "ans": "Translation (NAT64)"
+    }
+   ],
+   "exp": "Módulo 8 (Coexistencia IPv4/IPv6): Dual Stack ejecuta ambos protocolos; Tunneling encapsula IPv6 en IPv4; NAT64 traduce entre ambos.",
+   "module": 8,
+   "topic": "8.2 Técnicas de Migración IPv6",
+   "hint": "Apuntes Redes Mód. 8 (Coexistencia): Dual Stack = ambos protocolos a la vez; Tunneling = IPv6 dentro de paquete IPv4; NAT64 = traductor entre solo-IPv6 y solo-IPv4."
+  },
+  {
+   "id": 84,
+   "type": "single",
+   "q": "84. ¿Por qué las reglas de compresión de IPv6 prohíben utilizar el doble dos puntos ('::') más de una vez dentro de la misma dirección?",
+   "opts": [
+    "Porque usar '::' dos veces convierte automáticamente la dirección en una IPv4 de 32 bits.",
+    "Porque el símbolo '::' está reservado exclusivamente para direcciones de broadcast IPv6.",
+    "Porque los routers Cisco IOS solo permiten el carácter '::' en direcciones Link-Local.",
+    "Porque si apareciera dos veces, el dispositivo receptor no podría calcular cuántos hextetos de ceros debe expandir en cada ubicación, generando ambigüedad."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 8 (Reglas de Abreviatura IPv6): Dado que una dirección IPv6 siempre tiene 8 hextetos, '::' solo puede emplearse una única vez para deducir sin ambigüedad cuántos grupos de ceros sustituye.",
+   "module": 8,
+   "topic": "8.3 Reglas de Compresión IPv6",
+   "hint": "Apuntes Redes Mód. 8 (Regla 2): El doble dos puntos (::) solo puede usarse UNA VEZ por dirección para evitar ambigüedad al expandir los 8 hextetos."
+  },
+  {
+   "id": 85,
+   "type": "single",
+   "q": "85. En una dirección IPv6 Global Unicast (GUA) estándar con prefijo /48 asignado por el ISP (por ejemplo, 2001:db8:acad::/48), ¿cómo se distribuyen los 128 bits?",
+   "opts": [
+    "16 bits para el ISP, 48 bits para el Subnet ID y 64 bits para el Interface ID.",
+    "48 bits para el Global Routing Prefix (ISP), 16 bits para el Subnet ID (administrador interno) y 64 bits para el Interface ID (host).",
+    "64 bits para el ISP, 32 bits para el Subnet ID y 32 bits para el Interface ID.",
+    "48 bits para el Interface ID, 16 bits para el ISP y 64 bits para el Subnet ID."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 8 (Estructura GUA): 48 bits Global Routing Prefix + 16 bits Subnet ID (permite 65.536 subredes /64) + 64 bits Interface ID = 128 bits.",
+   "module": 8,
+   "topic": "8.4 Estructura Global Unicast (GUA)",
+   "hint": "Apuntes Redes Mód. 8 (GUA): 48 bits Global Routing Prefix (ISP) + 16 bits Subnet ID (65.536 subredes) + 64 bits Interface ID (Host)."
+  },
+  {
+   "id": 86,
+   "type": "single",
+   "q": "86. ¿Qué característica define a una dirección IPv6 Link-Local (LLA) del rango fe80::/10?",
+   "opts": [
+    "Solo se asigna a servidores DHCPv6 con estado (Stateful).",
+    "Es enrutable globalmente por todo Internet igual que una dirección pública IPv4.",
+    "Es obligatoria en toda interfaz IPv6, nunca es enrutada por los routers fuera del enlace local y se usa como puerta de enlace predeterminada.",
+    "Se utiliza exclusivamente para enviar tráfico multicast a todos los nodos del mundo."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 8 (Link-Local Address): Toda interfaz IPv6 debe tener una LLA (fe80::/10); los routers jamás la reenvían fuera de la subred local y los hosts la usan como Default Gateway.",
+   "module": 8,
+   "topic": "8.4 Dirección Link-Local (fe80::/10)",
+   "hint": "Apuntes Redes Mód. 8 (LLA): Rango fe80::/10, obligatoria en todo dispositivo IPv6, no sale del enlace local y sirve de Default Gateway."
+  },
+  {
+   "id": 87,
+   "type": "match",
+   "q": "87. Empareja cada dirección o prefijo especial de IPv6 con su función.",
+   "choices": [
+    "fe80::/10",
+    "ff02::1",
+    "::1",
+    "2000::/3",
+    "ff02::2"
+   ],
+   "pairs": [
+    {
+     "prompt": "Rango actual de direcciones Global Unicast (GUA) públicas enrutables en Internet",
+     "ans": "2000::/3"
+    },
+    {
+     "prompt": "Prefijo de direcciones Link-Local (LLA) válidas únicamente dentro del mismo enlace",
+     "ans": "fe80::/10"
+    },
+    {
+     "prompt": "Dirección Multicast de 'Todos los nodos' en el enlace local (equivalente funcional al broadcast)",
+     "ans": "ff02::1"
+    },
+    {
+     "prompt": "Dirección Multicast de 'Todos los routers' en el enlace local",
+     "ans": "ff02::2"
+    },
+    {
+     "prompt": "Dirección de bucle local (Loopback) del propio host IPv6",
+     "ans": "::1"
+    }
+   ],
+   "exp": "Módulo 8 (Tipos de Direcciones IPv6): 2000::/3 (GUA), fe80::/10 (LLA), ff02::1 (All-nodes multicast), ff02::2 (All-routers multicast) y ::1 (Loopback).",
+   "module": 8,
+   "topic": "8.4 Direcciones Reservadas IPv6",
+   "hint": "Apuntes Redes Mód. 8: 2000::/3 = GUA pública; fe80::/10 = Link-Local; ff02::1 = todos los nodos; ff02::2 = todos los routers; ::1 = loopback."
+  },
+  {
+   "id": 88,
+   "type": "single",
+   "q": "88. ¿Qué es una dirección IPv6 Anycast?",
+   "opts": [
+    "Una dirección temporal autoasignada cuando falla el protocolo ICMPv6.",
+    "Una dirección unicast asignada simultáneamente a múltiples dispositivos (como servidores DNS distribuidos) de modo que la red enruta los paquetes al dispositivo topológicamente más cercano.",
+    "Una dirección que envía una copia del paquete a todos los hosts de la subred local.",
+    "Una dirección reservada exclusivamente para enlaces seriales punto a punto."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 8 (Direcciones Anycast): Anycast asigna la misma dirección a varios nodos y el enrutamiento entrega el paquete al más cercano ('de uno al más cercano').",
+   "module": 8,
+   "topic": "8.4 Direcciones Anycast",
+   "hint": "Apuntes Redes Mód. 8 (Anycast): Dirección asignada a varios servidores; la red entrega el paquete al que esté más cerca topológicamente."
+  },
+  {
+   "id": 89,
+   "type": "single",
+   "q": "89. ¿Cómo genera el método EUI-64 un Interface ID de 64 bits a partir de la dirección MAC física de 48 bits de una tarjeta de red?",
+   "opts": [
+    "Copia la dirección MAC dos veces seguidas y recorta los últimos 32 bits.",
+    "Añade 16 ceros al final de la dirección IPv4 del equipo.",
+    "Calcula el hash MD5 de la dirección MAC y toma los primeros 8 bytes.",
+    "Divide la dirección MAC de 48 bits por la mitad, inserta el valor hexadecimal FFFE en el centro e invierte el séptimo bit (bit U/L)."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 8 (SLAAC - EUI-64): EUI-64 parte la MAC de 48 bits en dos mitades de 24 bits, inserta FFFE en medio e invierte el 7º bit para formar los 64 bits del Interface ID.",
+   "module": 8,
+   "topic": "8.5 Método EUI-64",
+   "hint": "Apuntes Redes Mód. 8 (EUI-64): Parte la MAC (48 bits) por la mitad, mete FFFE en medio y cambia un bit (el 7º) para obtener 64 bits."
+  },
+  {
+   "id": 90,
+   "type": "single",
+   "q": "90. En una red IPv6 que utiliza DHCPv6 'Con Estado' (Stateful), ¿de dónde obtiene el cliente la dirección de su puerta de enlace predeterminada (Default Gateway)?",
+   "opts": [
+    "Del campo Flow Label del primer paquete TCP recibido.",
+    "Siempre del mensaje Router Advertisement (RA) enviado por el router local (su dirección Link-Local), ya que DHCPv6 nunca entrega el Default Gateway.",
+    "Directamente del servidor DHCPv6 mediante la opción 003 Enrutador.",
+    "De una consulta DNS de tipo MX al servidor raíz."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 8 (DHCPv6 Stateful): Incluso usando DHCPv6 con estado, DHCPv6 NO proporciona la puerta de enlace predeterminada; el host siempre la aprende del mensaje RA del router.",
+   "module": 8,
+   "topic": "8.5 SLAAC y DHCPv6 Stateful/Stateless",
+   "hint": "Apuntes Redes Mód. 8 (Ojo al dato clave): El servidor DHCPv6 NO puede dar el Default Gateway; este siempre viene del Router Advertisement (RA) del router."
+  },
+  {
+   "id": 91,
+   "type": "single",
+   "q": "91. Si un ISP asigna a tu organización el bloque IPv6 2001:db8:acad::/48 y deseas crear subredes estándar /64 utilizando los 16 bits del campo Subnet ID, ¿cuántas subredes /64 puedes crear?",
+   "opts": [
+    "4.096 subredes (2^12)",
+    "65.536 subredes (2^16)",
+    "256 subredes (2^8)",
+    "16 subredes (2^4)"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 8 (Subnetting IPv6): Entre /48 y /64 hay 16 bits dedicados al Subnet ID, lo que permite 2^16 = 65.536 subredes independientes con prefijo /64.",
+   "module": 8,
+   "topic": "8.6 Subnetting IPv6 (/48 a /64)",
+   "hint": "Apuntes Redes Mód. 8 (Subnetting IPv6): Con 16 bits de Subnet ID (del 4º hexteto) puedes crear 2^16 = 65.536 subredes /64."
+  },
+  {
+   "id": 92,
+   "type": "single",
+   "q": "92. ¿En qué consiste el modo 'SLAAC con DHCPv6 Sin Estado (Stateless)'?",
+   "opts": [
+    "El cliente no recibe ni prefijo de red ni dirección DNS hasta configurar ambos manualmente.",
+    "El cliente autoconfigura su dirección IPv6 GUA usando el prefijo del Router Advertisement (SLAAC) y consulta al servidor DHCPv6 únicamente para obtener parámetros adicionales como la dirección del servidor DNS.",
+    "El router asigna direcciones IPv4 privadas y el servidor DHCPv6 las traduce a IPv6.",
+    "El servidor DHCPv6 lleva un registro exhaustivo de cada dirección IPv6 asignada a cada MAC."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 8 (SLAAC + Stateless DHCPv6): El router entrega prefijo y gateway vía RA (SLAAC), y el servidor DHCPv6 sin estado entrega solo datos extra (DNS, dominio) sin guardar registro de leases.",
+   "module": 8,
+   "topic": "8.5 SLAAC con DHCPv6 Stateless",
+   "hint": "Apuntes Redes Mód. 8 (Método 2): El PC saca su IP del Router (SLAAC) y pide solo el DNS al servidor DHCPv6 sin estado."
+  },
+  {
+   "id": 93,
+   "type": "single",
+   "q": "93. ¿Cuál es la forma abreviada correcta de la dirección IPv6 2001:0db8:0000:0000:000a:0000:0000:0001?",
+   "opts": [
+    "2001:db8::a::1",
+    "2001:db8:0:0:a::01",
+    "2001:db8::a:0:0:1",
+    "2001:0db8::a:0:0:1"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 8 (Reglas de Abreviatura): Se quitan los ceros a la izquierda (0db8->db8, 000a->a, 0001->1) y se sustituye una sola cadena continua de bloques de ceros por '::' -> 2001:db8::a:0:0:1.",
+   "module": 8,
+   "topic": "8.3 Ejercicio de Compresión IPv6",
+   "hint": "Apuntes Redes Mód. 8: Quita ceros iniciales en cada bloque y sustituye solo UNA cadena continua de ceros por '::'."
+  },
+  {
+   "id": 94,
+   "type": "single",
+   "q": "94. ¿Qué característica de IPv4 desaparece por completo en las redes IPv6?",
+   "opts": [
+    "Las direcciones de tipo Multicast (uno a grupo)",
+    "El uso de puertas de enlace predeterminadas (Default Gateway)",
+    "Las direcciones y envíos de tipo Broadcast (difusión a toda la red)",
+    "Las direcciones de tipo Unicast (uno a uno)"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 8 (Tipos de Direcciones IPv6): En IPv6 no existe el broadcast; todas las comunicaciones de grupo o descubrimiento utilizan direcciones Multicast (ff00::/8).",
+   "module": 8,
+   "topic": "8.4 Ausencia de Broadcast en IPv6",
+   "hint": "Apuntes Redes Mód. 8: En IPv6 NO existe el Broadcast; se sustituye por Multicast (ff00::/8) y Anycast."
+  },
+  {
+   "id": 95,
+   "type": "single",
+   "q": "95. ¿Cuál es el propósito principal del protocolo ICMP (Internet Control Message Protocol) en una red TCP/IP?",
+   "opts": [
+    "Retransmitir automáticamente los paquetes perdidos en orden secuencial.",
+    "Proporcionar notificaciones de error y mensajes de diagnóstico sobre el procesamiento de paquetes IP, sin convertir a IP en un protocolo fiable.",
+    "Cifrar la carga útil de los paquetes IPv4 mediante claves simétricas AES.",
+    "Asignar direcciones MAC físicas a las tarjetas Ethernet nuevas."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 9 (ICMP): ICMP actúa como el 'chivato' de la red avisando al emisor de errores (destino inalcanzable, tiempo excedido) o verificando conectividad (Echo Request/Reply), pero no garantiza la entrega.",
+   "module": 9,
+   "topic": "9.1 Propósito de ICMP",
+   "hint": "Apuntes Redes Mód. 9 (ICMP): No arregla problemas ni reenvía paquetes; avisa al remitente de errores y sirve para diagnóstico (ping/traceroute)."
+  },
+  {
+   "id": 96,
+   "type": "single",
+   "q": "96. Un usuario ejecuta 'ping' hacia un servidor web en puerto 8080 que está apagado, y el servidor responde con un mensaje ICMP Destination Unreachable con Código 3. ¿Qué significa el Código 3?",
+   "opts": [
+    "Protocolo inalcanzable (Protocol unreachable): el protocolo de transporte no está soportado.",
+    "Puerto inalcanzable (Port unreachable): el host existe, pero ningún servicio está escuchando en ese puerto.",
+    "Host inalcanzable (Host unreachable): la red existe pero el equipo destino no responde.",
+    "Red inalcanzable (Net unreachable): no existe ruta hacia la red de destino."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 9 (Destination Unreachable): Códigos ICMPv4: 0 = Red inalcanzable, 1 = Host inalcanzable, 2 = Protocolo inalcanzable, 3 = Puerto inalcanzable.",
+   "module": 9,
+   "topic": "9.1 Códigos ICMP Destination Unreachable",
+   "hint": "Apuntes Redes Mód. 9: 0 = Red, 1 = Host, 2 = Protocolo, 3 = Puerto inalcanzable ('nadie abre la puerta')."
+  },
+  {
+   "id": 97,
+   "type": "single",
+   "q": "97. ¿Qué par de mensajes ICMP se intercambia cuando ejecutas el comando 'ping' desde tu ordenador hacia otro equipo activo?",
+   "opts": [
+    "El origen envía un ARP Request y el destino responde con un ICMP Redirect.",
+    "El origen envía un ICMP Time Exceeded y el destino responde con un ICMP Router Solicitation.",
+    "El origen envía un TCP SYN y el destino responde con un ICMP Port Unreachable.",
+    "El origen envía un ICMP Echo Request y el destino responde con un ICMP Echo Reply."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 9 (Accesibilidad del Host / Ping): Ping envía un mensaje ICMP Echo Request y mide el tiempo de ida y vuelta (RTT) hasta recibir el ICMP Echo Reply.",
+   "module": 9,
+   "topic": "9.3 Funcionamiento de Ping",
+   "hint": "Apuntes Redes Mód. 9 (Ping): El origen envía Echo Request y el destino responde con Echo Reply, midiendo el RTT."
+  },
+  {
+   "id": 98,
+   "type": "single",
+   "q": "98. ¿Qué ocurre durante el proceso DAD (Duplicate Address Detection) en IPv6 cuando una interfaz se autoconfigura una dirección IPv6?",
+   "opts": [
+    "El host envía un broadcast ARP a FF-FF-FF-FF-FF-FF pidiendo permiso al servidor DHCPv4.",
+    "El host envía un mensaje ICMPv6 Neighbor Solicitation (NS) preguntando por su propia dirección IPv6; si nadie responde con un Neighbor Advertisement (NA), confirma que es única.",
+    "El host ejecuta un traceroute con Hop Limit igual a 1 hasta el servidor DNS.",
+    "El host envía un mensaje ICMP Echo Request a la dirección ::1."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 9 (ICMPv6 NDP y DAD): Para evitar conflictos de IP, el host lanza un NS dirigido a su propia IP tentativa; la ausencia de respuesta NA confirma que está libre.",
+   "module": 9,
+   "topic": "9.2 Duplicate Address Detection (DAD)",
+   "hint": "Apuntes Redes Mód. 9 (DAD): El PC envía un NS preguntando por su propia IP; si nadie responde con NA, la IP está libre."
+  },
+  {
+   "id": 99,
+   "type": "single",
+   "q": "99. Si puedes hacer ping correctamente a 127.0.0.1 y a la IP de tu Default Gateway, pero fallan los pings hacia servidores externos en Internet, ¿qué acabas de descartar con esas dos pruebas?",
+   "opts": [
+    "Has comprobado que todos los routers del ISP tienen rutas dinámicas OSPF activas.",
+    "Has comprobado que tu pila TCP/IP local funciona y que tienes conectividad correcta en tu red local hasta el router.",
+    "Has comprobado que el firewall del servidor remoto permite tráfico ICMP.",
+    "Has comprobado que el servidor DNS externo tiene todos sus registros MX actualizados."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 9 (Usos clave de Ping): Ping a 127.0.0.1 verifica el stack TCP/IP local; ping al Gateway verifica la LAN local hasta la interfaz del router.",
+   "module": 9,
+   "topic": "9.3 Diagnóstico Escalonado con Ping",
+   "hint": "Apuntes Redes Mód. 9 (Ping): 127.0.0.1 prueba tu propia pila TCP/IP; ping al Gateway prueba que la red local y el router responden."
+  },
+  {
+   "id": 100,
+   "type": "single",
+   "q": "100. ¿Cómo consigue la herramienta 'traceroute' descubrir la dirección IP de cada router intermedio a lo largo de la ruta hasta un destino?",
+   "opts": [
+    "Enviando paquetes sonda con valores crecientes de TTL (1, 2, 3...) para que cada router al reducirlo a 0 devuelva un mensaje ICMP Time Exceeded.",
+    "Consultando el historial de mensajes SMTP del servidor de correo corporativo.",
+    "Solicitando una transferencia de zona DNS a cada salto de la red.",
+    "Enviando una única trama broadcast con TTL=255 que todos los routers reenvían al origen."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 9 (Traceroute): Empieza con TTL=1 (el 1er router lo descarta y devuelve ICMP Time Exceeded), luego TTL=2 (el 2º router devuelve Time Exceeded), y así sucesivamente.",
+   "module": 9,
+   "topic": "9.3 Mecanismo de Traceroute",
+   "hint": "Apuntes Redes Mód. 9 (Traceroute): Usa el truco del TTL (1, 2, 3...) provocando que cada router devuelva un error ICMP 'Time Exceeded'."
+  },
+  {
+   "id": 101,
+   "type": "single",
+   "q": "101. En la salida de un comando 'traceroute' o 'tracert', ¿qué indica la aparición de un asterisco ('*') en lugar del tiempo en milisegundos para un salto?",
+   "opts": [
+    "Que el enlace en ese salto funciona a velocidad Gigabit Full-Duplex.",
+    "Que el paquete utilizó cifrado IPsec de extremo a extremo.",
+    "Que ese salto es el destino final y la conexión se completó con éxito.",
+    "Que ese paquete sonda se perdió o que el router/firewall en ese salto no respondió dentro del tiempo de espera (timeout)."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 9 y 13 (Traceroute): Un asterisco (*) señala un paquete perdido o un salto que no devolvió respuesta ICMP dentro del tiempo límite.",
+   "module": 9,
+   "topic": "9.3 Interpretación de Traceroute",
+   "hint": "Apuntes Redes Mód. 13 (Traceroute): Un asterisco (*) indica que ese salto específico no respondió (timeout)."
+  },
+  {
+   "id": 102,
+   "type": "single",
+   "q": "102. ¿Qué mide exactamente el valor RTT (Round-Trip Time) que muestra la utilidad ping?",
+   "opts": [
+    "El número máximo de saltos (routers) que puede atravesar un paquete IPv6.",
+    "El tiempo total transcurrido desde que se envía el ICMP Echo Request hasta que se recibe de vuelta el ICMP Echo Reply.",
+    "La cantidad de bytes almacenados en el búfer de memoria compartida del switch.",
+    "El tiempo de concesión restante de una dirección IP asignada por DHCP."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 9 (Ping): RTT (Round-Trip Time) mide en milisegundos el tiempo de ida y vuelta de la solicitud de eco y su respuesta.",
+   "module": 9,
+   "topic": "9.3 Round-Trip Time (RTT)",
+   "hint": "Apuntes Redes Mód. 9 (Ping): RTT = tiempo de ida y vuelta entre el Echo Request y el Echo Reply."
+  },
+  {
+   "id": 103,
+   "type": "match",
+   "q": "103. Empareja cada rango de puertos de la Capa de Transporte definido por la IANA con su categoría y uso.",
+   "choices": [
+    "Puertos Registrados (1.024 a 49.151)",
+    "Puertos Dinámicos o Privados (49.152 a 65.535)",
+    "Puertos Bien Conocidos (0 a 1.023)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Reservados para servicios comunes del sistema como HTTP (80), HTTPS (443), SSH (22) y DNS (53)",
+     "ans": "Puertos Bien Conocidos (0 a 1.023)"
+    },
+    {
+     "prompt": "Asignados por la IANA a empresas y desarrolladores para aplicaciones específicas como SQL Server (1433) o RADIUS (1812)",
+     "ans": "Puertos Registrados (1.024 a 49.151)"
+    },
+    {
+     "prompt": "Puertos efímeros asignados temporalmente por el SO del cliente cuando inicia una conexión saliente",
+     "ans": "Puertos Dinámicos o Privados (49.152 a 65.535)"
+    }
+   ],
+   "exp": "Módulo 10 (Rangos de Puertos IANA): Well-Known (0-1023), Registered (1024-49151) y Dynamic/Private efímeros (49152-65535).",
+   "module": 10,
+   "topic": "10.1 Rangos de Puertos IANA",
+   "hint": "Apuntes Redes Mód. 10: 0–1.023 = Bien conocidos | 1.024–49.151 = Registrados | 49.152–65.535 = Dinámicos/Efímeros."
+  },
+  {
+   "id": 104,
+   "type": "single",
+   "q": "104. ¿Qué dos elementos forman un 'Socket' en la arquitectura TCP/IP?",
+   "opts": [
+    "Una dirección MAC combinada con una máscara de subred",
+    "El campo TTL combinado con la suma de comprobación FCS",
+    "Una dirección IP combinada con un número de puerto (por ejemplo, 192.168.1.10:80)",
+    "Un nombre de dominio DNS combinado con un código de estado HTTP"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 10 (Socket): Un socket une [Dirección IP] + [Número de Puerto] para identificar de forma única el extremo de una conversación de aplicación.",
+   "module": 10,
+   "topic": "10.1 Definición de Socket",
+   "hint": "Apuntes Redes Mód. 10 (Socket): [Dirección IP] + [Número de Puerto] (ej. 192.168.1.10:80)."
+  },
+  {
+   "id": 105,
+   "type": "match",
+   "q": "105. Ordena los tres pasos del establecimiento de una conexión TCP (3-Way Handshake).",
+   "choices": [
+    "Paso 3: Cliente responde ACK",
+    "Paso 1: Cliente envía SYN",
+    "Paso 2: Servidor responde SYN-ACK"
+   ],
+   "pairs": [
+    {
+     "prompt": "El cliente solicita iniciar sesión y sincronizar su número de secuencia inicial",
+     "ans": "Paso 1: Cliente envía SYN"
+    },
+    {
+     "prompt": "El servidor acusa recibo de la solicitud y envía su propio número de secuencia inicial",
+     "ans": "Paso 2: Servidor responde SYN-ACK"
+    },
+    {
+     "prompt": "El cliente confirma la recepción del servidor y queda establecida la sesión bidireccional",
+     "ans": "Paso 3: Cliente responde ACK"
+    }
+   ],
+   "exp": "Módulo 10 (3-Way Handshake): 1. SYN (cliente -> servidor), 2. SYN-ACK (servidor -> cliente), 3. ACK (cliente -> servidor).",
+   "module": 10,
+   "topic": "10.3 TCP 3-Way Handshake",
+   "hint": "Apuntes Redes Mód. 10 (3-Way Handshake): 1. SYN -> 2. SYN-ACK -> 3. ACK."
+  },
+  {
+   "id": 106,
+   "type": "single",
+   "q": "106. ¿Cómo funciona el mecanismo de control de flujo mediante Ventana Deslizante (Window Size) en TCP?",
+   "opts": [
+    "El servidor cierra la sesión con una bandera FIN cada vez que recibe 1.000 bytes.",
+    "El receptor indica cuántos bytes puede aceptar antes de requerir un ACK; si se satura, reduce el Window Size para que el emisor transmita más despacio.",
+    "El router cambia dinámicamente el tamaño de la dirección MAC de 48 a 64 bits.",
+    "El emisor envía todos los archivos de golpe sin esperar confirmación del receptor."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 10 (Window Size / Control de Flujo): El campo Window Size (16 bits) regula cuántos bytes puede enviar el origen sin esperar ACK, ajustándose dinámicamente si el receptor se satura.",
+   "module": 10,
+   "topic": "10.2 Control de Flujo TCP (Window Size)",
+   "hint": "Apuntes Redes Mód. 10 (Window Size): Indica cuántos bytes puede recibir el destino antes de enviar un ACK; si se satura, reduce la ventana para frenar al emisor."
+  },
+  {
+   "id": 107,
+   "type": "single",
+   "q": "107. ¿En qué campo del encabezado TCP se negocia el parámetro MSS (Maximum Segment Size) y qué representa exactamente?",
+   "opts": [
+    "Se incluye en el campo Checksum y representa el tamaño total de la trama Ethernet incluyendo Preámbulo y FCS.",
+    "Se configura en el campo Urgent Pointer y mide el retardo en milisegundos.",
+    "Se almacena en el encabezado UDP de 8 bytes.",
+    "Se negocia en el campo Options durante el saludo inicial (SYN) y representa la cantidad máxima de datos de aplicación (payload) por segmento sin incluir cabeceras IP ni TCP."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 10 (MSS): El MSS viaja en el campo Options durante el SYN inicial y define el tamaño máximo de payload de aplicación en un segmento TCP (sin contar encabezados IP/TCP).",
+   "module": 10,
+   "topic": "10.2 Maximum Segment Size (MSS)",
+   "hint": "Apuntes Redes Mód. 10 (MSS): Va en el campo Options durante el SYN inicial; es el tamaño máximo de datos de app (payload) sin incluir cabeceras IP ni TCP."
+  },
+  {
+   "id": 108,
+   "type": "single",
+   "q": "108. ¿Cuántos bytes ocupa la cabecera de un datagrama UDP y qué cuatro campos contiene?",
+   "opts": [
+    "40 bytes fijos con Hop Limit y Flow Label.",
+    "20 bytes en total, incluyendo Número de Secuencia, ACK, Window Size y Flags.",
+    "64 bytes con Preámbulo, MAC origen, MAC destino y FCS.",
+    "8 bytes en total, con cuatro campos de 2 bytes cada uno: Puerto de origen, Puerto de destino, Longitud y Suma de comprobación (Checksum)."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 10 (El Proceso de UDP): La cabecera UDP ocupa solo 8 bytes divididos en 4 campos de 2 bytes (16 bits): Source Port, Destination Port, Length y Checksum.",
+   "module": 10,
+   "topic": "10.4 Cabecera UDP (8 bytes)",
+   "hint": "Apuntes Redes Mód. 10 (UDP): Cabecera de solo 8 bytes con 4 campos de 2 bytes: Puerto origen, Puerto destino, Longitud y Checksum."
+  },
+  {
+   "id": 109,
+   "type": "multi",
+   "select": 2,
+   "q": "109. ¿Qué dos aplicaciones o servicios prefieren utilizar UDP en lugar de TCP como protocolo de transporte? (Elige dos.)",
+   "opts": [
+    "Consultas rápidas de resolución de nombres DNS",
+    "Sincronización de buzones de correo mediante IMAP",
+    "Descarga fiable de páginas web HTML mediante HTTPS",
+    "Transferencia de archivos críticos mediante FTP",
+    "Llamadas de voz sobre IP (VoIP) y streaming de vídeo en directo"
+   ],
+   "ans": [
+    0,
+    4
+   ],
+   "exp": "Módulo 10 (UDP): UDP se elige cuando prima la baja latencia y mínima sobrecarga sobre la retransmisión, como en VoIP, streaming en tiempo real, juegos online y consultas DNS.",
+   "module": 10,
+   "topic": "10.2 Aplicaciones que usan UDP",
+   "hint": "Apuntes Redes Mód. 10 (UDP): Usos típicos = Streaming vídeo/audio, llamadas VoIP, juegos online y DNS."
+  },
+  {
+   "id": 110,
+   "type": "single",
+   "q": "110. ¿Cuántos intercambios de segmentos se requieren para cerrar ordenadamente una sesión TCP bidireccional completa entre cliente y servidor?",
+   "opts": [
+    "3 pasos: FIN -> FIN-ACK -> ACK.",
+    "1 paso: el cliente deja de enviar datos sin avisar.",
+    "4 pasos: Cliente envía FIN -> Servidor envía ACK -> Servidor envía FIN -> Cliente envía ACK.",
+    "2 pasos: RST -> ACK."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 10 (Terminación de la Conexión TCP): Como TCP es full-duplex (dos flujos independientes), cada sentido se cierra con FIN + ACK, sumando 4 mensajes.",
+   "module": 10,
+   "topic": "10.3 Terminación de Sesión TCP",
+   "hint": "Apuntes Redes Mód. 10 (Fase C - Terminación TCP): 1. Cliente FIN -> 2. Servidor ACK -> 3. Servidor FIN -> 4. Cliente ACK."
+  },
+  {
+   "id": 111,
+   "type": "single",
+   "q": "111. ¿Cómo detecta un emisor TCP que existe congestión en la red y qué acción toma automáticamente?",
+   "opts": [
+    "Envía una trama Ethernet de broadcast pidiendo a otros PCs que se apaguen.",
+    "Detecta que no recibe los ACKs esperados (pérdida de paquetes) y reduce automáticamente su velocidad/cantidad de bytes transmitidos.",
+    "Cambia automáticamente de TCP a UDP en mitad de la transferencia.",
+    "Aumenta el tamaño de ventana al máximo posible para enviar más rápido antes de que caiga el router."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 10 (Congestion Avoidance): Cuando el emisor nota ausencia de ACKs o retrasos, asume congestión en la red y reduce la tasa de envío para evitar empeorarla.",
+   "module": 10,
+   "topic": "10.2 Prevención de Congestión TCP",
+   "hint": "Apuntes Redes Mód. 10 (Congestion Avoidance): Al detectar falta de ACKs, TCP asume congestión y reduce automáticamente su velocidad de transmisión."
+  },
+  {
+   "id": 112,
+   "type": "single",
+   "q": "112. En un segmento TCP, ¿qué indica el valor del campo 'Acknowledgment Number' (Número de Acuse de Recibo) enviado por el receptor?",
+   "opts": [
+    "La cantidad total de routers atravesados por el segmento.",
+    "El número de puerto bien conocido del servidor web.",
+    "El número de versión del protocolo IP utilizado.",
+    "El número del siguiente byte que el receptor espera recibir (confirmando que ha recibido todo hasta el byte anterior)."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 10 (Acknowledgements): El Acknowledgment Number indica el siguiente byte esperado, confirmando la recepción correcta de todos los bytes previos.",
+   "module": 10,
+   "topic": "10.2 Sequence y Acknowledgment Numbers",
+   "hint": "Apuntes Redes Mód. 10: Acknowledgment Number = el siguiente byte que el receptor espera recibir."
+  },
+  {
+   "id": 113,
+   "type": "single",
+   "q": "113. ¿Qué ventaja proporciona la multiplexación de conversaciones en la Capa de Transporte?",
+   "opts": [
+    "Elimina la necesidad de utilizar direcciones IP en la Capa 3.",
+    "Permite intercalar segmentos de múltiples aplicaciones distintas (correo, web, vídeo) simultáneamente por el mismo enlace físico sin que unas bloqueen a otras.",
+    "Convierte todos los puertos dinámicos en puertos bien conocidos inferiores a 1024.",
+    "Impide que dos navegadores web se ejecuten en el mismo ordenador."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 10 (Multiplexación): Gracias a la segmentación y a los puertos, múltiples flujos de aplicaciones distintas comparten simultáneamente el mismo medio físico.",
+   "module": 10,
+   "topic": "10.1 Multiplexación de Conversaciones",
+   "hint": "Apuntes Redes Mód. 10 (Multiplexación): Permite enviar trocitos intercalados de correo, vídeo y web por el mismo cable a la vez."
+  },
+  {
+   "id": 114,
+   "type": "single",
+   "q": "114. Si los segmentos numerados 1, 2 y 3 llegan al destino en el orden 3, 1, 2, ¿cómo actúan TCP y UDP respectivamente?",
+   "opts": [
+    "TCP utiliza los números de secuencia para reordenarlos como 1, 2, 3 antes de entregarlos a la aplicación; UDP los entrega desordenados tal cual llegan.",
+    "UDP los reordena mediante el saludo de tres vías y TCP los entrega desordenados.",
+    "Tanto TCP como UDP los reordenan automáticamente antes de entregarlos.",
+    "Tanto TCP como UDP descartan los segmentos 1 y 2 por llegar tarde."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 10 (TCP vs UDP): TCP garantiza entrega ordenada gracias a los Sequence Numbers; UDP carece de secuenciación y entrega los datagramas según llegan.",
+   "module": 10,
+   "topic": "10.2 Ordenación de Segmentos",
+   "hint": "Apuntes Redes Mód. 10: TCP reordena segmentos usando Sequence Numbers; UDP no tiene números de secuencia y los entrega tal cual llegan."
+  },
+  {
+   "id": 115,
+   "type": "single",
+   "q": "115. ¿Cómo mapea el modelo práctico TCP/IP las tres capas superiores del modelo teórico OSI (Sesión, Presentación y Aplicación)?",
+   "opts": [
+    "Las elimina por completo dejando la gestión de formatos en manos de los switches.",
+    "Las divide en cuatro subcapas dentro de la Capa de Acceso a la Red.",
+    "Las agrupa todas en una única capa llamada Capa de Aplicación.",
+    "Las traslada al encabezado IPv4 de 20 bytes."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 11 (OSI vs TCP/IP): En el modelo TCP/IP de 4 capas, la Capa de Aplicación engloba las funciones de las capas 5 (Sesión), 6 (Presentación) y 7 (Aplicación) de OSI.",
+   "module": 11,
+   "topic": "11.1 Modelo OSI vs TCP/IP en Capa Superior",
+   "hint": "Apuntes Redes Mód. 11: TCP/IP agrupa las capas 5, 6 y 7 de OSI en una única Capa de Aplicación."
+  },
+  {
+   "id": 116,
+   "type": "single",
+   "q": "116. En una red o aplicación Peer-to-Peer (P2P) como BitTorrent, ¿cómo actúan los dispositivos participantes?",
+   "opts": [
+    "Solo funciona si todos los dispositivos están conectados mediante cable serial PPP.",
+    "No existen servidores dedicados; cada dispositivo ('peer') puede funcionar como cliente y como servidor al mismo tiempo.",
+    "Un único servidor central envía todo el archivo mientras los clientes tienen prohibido subir datos.",
+    "Los roles son rígidos: un PC solo puede pedir archivos y nunca compartir recursos."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 11 (Redes P2P): En P2P no hay servidores dedicados y cada nodo actúa simultáneamente como cliente (descargando) y servidor (subiendo/compartiendo).",
+   "module": 11,
+   "topic": "11.2 Modelo Cliente-Servidor vs P2P",
+   "hint": "Apuntes Redes Mód. 11 (P2P): Sin servidores dedicados; cada dispositivo ('peer') actúa como cliente y servidor a la vez."
+  },
+  {
+   "id": 117,
+   "type": "match",
+   "q": "117. Empareja cada método de solicitud HTTP con su función.",
+   "choices": [
+    "PUT",
+    "POST",
+    "GET"
+   ],
+   "pairs": [
+    {
+     "prompt": "Solicitud de datos por parte del cliente (navegador) para descargar una página HTML o recurso del servidor",
+     "ans": "GET"
+    },
+    {
+     "prompt": "Envía datos de formularios o archivos para ser procesados por un recurso en el servidor",
+     "ans": "POST"
+    },
+    {
+     "prompt": "Carga o reemplaza directamente un recurso o contenido (como una imagen) en el servidor web",
+     "ans": "PUT"
+    }
+   ],
+   "exp": "Módulo 11 (HTTP): GET solicita recursos, POST envía datos de formulario para procesar y PUT sube recursos directamente al servidor.",
+   "module": 11,
+   "topic": "11.3 Métodos HTTP (GET, POST, PUT)",
+   "hint": "Apuntes Redes Mód. 11 (HTTP): GET = pedir página/datos; POST = subir datos/formularios para procesar; PUT = subir recursos/imágenes al servidor."
+  },
+  {
+   "id": 118,
+   "type": "match",
+   "q": "118. Empareja cada protocolo de correo electrónico con su función y puerto TCP bien conocido.",
+   "choices": [
+    "SMTP (TCP 25)",
+    "IMAP (TCP 143)",
+    "POP / POP3 (TCP 110)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Envía correos electrónicos desde el cliente al servidor y entre servidores de correo",
+     "ans": "SMTP (TCP 25)"
+    },
+    {
+     "prompt": "Descarga los mensajes al cliente y por defecto los borra del servidor",
+     "ans": "POP / POP3 (TCP 110)"
+    },
+    {
+     "prompt": "Sincroniza copias de los mensajes manteniendo los originales almacenados en el servidor para acceso multidispositivo",
+     "ans": "IMAP (TCP 143)"
+    }
+   ],
+   "exp": "Módulo 11 (Correo Electrónico): SMTP (TCP 25) envía; POP3 (TCP 110) descarga y borra; IMAP (TCP 143) sincroniza manteniendo los correos en el servidor.",
+   "module": 11,
+   "topic": "11.3 Protocolos de Correo (SMTP, POP3, IMAP)",
+   "hint": "Apuntes Redes Mód. 11: SMTP (25) = Enviar | POP (110) = Descargar y borrar | IMAP (143) = Sincronizar en el servidor."
+  },
+  {
+   "id": 119,
+   "type": "match",
+   "q": "119. Empareja cada tipo de Registro de Recursos (Resource Record) DNS con la información que almacena.",
+   "choices": [
+    "AAAA (Quad-A)",
+    "A",
+    "MX",
+    "NS"
+   ],
+   "pairs": [
+    {
+     "prompt": "Asocia un nombre de dominio a una dirección IPv4",
+     "ans": "A"
+    },
+    {
+     "prompt": "Asocia un nombre de dominio a una dirección IPv6",
+     "ans": "AAAA (Quad-A)"
+    },
+    {
+     "prompt": "Identifica al servidor de nombres autoritativo para una zona DNS",
+     "ans": "NS"
+    },
+    {
+     "prompt": "Identifica los servidores de intercambio de correo electrónico de un dominio",
+     "ans": "MX"
+    }
+   ],
+   "exp": "Módulo 11 (Registros DNS): A = IPv4, AAAA = IPv6, NS = Name Server autoritativo, MX = Mail Exchange.",
+   "module": 11,
+   "topic": "11.4 Registros DNS (A, AAAA, NS, MX)",
+   "hint": "Apuntes Redes Mód. 11 (DNS): A = IPv4 | AAAA = IPv6 | NS = servidor autoritativo | MX = correo electrónico."
+  },
+  {
+   "id": 120,
+   "type": "single",
+   "q": "120. ¿Cuáles son las cuatro secciones que componen el formato único de un mensaje DNS?",
+   "opts": [
+    "Question (Pregunta), Answer (Respuesta), Authority (Autoridad) y Additional (Adicional)",
+    "Header, Data, Trailer y FCS",
+    "SYN, SYN-ACK, ACK y FIN",
+    "Discover, Offer, Request y Acknowledge"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 11 (Formato de Mensaje DNS): Todos los mensajes DNS se dividen en Question, Answer, Authority y Additional.",
+   "module": 11,
+   "topic": "11.4 Secciones del Mensaje DNS",
+   "hint": "Apuntes Redes Mód. 11 (DNS): Las 4 secciones clave del mensaje DNS son Question, Answer, Authority y Additional."
+  },
+  {
+   "id": 121,
+   "type": "single",
+   "q": "121. ¿Qué particularidad tiene el protocolo FTP respecto a las conexiones TCP que establece entre cliente y servidor?",
+   "opts": [
+    "Cifra automáticamente todas las contraseñas mediante TLS en el puerto TCP 443.",
+    "Funciona únicamente dentro de grupos de trabajo Windows mediante NetBIOS.",
+    "Utiliza un único puerto UDP 69 sin autenticación ni listado de carpetas.",
+    "Utiliza dos conexiones separadas: el puerto TCP 21 para control/comandos (abierta toda la sesión) y el puerto TCP 20 para la transferencia real de datos."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 11 (FTP): FTP emplea dos conexiones TCP: puerto 21 para control/comandos y puerto 20 para transferir los datos de cada archivo.",
+   "module": 11,
+   "topic": "11.5 Protocolo FTP (Puertos 20 y 21)",
+   "hint": "Apuntes Redes Mód. 11 (FTP): Usa 2 conexiones: TCP 21 (Control/comandos) y TCP 20 (Datos del archivo)."
+  },
+  {
+   "id": 122,
+   "type": "single",
+   "q": "122. ¿Qué protocolo de capa de aplicación permite compartir carpetas e impresoras en red de forma persistente (como si fueran locales) en Windows, y cómo se denomina su implementación compatible en Linux/Unix?",
+   "opts": [
+    "TFTP, cuya implementación en Linux se denomina OpenSSH.",
+    "SMTP, cuya implementación en Linux se denomina BIND.",
+    "HTTP/2, cuya implementación en Linux se denomina Wireshark.",
+    "SMB (Server Message Block), cuya implementación compatible en Linux/Unix se denomina SAMBA."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 11 (SMB): SMB permite acceder, editar y guardar archivos remotos o imprimir en red; en Linux y Unix se implementa mediante SAMBA.",
+   "module": 11,
+   "topic": "11.5 SMB y SAMBA",
+   "hint": "Apuntes Redes Mód. 11 (SMB): Protocolo de compartición de archivos e impresoras de Windows; en Linux/Unix se usa SAMBA."
+  },
+  {
+   "id": 123,
+   "type": "single",
+   "q": "123. En la jerarquía de nombres de dominio DNS para la dirección 'www.cisco.com', ¿qué nivel representa cada segmento?",
+   "opts": [
+    "'.com' es el dominio de nivel superior (Top-Level Domain), 'cisco' es el dominio de segundo nivel (Second-Level) y 'www' es el subdominio.",
+    "'www' es el dominio de nivel superior, 'cisco' es el servidor raíz y '.com' es el subdominio.",
+    "Todos los segmentos pertenecen al dominio raíz local sin jerarquía.",
+    "'.com' es el puerto TCP, 'cisco' es la dirección MAC y 'www' es el protocolo."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 11 (Jerarquía DNS): De derecha a izquierda bajo la raíz (.): Top-Level (.com, .org, .es), Second-Level (cisco.com) y Subdominio (www, ftp, mail).",
+   "module": 11,
+   "topic": "11.4 Jerarquía DNS",
+   "hint": "Apuntes Redes Mód. 11 (Jerarquía DNS): Top-level (.com/.es) -> Second-level (cisco) -> Subdominio (www/mail)."
+  },
+  {
+   "id": 124,
+   "type": "single",
+   "q": "124. ¿Cuál es la secuencia exacta de mensajes DHCPv4 (proceso DORA) cuando un cliente solicita una configuración IP automática?",
+   "opts": [
+    "1. SYN -> 2. DHCPOFFER -> 3. FIN -> 4. DHCPACK",
+    "1. DHCPDISCOVER -> 2. DHCPOFFER -> 3. DHCPREQUEST -> 4. DHCPACK",
+    "1. DHCPOFFER -> 2. DHCPDISCOVER -> 3. DHCPACK -> 4. DHCPREQUEST",
+    "1. DHCPREQUEST -> 2. DHCPACK -> 3. DHCPDISCOVER -> 4. DHCPOFFER"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 11 (Proceso DORA): Discover (cliente busca) -> Offer (servidor ofrece IP) -> Request (cliente acepta oferta) -> Acknowledge (servidor confirma parámetros).",
+   "module": 11,
+   "topic": "11.4 Proceso DHCP DORA",
+   "hint": "Apuntes Redes Mód. 11 (DORA): Discover -> Offer -> Request -> Acknowledge."
+  },
+  {
+   "id": 125,
+   "type": "single",
+   "q": "125. ¿Qué ventaja ofrece HTTPS (puerto TCP 443) frente a HTTP estándar (puerto TCP 80)?",
+   "opts": [
+    "Permite navegar por Internet sin tener dirección IP ni servidor DNS.",
+    "Elimina el uso del protocolo TCP sustituyéndolo por ICMP Echo.",
+    "Comprime los cables de cobre para transmitir a 100 Gbps sin necesidad de switches.",
+    "Cifra y autentica la comunicación mediante protocolos TLS/SSL, evitando que terceros en la red puedan leer contraseñas o datos bancarios en texto plano."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 11 (HTTP vs HTTPS): HTTP envía información en texto plano por TCP 80; HTTPS protege la confidencialidad e integridad mediante TLS/SSL en TCP 443.",
+   "module": 11,
+   "topic": "11.3 HTTP vs HTTPS",
+   "hint": "Apuntes Redes Mód. 11: HTTP (TCP 80) = texto plano inseguro; HTTPS (TCP 443) = cifrado y autenticado con TLS/SSL."
+  },
+  {
+   "id": 126,
+   "type": "single",
+   "q": "126. Cuando una empresa necesita que sus empleados puedan consultar y gestionar sus correos electrónicos desde el ordenador de la oficina, el móvil y una tablet manteniendo las carpetas y mensajes borrados sincronizados, ¿qué protocolo debe configurar?",
+   "opts": [
+    "IMAP (puerto TCP 143)",
+    "Telnet (puerto TCP 23)",
+    "POP3 (puerto TCP 110)",
+    "TFTP (puerto UDP 69)"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 11 (POP vs IMAP): POP3 descarga y elimina los mensajes del servidor; IMAP mantiene los correos en el servidor y sincroniza los cambios entre todos los dispositivos.",
+   "module": 11,
+   "topic": "11.3 Ventajas de IMAP",
+   "hint": "Apuntes Redes Mód. 11 (IMAP): Los correos permanecen en el servidor y cualquier cambio (leer/borrar) se sincroniza en móvil, PC y tablet."
+  },
+  {
+   "id": 127,
+   "type": "single",
+   "q": "127. ¿Cuál es la diferencia fundamental entre un Virus informático y un Gusano (Worm)?",
+   "opts": [
+    "El virus solo afecta a routers Cisco, mientras que el gusano solo afecta a impresoras.",
+    "El gusano requiere que el usuario abra un archivo manualmente, mientras que el virus se propaga solo por cables Ethernet.",
+    "El virus se adhiere a un programa legítimo y requiere acción del usuario para ejecutarse y propagarse, mientras que el gusano es independiente y se propaga automáticamente por la red sin intervención humana.",
+    "El gusano es una herramienta legítima de copias de seguridad, mientras que el virus es un firewall."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 12 (Malware): Los virus necesitan un anfitrión y acción humana; los gusanos son autónomos y saturan redes propagándose por sí solos.",
+   "module": 12,
+   "topic": "12.1 Virus vs Gusano",
+   "hint": "Apuntes Redes Mód. 12 (Malware): Virus = requiere acción del usuario; Gusano (Worm) = independiente, se propaga solo por la red."
+  },
+  {
+   "id": 128,
+   "type": "match",
+   "q": "128. Empareja cada categoría de ataque de red con su objetivo y técnica habitual.",
+   "choices": [
+    "Ataques de Denegación de Servicio (DoS / DDoS)",
+    "Ataques de Reconocimiento (Reconnaissance)",
+    "Ataques de Acceso (Access Attacks)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Recolectar información previa sobre la red mediante escaneo de puertos (port scanning) o barridos de ping",
+     "ans": "Ataques de Reconocimiento (Reconnaissance)"
+    },
+    {
+     "prompt": "Entrar sin permiso o interceptar datos mediante fuerza bruta de contraseñas, explotación de confianza o Man-in-the-Middle",
+     "ans": "Ataques de Acceso (Access Attacks)"
+    },
+    {
+     "prompt": "Impedir que los usuarios legítimos accedan a los servicios saturando servidores con tráfico masivo desde múltiples bots",
+     "ans": "Ataques de Denegación de Servicio (DoS / DDoS)"
+    }
+   ],
+   "exp": "Módulo 12 (Tipos de Ataques): Reconocimiento (mapear objetivos), Acceso (entrar/robar/interceptar) y DoS/DDoS (colapsar disponibilidad).",
+   "module": 12,
+   "topic": "12.2 Categorías de Ataques de Red",
+   "hint": "Apuntes Redes Mód. 12: Reconocimiento = escanear/mapear; Acceso = fuerza bruta/MitM; DoS/DDoS = colapsar servicios con tráfico."
+  },
+  {
+   "id": 129,
+   "type": "single",
+   "q": "129. ¿Qué es una DMZ (Zona Desmilitarizada) en el diseño de seguridad perimetral con firewalls?",
+   "opts": [
+    "El cable físico de consola que conecta un ordenador al router.",
+    "Una red inalámbrica abierta sin contraseña para invitados dentro del centro de datos.",
+    "Una subred aislada donde se alojan los servidores que deben ser accesibles desde Internet (web, correo, DNS), protegiendo la red interna si alguno es comprometido.",
+    "Una copia de seguridad almacenada en un disco duro externo fuera de la oficina."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 12 (Topología de Firewall - DMZ): La DMZ separa los servidores públicos expuestos a Internet de la LAN interna corporativa.",
+   "module": 12,
+   "topic": "12.3 Zona Desmilitarizada (DMZ)",
+   "hint": "Apuntes Redes Mód. 12 (DMZ): Red intermedia para servidores accesibles desde fuera (web, correo) que mantiene aislada y protegida la red interna."
+  },
+  {
+   "id": 130,
+   "type": "match",
+   "q": "130. Empareja cada dispositivo o servicio de defensa en profundidad con su función específica.",
+   "choices": [
+    "ESA / WSA",
+    "ASA Firewall",
+    "Servidor AAA",
+    "IPS (Intrusion Prevention System)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Permite que el tráfico interno salga y regrese, pero impide conexiones externas no solicitadas hacia dentro",
+     "ans": "ASA Firewall"
+    },
+    {
+     "prompt": "Monitoriza el tráfico en tiempo real buscando firmas de ataques o malware y bloquea los paquetes maliciosos",
+     "ans": "IPS (Intrusion Prevention System)"
+    },
+    {
+     "prompt": "Filtran respectivamente correos electrónicos con spam/amenazas (ESA) y sitios web maliciosos (WSA)",
+     "ans": "ESA / WSA"
+    },
+    {
+     "prompt": "Mantiene una base de datos centralizada para verificar quién puede acceder y gestionar dispositivos de red",
+     "ans": "Servidor AAA"
+    }
+   ],
+   "exp": "Módulo 12 (Defensa en Profundidad): ASA Firewall, IPS, ESA (Email Security Appliance), WSA (Web Security Appliance) y AAA trabajan en conjunto.",
+   "module": 12,
+   "topic": "12.3 Dispositivos de Defensa en Profundidad",
+   "hint": "Apuntes Redes Mód. 12: ASA = firewall con estado; IPS = bloquea firmas de ataque; ESA = filtra email; WSA = filtra web; AAA = control de acceso."
+  },
+  {
+   "id": 131,
+   "type": "single",
+   "q": "131. ¿Cuál es la medida de mantenimiento más efectiva para proteger los sistemas operativos frente a la propagación automática de gusanos (worms) que explotan fallos conocidos?",
+   "opts": [
+    "Sustituir el protocolo HTTPS por HTTP en todos los servidores web.",
+    "Cambiar todos los cables de red de categoría 6 a categoría 5.",
+    "Mantener los sistemas actualizados aplicando periódicamente parches y actualizaciones de seguridad (idealmente de forma automática en hosts finales).",
+    "Deshabilitar las contraseñas en las líneas VTY y de consola."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 12 (Mantenimiento y Actualizaciones): Aplicar parches y actualizaciones cierra las vulnerabilidades de software que explotan los gusanos para propagarse.",
+   "module": 12,
+   "topic": "12.3 Actualizaciones y Parches",
+   "hint": "Apuntes Redes Mód. 12: Mantener el software actualizado (actualizaciones/parches) es la defensa más efectiva contra ataques de gusanos."
+  },
+  {
+   "id": 132,
+   "type": "single",
+   "q": "132. Al configurar SSH en un router Cisco, ¿por qué es imprescindible configurar primero un nombre de host (hostname) y un nombre de dominio (ip domain-name)?",
+   "opts": [
+    "Porque SSH funciona únicamente sobre puertos UDP registrados en servidores DNS públicos.",
+    "Porque el nombre de dominio sustituye a la contraseña del usuario local.",
+    "Porque sin domain-name el router no puede encender sus interfaces GigabitEthernet.",
+    "Porque IOS utiliza la combinación del hostname y el domain-name para generar el par de claves criptográficas RSA mediante 'crypto key generate rsa'."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 12 y Guía de Comandos (SSH): Para generar claves RSA con 'crypto key generate rsa', el dispositivo debe tener configurados previamente un hostname (distinto de Router) y un ip domain-name.",
+   "module": 12,
+   "topic": "12.3 Configuración de SSH (Claves RSA)",
+   "hint": "Apuntes Redes Mód. 12 (Habilitar SSH): Se necesita hostname + ip domain-name para poder ejecutar 'crypto key generate rsa modulus 1024'."
+  },
+  {
+   "id": 133,
+   "type": "single",
+   "q": "133. ¿Qué efecto tiene el comando 'transport input ssh' dentro de la configuración de las líneas virtuales (line vty 0 4) de un dispositivo Cisco?",
+   "opts": [
+    "Habilita simultáneamente Telnet en texto plano y SSH cifrado.",
+    "Activa el servidor web HTTP interno del router en el puerto 80.",
+    "Permite únicamente conexiones remotas cifradas mediante SSH y deshabilita automáticamente el acceso inseguro por Telnet.",
+    "Bloquea cualquier conexión remota obligando a usar siempre el cable de consola."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 12 (Asegurar Dispositivos): Configurar 'transport input ssh' restringe las líneas VTY exclusivamente a SSH, deshabilitando Telnet.",
+   "module": 12,
+   "topic": "12.3 Deshabilitar Telnet con SSH",
+   "hint": "Apuntes Redes Mód. 12: 'transport input ssh' en line vty 0 4 fuerza SSH y deshabilita Telnet automáticamente."
+  },
+  {
+   "id": 134,
+   "type": "single",
+   "q": "134. ¿Qué comando global en un router Cisco bloquea temporalmente los intentos de inicio de sesión durante 180 segundos si se producen 4 intentos fallidos en un intervalo de 120 segundos?",
+   "opts": [
+    "enable secret 180",
+    "exec-timeout 180 120",
+    "login block-for 180 attempts 4 within 120",
+    "security passwords min-length 4"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 12 y Guía de Comandos: 'login block-for [seg] attempts [n] within [seg]' mitiga ataques de fuerza bruta bloqueando nuevos intentos tras varios fallos.",
+   "module": 12,
+   "topic": "12.3 Defensa contra Fuerza Bruta en IOS",
+   "hint": "Apuntes Redes Mód. 12 (Paso 9 SSH): 'login block-for 180 attempts 4 within 120' bloquea intentos de login fallidos."
+  },
+  {
+   "id": 135,
+   "type": "multi",
+   "select": 2,
+   "q": "135. ¿Cuáles dos medidas de endurecimiento (hardening) se recomiendan en un router Cisco para cerrar servicios innecesarios y evitar el reconocimiento externo? (Elige dos.)",
+   "opts": [
+    "Deshabilitar el protocolo propietario de descubrimiento CDP mediante 'no cdp run' (o 'no cdp enable' por interfaz).",
+    "Almacenar las copias de seguridad únicamente en la memoria RAM volátil del router.",
+    "Configurar 'transport input all' en las líneas VTY para admitir Telnet y Rlogin.",
+    "Deshabilitar el servidor web HTTP inseguro mediante 'no ip http server'.",
+    "Dejar todos los puertos no utilizados en estado 'no shutdown' sin contraseña."
+   ],
+   "ans": [
+    0,
+    3
+   ],
+   "exp": "Módulo 12, 13 y Guía de Comandos (Hardening): Apagar servicios en desuso como HTTP ('no ip http server'), desactivar CDP ('no cdp run') y apagar puertos libres ('shutdown') reduce la superficie de ataque.",
+   "module": 12,
+   "topic": "12.3 Endurecimiento (Hardening) IOS",
+   "hint": "Apuntes Redes (Guía Hardening): 'no ip http server' apaga el servidor web inseguro; 'no cdp run' evita que CDP revele datos a atacantes."
+  },
+  {
+   "id": 136,
+   "type": "single",
+   "q": "136. ¿Qué buena práctica fundamental debe cumplirse respecto a las copias de seguridad (backups) de una organización para protegerse frente a incendios, robos o desastres físicos?",
+   "opts": [
+    "Realizar copias de seguridad solo una vez cada cinco años.",
+    "Almacenar las copias en una ubicación externa segura (offsite) y validar periódicamente que los datos pueden restaurarse correctamente.",
+    "Guardar los backups únicamente en la misma carpeta compartida donde trabajan los usuarios.",
+    "No probar nunca la restauración para evitar desgastar los discos de respaldo."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 12 (Mantenimiento - Backups): Los backups deben realizarse con regularidad, guardarse en una ubicación externa (offsite) y validarse mediante pruebas de restauración.",
+   "module": 12,
+   "topic": "12.3 Copias de Seguridad (Backups)",
+   "hint": "Apuntes Redes Mód. 12 (Backups): Realizarlos regularmente, guardarlos fuera de las instalaciones (offsite) y validar siempre que se pueden restaurar."
+  },
+  {
+   "id": 137,
+   "type": "single",
+   "q": "137. ¿Qué comando en Cisco IOS obliga a que todas las contraseñas nuevas configuradas en el dispositivo tengan al menos 10 caracteres de longitud?",
+   "opts": [
+    "banner motd #10#",
+    "security passwords min-length 10",
+    "username admin secret 10",
+    "service password-encryption 10"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 12 y Guía de Comandos: 'security passwords min-length [n]' establece la longitud mínima exigida para las contraseñas en IOS.",
+   "module": 12,
+   "topic": "12.3 Longitud Mínima de Contraseñas",
+   "hint": "Apuntes Redes Mód. 12 (Paso 5 SSH): 'security passwords min-length 10' fuerza contraseñas de al menos 10 caracteres."
+  },
+  {
+   "id": 138,
+   "type": "single",
+   "q": "138. Al configurar las líneas VTY para acceso SSH usando credenciales individuales de usuarios locales creados con 'username [user] secret [pass]', ¿qué comando de autenticación debes introducir dentro de 'line vty 0 4'?",
+   "opts": [
+    "no login",
+    "login local",
+    "enable secret",
+    "login"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 12 y Guía de Comandos (SSH): 'login local' indica a las líneas VTY que autentiquen contra la base de datos local de usuarios ('username ... secret ...') en lugar de pedir una única contraseña de línea.",
+   "module": 12,
+   "topic": "12.3 Autenticación Local en VTY",
+   "hint": "Apuntes Redes Mód. 12 (Paso 11 SSH): 'login local' en line vty 0 4 obliga a usar el usuario y contraseña creados con 'username ... secret ...'."
+  },
+  {
+   "id": 139,
+   "type": "single",
+   "q": "139. En una red pequeña donde se implementa Calidad de Servicio (QoS) para gestionar la congestión, ¿cuál es el orden correcto de prioridad de mayor a menor entre tráfico de Voz (VoIP), correo electrónico (SMTP) y transferencia de archivos (FTP)?",
+   "opts": [
+    "1º SMTP (Alta prioridad) -> 2º FTP (Media prioridad) -> 3º Voz (Baja prioridad)",
+    "1º Voz (Alta prioridad) -> 2º SMTP (Media prioridad) -> 3º FTP (Baja prioridad)",
+    "Todos reciben exactamente la misma prioridad FIFO sin colas diferenciadas.",
+    "1º FTP (Alta prioridad) -> 2º Voz (Media prioridad) -> 3º SMTP (Baja prioridad)"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Módulo 13 (Gestión del Tráfico - QoS): La voz es muy sensible a la latencia y recibe Alta prioridad, el correo SMTP recibe Media prioridad y las descargas FTP reciben Baja prioridad.",
+   "module": 13,
+   "topic": "13.1 Prioridades QoS",
+   "hint": "Apuntes Redes Mód. 13 (QoS): Alta prioridad = Voz; Media prioridad = SMTP (Email); Baja prioridad = FTP."
+  },
+  {
+   "id": 140,
+   "type": "single",
+   "q": "140. ¿Qué diferencia existe entre un switch o router de 'configuración fija' y uno 'modular'?",
+   "opts": [
+    "El equipo de configuración fija funciona únicamente sin cables mediante Wi-Fi.",
+    "El equipo modular no permite guardar la configuración en NVRAM.",
+    "El equipo de configuración fija tiene un número cerrado de puertos que no puede ampliarse, mientras que el modular dispone de ranuras de expansión para añadir tarjetas o interfaces nuevas.",
+    "El equipo de configuración fija solo soporta IPv4, mientras que el modular solo soporta IPv6."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 13 (Factores de Selección - Expansibilidad): Los dispositivos fijos tienen puertos cerrados; los modulares ofrecen slots para tarjetas de expansión según crezca la red.",
+   "module": 13,
+   "topic": "13.1 Dispositivos Fijos vs Modulares",
+   "hint": "Apuntes Redes Mód. 13 (Expansibilidad): Configuración fija = puertos fijos; Modular = tiene ranuras de expansión para añadir interfaces."
+  },
+  {
+   "id": 141,
+   "type": "single",
+   "q": "141. ¿Por qué un administrador utiliza un 'Ping Extendido' (escribiendo 'ping' sin parámetros y activando Extended commands) en un router Cisco?",
+   "opts": [
+    "Para enviar 10.000 paquetes por segundo y realizar una prueba de estrés DoS.",
+    "Para convertir automáticamente los mensajes ICMP en datagramas DHCP.",
+    "Para especificar la dirección IP de origen de la interfaz LAN interna del router y simular si los ordenadores de esa LAN tienen conectividad remota.",
+    "Para descubrir las contraseñas cifradas de todos los switches vecinos."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 13 (Ping Extendido): Un ping normal usa como origen la IP de la interfaz de salida; el ping extendido permite elegir la IP origen (ej. interfaz LAN) para probar el enrutamiento de extremo a extremo.",
+   "module": 13,
+   "topic": "13.2 Ping Extendido en IOS",
+   "hint": "Apuntes Redes Mód. 13 (Extended Ping): Permite elegir la dirección IP de origen (ej. interfaz LAN) para simular tráfico desde los PCs internos."
+  },
+  {
+   "id": 142,
+   "type": "single",
+   "q": "142. ¿Qué diferencia técnica existe en los protocolos utilizados por 'tracert' en Windows frente a 'traceroute' en Cisco IOS?",
+   "opts": [
+    "Ambos utilizan exclusivamente paquetes SMTP puerto 25.",
+    "Cisco IOS (traceroute) solo funciona sobre cables de consola RS-232.",
+    "Windows (tracert) utiliza TCP puerto 443, mientras que Cisco IOS utiliza ARP broadcasts.",
+    "Windows (tracert) envía solicitudes de Eco ICMP, mientras que Cisco IOS (traceroute) envía paquetes UDP a puertos inválidos."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 13 (Traceroute): Aunque ambos juegan con el TTL, Windows 'tracert' emplea mensajes ICMP Echo Request y Cisco IOS 'traceroute' utiliza datagramas UDP a puertos altos no válidos.",
+   "module": 13,
+   "topic": "13.2 Traceroute Windows vs Cisco IOS",
+   "hint": "Apuntes Redes Mód. 13 (Traceroute): Windows (tracert) envía ICMP Echo Request; Cisco IOS (traceroute) envía paquetes UDP a un puerto inválido."
+  },
+  {
+   "id": 143,
+   "type": "single",
+   "q": "143. ¿Qué es una Línea Base de Red (Network Baseline) y por qué es indispensable en la administración de redes?",
+   "opts": [
+    "Un registro de métricas de rendimiento tomadas en condiciones normales de funcionamiento (tiempos de ping, tráfico, uso de recursos) que sirve de referencia para detectar anomalías futuras.",
+    "El cable troncal coaxial que une todos los ordenadores en una topología de bus.",
+    "Una lista de direcciones IP públicas bloqueadas por el proveedor de Internet.",
+    "La contraseña maestra de fábrica del modo usuario en routers Cisco."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Módulo 13 (Línea Base de Red): Para detectar si la red va lenta o sufre anomalías, primero hay que medir y documentar su comportamiento normal.",
+   "module": 13,
+   "topic": "13.2 Línea Base de Red (Network Baseline)",
+   "hint": "Apuntes Redes Mód. 13 (Network Baseline): Guardar mediciones (ping, trace, tráfico) en funcionamiento normal para poder comparar cuando algo vaya lento."
+  },
+  {
+   "id": 144,
+   "type": "match",
+   "q": "144. Empareja cada comando de red en un host Windows con su función de diagnóstico.",
+   "choices": [
+    "ipconfig /displaydns",
+    "nslookup",
+    "ipconfig /all",
+    "ipconfig /release y /renew"
+   ],
+   "pairs": [
+    {
+     "prompt": "Muestra información completa del adaptador incluyendo dirección MAC física, servidores DNS y concesión DHCP",
+     "ans": "ipconfig /all"
+    },
+    {
+     "prompt": "Fuerza al PC a liberar su dirección IP actual y solicitar una nueva al servidor DHCP",
+     "ans": "ipconfig /release y /renew"
+    },
+    {
+     "prompt": "Muestra las entradas de nombres de dominio resueltos almacenadas en la caché local del PC",
+     "ans": "ipconfig /displaydns"
+    },
+    {
+     "prompt": "Consulta manualmente al servidor DNS para verificar si traduce un nombre de dominio a IP",
+     "ans": "nslookup"
+    }
+   ],
+   "exp": "Módulo 13 (Comandos de Host Windows): ipconfig /all, /release + /renew, /displaydns y nslookup son esenciales en el diagnóstico de red en cliente.",
+   "module": 13,
+   "topic": "13.3 Comandos IP en Windows",
+   "hint": "Apuntes Redes Mód. 13: ipconfig /all (MAC/DNS/DHCP), /release y /renew (renovar IP), /displaydns (caché DNS), nslookup (probar resolución DNS)."
+  },
+  {
+   "id": 145,
+   "type": "single",
+   "q": "145. ¿Qué información revela el comando 'show cdp neighbors' en un dispositivo Cisco, y por qué se recomienda desactivarlo en interfaces conectadas hacia el exterior?",
+   "opts": [
+    "Muestra las páginas web visitadas por los empleados durante las últimas 24 horas.",
+    "Muestra el nivel de temperatura en grados Celsius de cada puerto RJ-45.",
+    "Muestra dispositivos Cisco conectados directamente (tipo, interfaz local/remota y plataforma), lo que supone un riesgo de reconocimiento si un atacante externo captura tramas CDP.",
+    "Muestra todas las contraseñas en texto plano de los usuarios de Active Directory."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 13 (show cdp neighbors): CDP es un protocolo propietario de Capa 2 que anuncia detalles del hardware y versión IOS a vecinos directos; debe desactivarse ('no cdp run' o 'no cdp enable') hacia redes no confiables.",
+   "module": 13,
+   "topic": "13.3 CDP y Seguridad",
+   "hint": "Apuntes Redes Mód. 13 (CDP): 'show cdp neighbors' descubre vecinos Cisco en Capa 2; desactívalo con 'no cdp run' o 'no cdp enable' para evitar fuga de información."
+  },
+  {
+   "id": 146,
+   "type": "match",
+   "q": "146. Ordena los 6 pasos estándar de la metodología de resolución de problemas (Troubleshooting).",
+   "choices": [
+    "Paso 4: Establecer un plan de acción e implementar la solución",
+    "Paso 1: Identificar el problema",
+    "Paso 3: Poner a prueba la teoría para determinar la causa",
+    "Paso 2: Establecer una teoría de causas probables",
+    "Paso 6: Documentar hallazgos, acciones y resultados",
+    "Paso 5: Verificar la funcionalidad total del sistema"
+   ],
+   "pairs": [
+    {
+     "prompt": "Entrevistar al usuario y determinar qué funciona y qué falla exactamente",
+     "ans": "Paso 1: Identificar el problema"
+    },
+    {
+     "prompt": "Plantear hipótesis posibles desde lo más sencillo (cable, IP, DNS) hasta lo más complejo",
+     "ans": "Paso 2: Establecer una teoría de causas probables"
+    },
+    {
+     "prompt": "Ejecutar pruebas rápidas (como ping o show interfaces) para confirmar la causa raíz",
+     "ans": "Paso 3: Poner a prueba la teoría para determinar la causa"
+    },
+    {
+     "prompt": "Diseñar el cambio necesario y aplicarlo de forma controlada",
+     "ans": "Paso 4: Establecer un plan de acción e implementar la solución"
+    },
+    {
+     "prompt": "Comprobar que el fallo está resuelto y que no se ha roto ningún otro servicio",
+     "ans": "Paso 5: Verificar la funcionalidad total del sistema"
+    },
+    {
+     "prompt": "Registrar la incidencia y la solución aplicada para futuras referencias",
+     "ans": "Paso 6: Documentar hallazgos, acciones y resultados"
+    }
+   ],
+   "exp": "Módulo 13 (Los 6 Pasos del Troubleshooting): 1. Identificar -> 2. Teoría -> 3. Probar teoría -> 4. Plan e implementación -> 5. Verificar solución -> 6. Documentar.",
+   "module": 13,
+   "topic": "13.4 Metodología de Troubleshooting (6 pasos)",
+   "hint": "Apuntes Redes Mód. 13: 1. Identificar -> 2. Teoría -> 3. Probar teoría -> 4. Plan de acción -> 5. Verificar todo -> 6. Documentar."
+  },
+  {
+   "id": 147,
+   "type": "single",
+   "q": "147. Te conectas por SSH a un router Cisco y activas 'debug ip icmp', pero no aparece ningún mensaje en tu pantalla. ¿Qué comando debes ejecutar para recibir los mensajes de log y debug en tu sesión remota VTY?",
+   "opts": [
+    "copy running-config startup-config",
+    "no ip domain-lookup",
+    "terminal monitor",
+    "undebug all"
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 13 (terminal monitor): Por defecto, IOS envía los mensajes de debug únicamente al puerto físico de consola; 'terminal monitor' redirige esos mensajes a la sesión SSH/Telnet activa.",
+   "module": 13,
+   "topic": "13.4 Comando terminal monitor",
+   "hint": "Apuntes Redes Mód. 13 (terminal monitor): Los mensajes debug van por defecto solo a Consola; en SSH/Telnet debes ejecutar 'terminal monitor' para verlos."
+  },
+  {
+   "id": 148,
+   "type": "single",
+   "q": "148. ¿Por qué el comando 'debug all' representa un riesgo grave en un router en producción, y qué comando debes usar para detener cualquier depuración activa de inmediato?",
+   "opts": [
+    "Porque cambia todas las contraseñas a 'cisco'; se detiene con 'service password-encryption'.",
+    "Porque apaga todas las interfaces Ethernet; se detiene con 'no shutdown'.",
+    "Porque borra permanentemente la memoria flash del router; se detiene con 'reload'.",
+    "Porque 'debug' tiene alta prioridad en la CPU y puede colapsar el router con mucho tráfico; se detiene todo con 'undebug all' (o 'u all')."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 13 (El comando debug): Los procesos debug consumen mucha CPU en tiempo real; siempre deben usarse de forma específica y apagarse con 'undebug all'.",
+   "module": 13,
+   "topic": "13.4 Riesgos de debug y undebug all",
+   "hint": "Apuntes Redes Mód. 13 (debug): Alta prioridad en CPU (puede colapsar el router). Para apagar todo rápidamente usa 'undebug all'."
+  },
+  {
+   "id": 149,
+   "type": "single",
+   "q": "149. Un usuario reporta que no puede navegar por páginas web escribiendo 'www.cisco.com', pero al hacer 'ping 8.8.8.8' recibe respuestas exitosas. ¿Cuál es la causa más probable del problema y cómo la confirmarías?",
+   "opts": [
+    "Bucle de Capa 2 entre los switches de acceso por falta de STP.",
+    "Fallo en el servidor DHCP que ha asignado una IP APIPA 169.254.x.x.",
+    "Fallo en la resolución de nombres DNS; se confirma ejecutando 'nslookup www.cisco.com'.",
+    "El cable de red está desconectado de la tarjeta Ethernet; se confirma con 'arp -d'."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Módulo 13 (Problemas de DNS): Si hay conectividad IP directa (ping a 8.8.8.8 funciona) pero fallan los nombres de dominio, el fallo está en el servidor DNS configurado y se verifica con 'nslookup'.",
+   "module": 13,
+   "topic": "13.5 Diagnóstico de Fallos DNS",
+   "hint": "Apuntes Redes Mód. 13 (Problemas de DNS): Si el ping a 8.8.8.8 funciona pero no abren las webs por nombre, el problema es DNS (pruébalo con 'nslookup')."
+  },
+  {
+   "id": 150,
+   "type": "single",
+   "q": "150. ¿Cuáles son los cuatro elementos fundamentales que debes reunir antes de planificar el crecimiento (escalado) de una red empresarial?",
+   "opts": [
+    "Únicamente un servidor DHCP, un cable de consola azul y una dirección APIPA.",
+    "Cuatro servidores DNS raíz, un firewall transparente y el comando debug all.",
+    "Cables cruzados, hubs multipuerto, direcciones IPv4 de Clase A y contraseñas Telnet en texto plano.",
+    "Documentación de red (topologías física y lógica), inventario de dispositivos, presupuesto y análisis de tráfico."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Módulo 13 (Escalar la Red): Crecer ordenadamente exige documentación actualizada, inventario de hardware, presupuesto disponible y análisis de tráfico (con herramientas como Wireshark en horas pico).",
+   "module": 13,
+   "topic": "13.1 Escalar la Red",
+   "hint": "Apuntes Redes Mód. 13 (Escalar la Red): 1. Documentación de red, 2. Inventario de dispositivos, 3. Presupuesto y 4. Análisis de tráfico."
+  }
+ ],
+ "cheatSheet": [
+  {
+   "cat": "osi_capas",
+   "term": "Las 7 Capas OSI (De abajo a arriba: 1 -> 7)",
+   "mod": "Mód. 1",
+   "desc": "Regla: 'Fácil Es Recordar Transporte Si Pensamos en Aplicaciones':\n1. Física (Bits) | 2. Enlace (Trama/Frame, MAC, LLC/MAC) | 3. Red (Paquete, IP, Routers) | 4. Transporte (Segmento/Datagrama, Puertos) | 5. Sesión (Diálogos, NetBIOS/RPC) | 6. Presentación (Formato, Cifrado, Compresión) | 7. Aplicación (HTTP, DNS, DHCP, SMTP, SSH)."
+  },
+  {
+   "cat": "osi_capas",
+   "term": "Subcapas de Capa 2: LLC (802.2) vs. MAC (802.3 / 802.11)",
+   "mod": "Mód. 2 / 3",
+   "desc": "• LLC (IEEE 802.2): Vive en el software (drivers); etiqueta qué protocolo de Capa 3 (IPv4 o IPv6) va dentro de la trama.\n• MAC (IEEE 802.3 Ethernet / 802.11 Wi-Fi): Vive en el hardware (NIC); encapsula la trama, añade MAC origen/destino y FCS (CRC), y controla el acceso al medio."
+  },
+  {
+   "cat": "osi_capas",
+   "term": "Viaje del Paquete: IP (Capa 3) vs. Trama MAC (Capa 2)",
+   "mod": "Mód. 2 / 5",
+   "desc": "• Paquete IP (la 'carta'): Las IPs de Origen y Destino NUNCA cambian de extremo a extremo.\n• Trama MAC (el 'sobre'): Se destruye y crea una nueva en cada salto de router.\n• Si destino es LOCAL -> MAC destino = MAC del host destino.\n• Si destino es REMOTO -> MAC destino = MAC del Default Gateway (router)."
+  },
+  {
+   "cat": "osi_capas",
+   "term": "Half-Duplex vs. Full-Duplex y CSMA/CD vs. CSMA/CA",
+   "mod": "Mód. 2 / 3",
+   "desc": "• Half-Duplex (Walkie-talkie): Enviar O recibir, nunca a la vez -> hay colisiones.\n• Full-Duplex (Teléfono, switches modernos): Enviar Y recibir a la vez -> cero colisiones (CSMA/CD ya no hace falta).\n• CSMA/CD: Ethernet antiguo con hubs (detecta colisión). CSMA/CA: Wi-Fi 802.11 (evita colisión reservando canal + ACK)."
+  },
+  {
+   "cat": "ethernet_switch",
+   "term": "Anatomía de la Trama Ethernet y Códigos Type",
+   "mod": "Mód. 3",
+   "desc": "Preámbulo (7B) + SFD (1B) + Dst MAC (6B) + Src MAC (6B) + Type/Length (2B) + Data (46–1500B) + FCS/CRC (4B).\n• Tamaño mínimo = 64 bytes (si falta, la NIC añade 'pad'; <64B = 'runt frame', se descarta).\n• Códigos Type: 0x0800 = IPv4 | 0x86DD = IPv6 | 0x0806 = ARP."
+  },
+  {
+   "cat": "ethernet_switch",
+   "term": "Direcciones MAC Especiales (Unicast, Broadcast, Multicast)",
+   "mod": "Mód. 3",
+   "desc": "48 bits = 12 dígitos hexadecimales (3 bytes OUI del fabricante + 3 bytes número de serie).\n• Broadcast: FF-FF-FF-FF-FF-FF.\n• Multicast IPv4: empieza por 01-00-5E (OSPF usa 224.0.0.5).\n• Multicast IPv6: empieza por 33-33 (STP usa 01-80-C2-00-00-00)."
+  },
+  {
+   "cat": "ethernet_switch",
+   "term": "Cerebro del Switch: Tabla MAC/CAM, Flooding vs. Filtering y STP",
+   "mod": "Mód. 3",
+   "desc": "• Aprende mirando la MAC de ORIGEN y el puerto de entrada.\n• Reenvía mirando la MAC de DESTINO: si no la conoce -> Flooding (todos los puertos menos entrada); si la conoce -> Filtering (solo puerto destino).\n• STP (Spanning Tree Protocol): Intercambia BPDUs y bloquea lógicamente puertos redundantes para evitar tormentas de broadcast."
+  },
+  {
+   "cat": "ethernet_switch",
+   "term": "Métodos de Reenvío del Switch y Auto-MDIX",
+   "mod": "Mód. 3",
+   "desc": "• Store-and-Forward: Recibe trama entera y comprueba FCS (CRC) antes de reenviar.\n• Cut-Through Fast-Forward: Menor latencia; reenvía nada más leer la MAC destino.\n• Cut-Through Fragment-Free: Lee primeros 64 bytes para filtrar runt frames.\n• Auto-MDIX: Detecta automáticamente si el cable es recto o cruzado."
+  },
+  {
+   "cat": "ipv4_ipv6",
+   "term": "Características de IP y Cabecera IPv4 vs. IPv6",
+   "mod": "Mód. 4",
+   "desc": "• IP = Sin conexión, Mejor esfuerzo (best effort) e Independiente de los medios.\n• IPv4 (20B mín.): TTL, Protocol (TCP=6, UDP=17), Header Checksum.\n• IPv6 (40B fijos): Elimina Header Checksum, los routers NO fragmentan (Path MTU Discovery en origen), TTL -> Hop Limit, Protocol -> Next Header, ToS -> Traffic Class, añade Flow Label."
+  },
+  {
+   "cat": "ipv4_ipv6",
+   "term": "Direcciones IPv4 Especiales y Privadas (RFC 1918)",
+   "mod": "Mód. 7",
+   "desc": "• Privadas RFC 1918 (no enrutables en Internet, requieren NAT): 10.0.0.0/8 | 172.16.0.0/12 (172.16–172.31) | 192.168.0.0/16.\n• Loopback: 127.0.0.0/8 (127.0.0.1).\n• APIPA: 169.254.0.0/16 (autoasignada cuando falla DHCP; solo red local).\n• Multicast: 224.0.0.0 a 239.255.255.255 (IGMP)."
+  },
+  {
+   "cat": "ipv4_ipv6",
+   "term": "Fórmulas de Subnetting IPv4 y VLSM",
+   "mod": "Mód. 7",
+   "desc": "• Nº Subredes = 2^(bits prestados).\n• Nº Hosts utilizables = 2^(bits de host restantes) - 2 (se restan red y broadcast).\n• Máscaras clave: /24=.0 (254) | /25=.128 (126) | /26=.192 (62) | /27=.224 (30) | /28=.240 (14) | /29=.248 (6) | /30=.252 (2, ideal enlaces WAN).\n• VLSM: Subnetear una subred usando máscaras de distinto tamaño para no desperdiciar IPs."
+  },
+  {
+   "cat": "ipv4_ipv6",
+   "term": "IPv6: Compresión, Tipos y Métodos Dinámicos (SLAAC / DHCPv6)",
+   "mod": "Mód. 8",
+   "desc": "• 128 bits (8 hextetos hex). Reglas: quitar ceros a la izquierda; usar '::' SOLO UNA VEZ.\n• GUA (2000::/3): 48b Global Routing Prefix + 16b Subnet ID (65.536 subredes /64) + 64b Interface ID.\n• LLA (fe80::/10): Obligatoria, no enrutable, actúa como Default Gateway.\n• Multicast: ff02::1 (todos los nodos), ff02::2 (todos los routers). Loopback: ::1.\n• SLAAC (RS/RA, Random o EUI-64 + FFFE) vs. DHCPv6 Stateful (NUNCA entrega Default Gateway; siempre viene del RA)."
+  },
+  {
+   "cat": "protocolos",
+   "term": "ARP (IPv4) vs. Neighbor Discovery (IPv6) e ICMP",
+   "mod": "Mód. 5 / 9",
+   "desc": "• ARP: Request Broadcast (FF-FF-FF-FF-FF-FF) -> Reply Unicast. Caché Windows: 15–45s.\n• ICMPv6 ND: NS (multicast) / NA (unicast) sustituyen a ARP; DAD usa NS a su propia IP para detectar duplicados; RS/RA descubren routers.\n• ICMP Unreachable Códigos: 0=Red, 1=Host, 2=Protocolo, 3=Puerto. Time Exceeded = TTL/Hop Limit llega a 0 (base de Traceroute)."
+  },
+  {
+   "cat": "protocolos",
+   "term": "Capa de Transporte: Puertos IANA, TCP vs. UDP y 3-Way Handshake",
+   "mod": "Mód. 10",
+   "desc": "• Puertos: 0–1023 Bien conocidos | 1024–49151 Registrados | 49152–65535 Dinámicos/Efímeros. Socket = IP:Puerto.\n• TCP (20B header): Fiable, Sequence/ACK, Window Size, MSS (en Options). Inicio: SYN -> SYN-ACK -> ACK. Cierre: FIN -> ACK -> FIN -> ACK.\n• UDP (8B header, 4 campos): Sin conexión, best-effort, rápido (VoIP, streaming, DNS)."
+  },
+  {
+   "cat": "protocolos",
+   "term": "Puertos Bien Conocidos y Servicios de Aplicación",
+   "mod": "Mód. 10 / 11",
+   "desc": "• FTP: TCP 21 (Control) y TCP 20 (Datos) | TFTP: UDP 69 | SSH/SFTP: TCP 22 | Telnet: TCP 23 (inseguro).\n• Correo: SMTP TCP 25 (enviar) | POP3 TCP 110 (descargar/borrar) | IMAP TCP 143 (sincronizar en servidor).\n• Web: HTTP TCP 80 (GET/POST/PUT) | HTTPS TCP 443 (TLS/SSL).\n• Red: DNS UDP/TCP 53 (Registros A, AAAA, NS, MX) | DHCP UDP 67/68 (Proceso DORA) | SMB/SAMBA."
+  },
+  {
+   "cat": "comandos_ios",
+   "term": "Comandos Básicos y Verificación en Cisco IOS",
+   "mod": "Mód. 6 / 13",
+   "desc": "• Navegación: enable (> a #) | configure terminal (# a config) | exit (1 nivel) | end / Ctrl+Z (directo a #) | copy running-config startup-config (RAM a NVRAM).\n• Interfaces: interface g0/0/0 -> ip address [ip] [mask] -> no shutdown. Status (Capa 1) / Protocol (Capa 2): up/down = fallo Capa 2.\n• Verificación: show ip interface brief | show interfaces | show ip route (C, L, S, S*, O, D) | show running-config | show cdp neighbors."
+  },
+  {
+   "cat": "comandos_ios",
+   "term": "Configuración de SSH y Hardening en Cisco IOS",
+   "mod": "Mód. 6 / 12",
+   "desc": "1. hostname R1 -> 2. no ip domain-lookup -> 3. ip domain-name dominio.com -> 4. security passwords min-length 10 -> 5. service password-encryption -> 6. enable secret clave -> 7. username admin secret clave -> 8. login block-for 180 attempts 4 within 120 -> 9. crypto key generate rsa modulus 1024 -> 10. line vty 0 4 -> transport input ssh -> login local -> exec-timeout 6 0 -> 11. no ip http server y no cdp run."
+  },
+  {
+   "cat": "comandos_ios",
+   "term": "Comandos de Diagnóstico en Host (Windows/Linux) y Troubleshooting",
+   "mod": "Mód. 13",
+   "desc": "• Windows: ipconfig /all (MAC/DNS/DHCP) | /release y /renew | /displaydns | netstat -r o route print | arp -a | nslookup | tracert (ICMP).\n• Linux: ip address / ifconfig | arp -a | traceroute.\n• IOS Debug: debug [protocolo] (cuidado CPU, apagar con 'undebug all'); en SSH/Telnet ejecutar 'terminal monitor' para ver logs."
+  }
+ ],
+ "cheatSheetCategories": [
+  {
+   "id": "all",
+   "label": "Todas"
+  },
+  {
+   "id": "osi_capas",
+   "label": "OSI & Enlace"
+  },
+  {
+   "id": "ethernet_switch",
+   "label": "Ethernet & Switches"
+  },
+  {
+   "id": "ipv4_ipv6",
+   "label": "IPv4, Subnetting & IPv6"
+  },
+  {
+   "id": "protocolos",
+   "label": "ICMP, Transporte & App"
+  },
+  {
+   "id": "comandos_ios",
+   "label": "Comandos IOS & Host"
+  }
+ ],
+ "demo": "cert",
+ "demoNote": "De prueba · para preparar la certificación Cisco CCNA1"
+}

@@ -1,0 +1,666 @@
+// ============================================================================
+// v12.4: PANEL "QUÉ REPASAR" — plan de hoy, semáforo de temas y últimos fallos
+// ============================================================================
+function computeModuleReview() {
+ const cfg = getCurrentSubjectConfig();
+ const sp = getSubjProfile();
+ const map = {};
+ getActiveBankQuestions().forEach(q => {
+  const m = q.module;
+  if (!map[m]) map[m] = { module: m, name: (cfg.moduleNames[m] || `Tema ${m}`).replace(/^(Módulo|Modulo|Tema)\s*\d+\s*[:.\-–—]\s*/i, ''), total: 0, evaluated: 0, points: 0, fails: 0, traps: 0, unseen: 0, lastTs: 0, failIds: [], trapIds: [], unseenIds: [], allIds: [] };
+  const r = map[m];
+  r.total++; r.allIds.push(q.id);
+  const s = sp.questionStats ? sp.questionStats[q.id] : null;
+  if (s && s.attempts > 0) {
+   r.evaluated++;
+   r.points += typeof s.lastScore === 'number' ? s.lastScore : (s.lastResult === 'correct' ? 1 : 0);
+   if (s.lastResult === 'wrong' || s.lastResult === 'partial') { r.fails++; r.failIds.push(q.id); }
+   const ts = s.lastDate ? new Date(s.lastDate).getTime() : 0;
+   if (ts > r.lastTs) r.lastTs = ts;
+  } else { r.unseen++; r.unseenIds.push(q.id); }
+  if (sp.trapQuestions && sp.trapQuestions[q.id]) { r.traps++; r.trapIds.push(q.id); }
+ });
+ return Object.values(map).map(r => ({ ...r, pct: r.evaluated > 0 ? Math.round((r.points / r.evaluated) * 1000) / 10 : null }));
+}
+
+function reviewModuleTag(m) {
+ return (getCurrentSubjectConfig().id === 'aso' ? 'T' : 'M') + m;
+}
+
+function computeTodayPlan(mods, goal) {
+ const now = Date.now();
+ const scored = mods.map(m => {
+  const days = m.lastTs ? (now - m.lastTs) / 86400000 : 0;
+  const spacing = m.lastTs ? Math.min(3, Math.log2(1 + days)) : 0;
+  const weak = m.pct !== null && m.pct < goal ? (goal - m.pct) / 10 : 0;
+  const score = m.fails * 3 + m.traps * 2 + weak + spacing + Math.min(3, m.unseen * 0.5);
+  const reasons = [];
+  if (m.fails) reasons.push(`${m.fails} fallo(s) por dominar`);
+  if (m.pct !== null && m.pct < goal) reasons.push(`${formatPctEs(m.pct)} de acierto`);
+  if (m.traps) reasons.push(`${m.traps} trampa(s)`);
+  if (m.lastTs && days >= 3) reasons.push(`sin repasar desde hace ${Math.floor(days)} días`);
+  if (m.unseen) reasons.push(`${m.unseen} sin ver`);
+  return { ...m, score, reasons };
+ }).filter(m => m.score > 0).sort((a, b) => b.score - a.score);
+ return scored.slice(0, 2);
+}
+
+async function startReviewSession(ids, label) {
+ const uniq = Array.from(new Set(ids)).filter(id => getQuestionById(id));
+ if (uniq.length === 0) { showToast('No hay preguntas que repasar aquí.'); return; }
+ if (!(await confirmAbandonExamIfNeeded())) return;
+ toggleUserProfileModal(false);
+ stopTimer();
+ const st = getState();
+ st.mode = 'practice';
+ st.sessionLabel = label;
+ st.sessionStartedAt = Date.now();
+ st.sessionSavedToHistory = false;
+ st.historyEntryId = null;
+ st.examSubmitted = false;
+ st.practiceCompleted = false;
+ st.resultsCardDismissed = false;
+ st.sessionIds = shuffleArray(uniq);
+ st.filteredIds = [...st.sessionIds];
+ st.currentIndex = 0;
+ st.answers = {};
+ st.checked = {};
+ resetSessionExtras(st);
+ document.getElementById('filter-module').value = 'all';
+ document.getElementById('filter-type').value = 'all';
+ document.getElementById('filter-history').value = 'all';
+ document.getElementById('search-input').value = '';
+ saveState();
+ if (typeof hideAppHome === 'function') hideAppHome();
+ renderAll();
+ window.scrollTo({ top: 0, behavior: 'smooth' });
+ showToast(`🎯 ${label}`);
+}
+
+function rvPracticeModule(m) {
+ const r = computeModuleReview().find(x => String(x.module) === String(m));
+ if (!r) return;
+ const ids = r.failIds.length ? [...r.failIds, ...r.trapIds] : r.allIds;
+ startReviewSession(ids, `Repaso ${reviewModuleTag(r.module)}: ${r.name} (${new Set(ids).size} preg.)`);
+}
+
+function rvStartPlan() {
+ const goal = getUserProfile().targetScore || 75;
+ const plan = computeTodayPlan(computeModuleReview(), goal);
+ if (!plan.length) { showToast('¡No hay nada pendiente! Todo está por encima de tu objetivo.'); return; }
+ let ids = [];
+ plan.forEach(m => { ids.push(...m.failIds, ...m.trapIds); });
+ ids = Array.from(new Set(ids));
+ const unseen = shuffleArray(plan.flatMap(m => m.unseenIds));
+ while (ids.length < 10 && unseen.length) ids.push(unseen.shift());
+ if (!ids.length) ids = plan.flatMap(m => m.allIds);
+ ids = ids.slice(0, 25);
+ startReviewSession(ids, `Plan de hoy: ${plan.map(m => reviewModuleTag(m.module)).join(' + ')} (${ids.length} preg.)`);
+}
+
+function getRecentFails(limit = 10) {
+ const sp = getSubjProfile();
+ return getActiveBankQuestions()
+  .map(q => ({ q, s: sp.questionStats ? sp.questionStats[q.id] : null }))
+  .filter(x => x.s && (x.s.lastResult === 'wrong' || x.s.lastResult === 'partial'))
+  .sort((a, b) => new Date(b.s.lastDate || 0) - new Date(a.s.lastDate || 0))
+  .slice(0, limit);
+}
+
+function rvStartRecentFails() {
+ const items = getRecentFails(10);
+ startReviewSession(items.map(x => x.q.id), `Mis últimos fallos (${items.length} preg.)`);
+}
+
+function describeStoredAnswer(q, lastAnswer) {
+ if (!Array.isArray(lastAnswer)) return null;
+ if (q.type === 'match') {
+  const parts = q.pairs.map((p, i) => {
+   const ci = lastAnswer[i];
+   const chosen = typeof ci === 'number' && ci >= 0 ? q.choices[ci] : '';
+   const ok = (chosen || '') === (p.ans || '');
+   return `<li class="${ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${ok ? '✓' : '✕'} ${formatRichText(p.prompt)} → <strong>${chosen ? formatRichText(chosen) : '(vacía)'}</strong></li>`;
+  }).join('');
+  return `<ul class="space-y-0.5 pl-1">${parts}</ul>`;
+ }
+ if (!lastAnswer.length) return null;
+ return lastAnswer.map(i => `<span class="${q.ans.includes(i) ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'} font-semibold">${q.ans.includes(i) ? '✓' : '✕'} ${formatRichText(q.opts[i] || '')}</span>`).join('<br>');
+}
+
+function describeCorrectAnswer(q) {
+ if (q.type === 'match') {
+  return `<ul class="space-y-0.5 pl-1">${q.pairs.map(p => `<li>${formatRichText(p.prompt)} → <strong>${p.ans ? formatRichText(p.ans) : '(se deja vacía)'}</strong></li>`).join('')}</ul>`;
+ }
+ return q.ans.map(i => `<span class="font-semibold">✓ ${formatRichText(q.opts[i] || '')}</span>`).join('<br>');
+}
+
+function renderReviewPanel() {
+ const wrap = document.getElementById('prof-review');
+ if (!wrap) return;
+ const up = getUserProfile();
+ const cfg = getCurrentSubjectConfig();
+ const goal = up.targetScore || 75;
+ const mods = computeModuleReview();
+ const anyData = mods.some(m => m.evaluated > 0);
+
+ // --- Plan de hoy ---
+ const plan = computeTodayPlan(mods, goal);
+ const planHtml = plan.length
+  ? `<ul class="space-y-1.5 my-2">${plan.map(m => `<li class="text-xs sm:text-sm"><strong class="font-mono text-indigo-700 dark:text-indigo-300">${reviewModuleTag(m.module)}</strong> ${escapeHtml(m.name)} <span class="text-slate-500 dark:text-slate-400">— ${escapeHtml(m.reasons.join(' · '))}</span></li>`).join('')}</ul>
+     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Empezar el plan de hoy</button>`
+  : `<p class="text-xs text-slate-600 dark:text-slate-300 my-1">🎉 No hay nada pendiente: todos los temas están por encima de tu objetivo (${goal}%).</p>`;
+
+ // --- Semáforo ---
+ const weak = mods.filter(m => m.evaluated > 0 && (m.fails > 0 || m.pct < goal))
+  .sort((a, b) => a.pct - b.pct || b.fails - a.fails);
+ const semRows = weak.map(m => {
+  const color = m.pct < 50 ? '#f43f5e' : (m.pct < goal ? '#f59e0b' : '#10b981');
+  const label = m.pct < 50 ? 'Crítico' : (m.pct < goal ? 'Por debajo del objetivo' : 'Bien, con fallos sueltos');
+  return `<div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+   <div class="flex items-center gap-2 min-w-0">
+    <span class="rv-dot" style="background:${color}" title="${label}" aria-label="${label}"></span>
+    <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate"><span class="font-mono text-cyan-600 dark:text-cyan-400">${reviewModuleTag(m.module)}</span> ${escapeHtml(m.name)}</span>
+   </div>
+   <div class="flex items-center gap-2 shrink-0">
+    <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${formatPctEs(m.pct)} · ✕ ${m.fails}${m.unseen ? ` · 🆕 ${m.unseen}` : ''}</span>
+    <button type="button" onclick="rvPracticeModule(${m.module})" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold transition">Practicar</button>
+   </div>
+  </div>`;
+ }).join('');
+ const semHtml = !anyData
+  ? `<p class="text-xs text-slate-500 dark:text-slate-400">Cuando corrijas algunas preguntas, aquí verás qué temas flojean.</p>`
+  : (weak.length ? `<div class="space-y-1.5 max-h-64 overflow-y-auto pr-1">${semRows}</div>` : `<p class="text-xs text-emerald-700 dark:text-emerald-300">✓ Ningún tema por debajo de tu objetivo y sin fallos pendientes.</p>`);
+
+ // --- Últimos fallos ---
+ const fails = getRecentFails(10);
+ const failCards = fails.map(({ q, s }) => {
+  const when = s.lastDate ? new Date(s.lastDate).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }) : '';
+  const icon = s.lastResult === 'partial' ? '◐' : '✕';
+  const qText = q.q.replace(/^\d+\.\s*/, '');
+  const yours = describeStoredAnswer(q, s.lastAnswer);
+  let whyHtml = '';
+  if (Array.isArray(s.lastAnswer)) {
+   const ans = q.type === 'match' ? s.lastAnswer.map(ci => (typeof ci === 'number' && ci >= 0 ? q.choices[ci] : '')) : s.lastAnswer;
+   const items = getWrongWhyItems(q, ans).filter(it => it.why);
+   if (items.length) whyHtml = `<div class="mt-2"><div class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-1">✕ Por qué no es correcta tu respuesta</div><ul class="list-disc pl-4 space-y-1">${items.map(it => `<li>${it.where ? `«${formatRichText(it.chosen)}» en «${formatRichText(it.where.length > 70 ? it.where.slice(0, 67) + '…' : it.where)}»` : `«${formatRichText(it.chosen)}»`}: ${formatRichText(it.why)}</li>`).join('')}</ul></div>`;
+  }
+  return `<details class="rv-fail rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+   <summary class="p-2.5 flex items-start gap-2 text-xs">
+    <span class="rv-chev text-slate-400">▶</span>
+    <span class="font-bold ${s.lastResult === 'partial' ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}">${icon}</span>
+    <span class="font-mono text-cyan-600 dark:text-cyan-400 shrink-0">#${q.id}</span>
+    <span class="text-slate-700 dark:text-slate-200 flex-1">${formatRichText(qText.length > 110 ? qText.slice(0, 107) + '…' : qText)}</span>
+    <span class="font-mono text-slate-400 shrink-0">${when}</span>
+   </summary>
+   <div class="px-3 pb-3 pt-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-2 border-t border-slate-200 dark:border-slate-800">
+    <p class="font-semibold text-slate-900 dark:text-slate-100 pt-2">${formatRichText(qText)}</p>
+    <div><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">Tu respuesta</div>${yours || '<em class="text-slate-500">No guardada (este fallo es anterior a la v12.4).</em>'}</div>
+    <div><div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-0.5">Respuesta correcta</div>${describeCorrectAnswer(q)}</div>
+    ${whyHtml}
+    ${q.exp ? `<p class="text-slate-600 dark:text-slate-400"><strong>Explicación:</strong> ${formatRichText(q.exp)}</p>` : ''}
+   </div>
+  </details>`;
+ }).join('');
+ const failsHtml = fails.length
+  ? `<div class="space-y-1.5 max-h-80 overflow-y-auto pr-1">${failCards}</div>
+     <button type="button" onclick="rvStartRecentFails()" class="mt-2 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">🔁 Repasar estos ${fails.length}</button>`
+  : `<p class="text-xs text-slate-500 dark:text-slate-400">No tienes fallos pendientes en ${escapeHtml(cfg.shortName)}. 👏</p>`;
+
+ wrap.innerHTML = `
+  <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/25">
+   <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">📅 Plan de repaso de hoy</h4>
+   ${planHtml}
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+   <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+    <div class="flex items-center justify-between mb-2">
+     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">🚦 Temas que repasar</h4>
+     <span class="text-[10px] text-slate-500 dark:text-slate-400">objetivo ${goal}%</span>
+    </div>
+    ${semHtml}
+   </div>
+   <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">🧾 Mis últimos fallos</h4>
+    ${failsHtml}
+   </div>
+  </div>`;
+}
+
+// ============================================================================
+// v2.10: PLANIFICACIÓN DE LA ASIGNATURA — fecha de examen, temas estudiados
+// (a mano o solos al llegar al 75 %) y reparto por semanas de los pendientes.
+// Se guarda en el perfil de la asignatura: sp.planner = { examDate, studied }
+// ============================================================================
+const PLAN_AUTO_PCT = 75;
+function plGet() {
+ const sp = getSubjProfile();
+ if (!sp.planner || typeof sp.planner !== 'object') sp.planner = { examDate: '', studied: {} };
+ if (!sp.planner.studied || typeof sp.planner.studied !== 'object') sp.planner.studied = {};
+ return sp.planner;
+}
+function plIsStudied(pl, m) { const s = pl.studied[m]; return !!(s && !s.off); }
+// v2.12: un tema se marca solo cuando TODAS sus preguntas se han acertado al menos PLAN_AUTO_HITS veces
+const PLAN_AUTO_HITS = 2;
+function plMastered(r) {
+ const sp = getSubjProfile();
+ const qs = sp.questionStats || {};
+ return (r.allIds || []).filter(id => qs[id] && (qs[id].correct || 0) >= PLAN_AUTO_HITS).length;
+}
+function plMeetsAuto(r) { return r.total > 0 && plMastered(r) >= r.total; }
+function plSortMods(mods) { return mods.slice().sort((a, b) => String(a.module).localeCompare(String(b.module), undefined, { numeric: true })); }
+let plDirty = false;
+function plAutoSync() {
+ const pl = plGet();
+ const added = [];
+ computeModuleReview().forEach(r => {
+  const s = pl.studied[r.module];
+  // Las marcas automáticas antiguas (regla del 75 %) se retiran si no cumplen la regla nueva
+  if (s && !s.off && s.auto && !plMeetsAuto(r)) { delete pl.studied[r.module]; plDirty = true; return; }
+  if (s && !s.off) return;
+  // Si lo desmarcaste a mano, solo vuelve a marcarse con respuestas posteriores
+  if (s && s.off && !(r.lastTs > (Date.parse(s.at) || 0))) return;
+  if (plMeetsAuto(r)) {
+   pl.studied[r.module] = { at: new Date().toISOString(), auto: true, pct: r.pct };
+   added.push(r);
+  }
+ });
+ if (plDirty) { plDirty = false; saveState(); }
+ return added;
+}
+function plToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+function plParse(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function plDaysLeft(pl) { const d = plParse(pl.examDate); return d ? Math.round((d - plToday()) / 86400000) : null; }
+function plFmt(d) { return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', ''); }
+
+// Reparte los temas pendientes (en orden) entre las semanas que quedan; si quedan
+// 3 semanas o más, la última se reserva para repaso general y simulacros.
+function plSchedule(pl, mods) {
+ const days = plDaysLeft(pl);
+ const pending = plSortMods(mods).filter(r => !plIsStudied(pl, r.module));
+ if (days === null || days <= 0) return { days, pending, weeks: [] };
+ const today = plToday();
+ const W = Math.ceil(days / 7);
+ const S = Math.max(1, W - (W >= 3 ? 1 : 0));
+ const weeks = [];
+ for (let i = 0; i < W; i++) {
+  const start = new Date(today); start.setDate(start.getDate() + i * 7);
+  const end = new Date(today); end.setDate(end.getDate() + Math.min(i * 7 + 6, days - 1));
+  weeks.push({ i, start, end, topics: [] });
+ }
+ pending.forEach((r, k) => { weeks[Math.floor(k * S / pending.length)].topics.push(r); });
+ return { days, pending, weeks };
+}
+
+let plToastQueue = [];
+let plToastTimer = null;
+const _plBaseRecordQuestionEvaluation = recordQuestionEvaluation;
+recordQuestionEvaluation = function(qId, scoreOrBool) {
+ const out = _plBaseRecordQuestionEvaluation.apply(this, arguments);
+ try {
+  const added = plAutoSync();
+  if (added.length) {
+   plToastQueue.push(...added);
+   clearTimeout(plToastTimer);
+   plToastTimer = setTimeout(() => {
+    const list = plToastQueue; plToastQueue = [];
+    showToast(list.length === 1
+     ? `✅ ${reviewModuleTag(list[0].module)} ${list[0].name}: marcado como estudiado (todas acertadas ${PLAN_AUTO_HITS} veces)`
+     : `✅ Temas ${list.map(r => reviewModuleTag(r.module)).join(', ')} marcados como estudiados (todas acertadas ${PLAN_AUTO_HITS} veces)`, 5000);
+    const pm = document.getElementById('planner-modal');
+    if (pm && !pm.classList.contains('hidden')) renderPlanner();
+   }, 400);
+  }
+ } catch (e) { /* la planificación nunca debe romper la corrección */ }
+ return out;
+};
+
+function plRefresh() {
+ saveState();
+ renderPlanner();
+ if (isAppHomeOpen()) renderAppHome();
+}
+function plToggle(m, on) {
+ const pl = plGet();
+ pl.studied[m] = on ? { at: new Date().toISOString(), auto: false } : { off: true, at: new Date().toISOString() };
+ plRefresh();
+}
+function plSetDate(v) {
+ const pl = plGet();
+ pl.examDate = plParse(v) ? v : '';
+ plRefresh();
+}
+function plPickDate() {
+ const i = document.getElementById('pl-date-in');
+ if (!i) return;
+ try { if (typeof i.showPicker === 'function') { i.showPicker(); return; } } catch (e) { /* sigue abajo */ }
+ i.style.cssText = ''; i.focus(); i.click();
+}
+function plPractice(m) { togglePlannerModal(false); rvPracticeModule(m); }
+function plReview() { togglePlannerModal(false); appHomeGo('exam'); }
+
+function togglePlannerModal(show) {
+ const m = document.getElementById('planner-modal');
+ if (!m) return;
+ if (!show) { m.classList.add('hidden'); m.classList.remove('flex'); return; }
+ if (plAutoSync().length) saveState();
+ renderPlanner();
+ m.classList.remove('hidden');
+ m.classList.add('flex');
+}
+
+function plCountText(d) {
+ if (d === null) return 'Sin fecha de examen';
+ if (d < 0) return `El examen fue hace ${-d} día${d === -1 ? '' : 's'}`;
+ if (d === 0) return '¡El examen es hoy! Mucha suerte 💪';
+ const w = Math.ceil(d / 7);
+ return `Faltan ${d} día${d === 1 ? '' : 's'} · ${w} semana${w === 1 ? '' : 's'} de estudio`;
+}
+
+function renderPlanner() {
+ const box = document.getElementById('planner-body');
+ if (!box) return;
+ const cfg = getCurrentSubjectConfig();
+ const pl = plGet();
+ const mods = plSortMods(computeModuleReview());
+ const done = mods.filter(r => plIsStudied(pl, r.module)).length;
+ const sch = plSchedule(pl, mods);
+ const d = sch.days;
+ const title = document.getElementById('planner-title');
+ if (title) title.textContent = `🗓️ Planificación · ${cfg.shortName}`;
+ const unit = cfg.id === 'aso' ? 'tema' : 'módulo';
+
+ const chip = r => `<button type="button" class="pl-chip" onclick="plPractice(${escapeHtml(JSON.stringify(r.module))})" title="Practicar este ${unit}"><b>${reviewModuleTag(r.module)}</b><em>${escapeHtml(r.name)}</em>${r.pct !== null ? `<span class="home-plan-pill ${r.pct >= PLAN_AUTO_PCT ? 'is-ok' : 'is-warn'}">${formatPctEs(r.pct)}</span>` : ''}</button>`;
+ let weeksHtml;
+ if (d === null) weeksHtml = `<p class="pl-note">Pon arriba la fecha del examen y te repartiré por semanas los ${sch.pending.length} ${unit}s que te quedan por estudiar.</p>`;
+ else if (d <= 0) weeksHtml = `<p class="pl-note">${d === 0 ? 'Hoy toca examen: repasa tus fallos y las chuletas, sin empezar temas nuevos.' : 'Si tienes otra convocatoria, cambia la fecha y se rehace el plan.'}</p>`;
+ else if (!sch.pending.length) weeksHtml = `<p class="pl-note">🎉 Tienes todos los ${unit}s marcados como estudiados. Hasta el examen toca repasar: simulacros y tus fallos.</p>
+   <div class="pl-chips" style="margin-top:8px"><button type="button" class="pl-chip is-review" onclick="plReview()">📝 Hacer un simulacro</button></div>`;
+ else weeksHtml = sch.weeks.map(w => {
+   const range = w.start.getTime() === w.end.getTime() ? plFmt(w.start) : `${plFmt(w.start)} – ${plFmt(w.end)}`;
+   const body = w.topics.length
+    ? `<div class="pl-chips">${w.topics.map(chip).join('')}</div>`
+    : `<div class="pl-chips"><button type="button" class="pl-chip is-review" onclick="plReview()">🔁 Repaso general y simulacros</button></div>`;
+   return `<div class="pl-week ${w.i === 0 ? 'is-now' : ''}">
+    <div class="pl-week-h"><b>Semana ${w.i + 1}${w.i === 0 ? '<span class="pl-week-now">Ahora</span>' : ''}</b><span>${escapeHtml(range)}</span></div>
+    ${body}
+   </div>`;
+  }).join('') + `<p class="pl-note">El plan se reajusta solo: lo que marques como estudiado sale del reparto y lo que no te dé tiempo pasa a las semanas siguientes.</p>`;
+
+ const topicsHtml = mods.length ? mods.map(r => {
+  const on = plIsStudied(pl, r.module);
+  const s = pl.studied[r.module];
+  const done = plMastered(r);
+  const pill = r.pct === null
+   ? '<span class="home-plan-pill">Sin evaluar</span>'
+   : `<span class="home-plan-pill ${done >= r.total ? 'is-ok' : 'is-warn'}" title="Preguntas acertadas al menos ${PLAN_AUTO_HITS} veces">${done}/${r.total} ×${PLAN_AUTO_HITS}</span>`;
+  return `<label class="pl-topic ${on ? 'is-done' : ''}">
+   <input type="checkbox" ${on ? 'checked' : ''} onchange="plToggle(${escapeHtml(JSON.stringify(r.module))}, this.checked)" aria-label="Marcar ${escapeHtml(reviewModuleTag(r.module))} como estudiado">
+   <span class="pl-topic-name"><b>${reviewModuleTag(r.module)}</b>${escapeHtml(r.name)}</span>
+   ${on && s && s.auto ? '<span class="pl-auto" title="Marcado solo: todas sus preguntas acertadas al menos ${PLAN_AUTO_HITS} veces">auto</span>' : ''}${pill}
+  </label>`;
+ }).join('') : `<p class="pl-note">Esta asignatura aún no tiene ${unit}s con preguntas.</p>`;
+
+ // Conserva la posición de desplazamiento al redibujar (marcar/desmarcar no debe saltar arriba)
+ const prevTopics = box.querySelector('.pl-topics');
+ const keepScroll = { box: box.scrollTop, topics: prevTopics ? prevTopics.scrollTop : 0 };
+ const restoreScroll = () => {
+  box.scrollTop = keepScroll.box;
+  const t = box.querySelector('.pl-topics');
+  if (t) t.scrollTop = keepScroll.topics;
+ };
+ setTimeout(restoreScroll, 0);
+ box.innerHTML = `
+  <section class="pl-sec">
+   <h4>📅 Fecha del examen</h4>
+   <div class="pl-date">
+    <input type="date" id="pl-date-in" value="${escapeHtml(pl.examDate || '')}" min="${getTodayDateStr()}" onchange="plSetDate(this.value)" aria-label="Fecha del examen"${pl.examDate ? '' : ' style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"'}>
+    ${pl.examDate ? '' : '<button type="button" class="pl-btn is-primary" onclick="plPickDate()">📅 Elegir fecha</button>'}
+    <span class="pl-count">${escapeHtml(plCountText(d))}</span>
+    ${pl.examDate ? '<button type="button" class="pl-btn" onclick="plSetDate(\'\')">Quitar fecha</button>' : ''}
+   </div>
+  </section>
+  <section class="pl-sec">
+   <h4>🗂️ Plan por semanas <small>${sch.pending.length} pendiente${sch.pending.length === 1 ? '' : 's'}</small></h4>
+   ${weeksHtml}
+  </section>
+  <section class="pl-sec">
+   <h4>✅ ${unit === 'tema' ? 'Temas' : 'Módulos'} estudiados <small>${done}/${mods.length}</small></h4>
+   <div class="pl-bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${mods.length}"><span style="width:${mods.length ? (done / mods.length * 100) : 0}%"></span></div>
+   <p class="pl-note" style="margin:4px 0 10px">Márcalos a mano o deja que se marquen solos: cuando en prácticas y simulacros has acertado <b>todas</b> las preguntas de un ${unit} al menos ${PLAN_AUTO_HITS} veces. La etiqueta muestra cuántas llevas (p. ej. 5/8 ×2).</p>
+   <div class="pl-topics">${topicsHtml}</div>
+  </section>`;
+ restoreScroll();
+}
+
+function plannerHomeCardHtml() {
+ const pl = plGet();
+ if (plAutoSync().length) saveState();
+ const mods = computeModuleReview();
+ const total = mods.length;
+ const done = mods.filter(r => plIsStudied(pl, r.module)).length;
+ const sch = plSchedule(pl, mods);
+ const d = sch.days;
+ let daysBox, title, sub;
+ if (d === null) {
+  daysBox = `<span class="home-sched-days is-none" aria-hidden="true">${ni('calendar')}</span>`;
+  title = 'Planifica tu examen';
+  sub = `Pon la fecha y te reparto los temas por semanas · ${done}/${total} estudiados`;
+ } else if (d < 0) {
+  daysBox = `<span class="home-sched-days is-none" aria-hidden="true">${ni('flag')}</span>`;
+  title = 'Examen pasado';
+  sub = '¿Tienes otra convocatoria? Cambia la fecha y se rehace el plan';
+ } else {
+  daysBox = `<span class="home-sched-days"><b>${d}</b><small>${d === 1 ? 'día' : 'días'}</small></span>`;
+  title = d === 0 ? '¡Hoy es el examen! 💪' : `Examen el ${plFmt(plParse(pl.examDate))}`;
+  const wk = sch.weeks[0];
+  sub = `${done}/${total} estudiados` + (d === 0 ? ' · ¡Mucha suerte!'
+   : (wk && wk.topics.length ? ` · Esta semana: ${wk.topics.map(r => reviewModuleTag(r.module)).join(', ')}` : ' · Toca repasar con simulacros'));
+ }
+ return `<button type="button" class="home-sched" onclick="appHomeGo('planner')">
+   ${daysBox}
+   <span class="home-sched-txt"><b>${escapeHtml(title)}</b><span>${escapeHtml(sub)}</span>
+    <span class="home-progress"><span style="width:${total ? (done / total * 100) : 0}%"></span></span></span>
+   <span class="home-sched-go">${d === null ? 'Planificar →' : 'Ver plan →'}</span>
+  </button>`;
+}
+
+const _baseRenderUserProfileModal = renderUserProfileModal;
+renderUserProfileModal = function() {
+ _baseRenderUserProfileModal();
+ renderEvolutionChart();
+ renderReviewPanel();
+ const up = getUserProfile();
+ const sp = getSubjProfile();
+ let reviewableHist = 0;
+ getActiveBankQuestions().forEach(q => {
+  const s = sp.questionStats ? sp.questionStats[q.id] : null;
+  if (s && (s.lastResult === 'wrong' || s.lastResult === 'partial')) reviewableHist++;
+ });
+ const failedEl = document.getElementById('prof-failed-count');
+ if (failedEl) failedEl.textContent = reviewableHist;
+
+ if (!USERS_META[up.id]) {
+  const wrap = document.getElementById('prof-user-buttons-list');
+  if (wrap && !document.getElementById('btn-delete-custom-user')) {
+   const delBtn = document.createElement('button');
+   delBtn.id = 'btn-delete-custom-user';
+   delBtn.type = 'button';
+   delBtn.onclick = () => deleteCustomUserProfile(up.id);
+   delBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-500/30 transition cursor-pointer';
+   delBtn.textContent = `🗑️ Eliminar "${up.userName}"`;
+   wrap.appendChild(delBtn);
+  }
+ }
+};
+
+const _baseOnSetupSubjectChange = onSetupSubjectChange;
+onSetupSubjectChange = function(sid) {
+ _baseOnSetupSubjectChange(sid);
+ const cfg = SUBJECTS_DB[sid] || SUBJECTS_DB.sad;
+ const maxId = Math.max(...cfg.questions.map(q => q.id));
+ const startInp = document.getElementById('setup-range-start');
+ const endInp = document.getElementById('setup-range-end');
+ if (startInp) startInp.max = maxId;
+ if (endInp) {
+  endInp.max = maxId;
+  if (parseInt(endInp.value, 10) > maxId) endInp.value = maxId;
+ }
+};
+
+const _baseApplySessionSetup = applySessionSetup;
+applySessionSetup = function() {
+ const countOption = document.getElementById('setup-count').value;
+ const groupByTopic = document.getElementById('setup-group-topic').checked;
+ const selectedSubjId = document.getElementById('setup-subject').value;
+ const selectedUserId = document.getElementById('setup-user').value;
+
+ if (countOption === 'hist_wrong') {
+  appStore.activeUserId = selectedUserId;
+  const up = getUserProfile();
+  up.activeSubject = selectedSubjId;
+  const cfg = getCurrentSubjectConfig();
+  const sp = getSubjProfile();
+  const st = getState();
+  sp.studiedMaxModule = cfg.maxAllModule;
+  populateTopicSelectors();
+
+  let mode = document.querySelector('input[name="setup-mode"]:checked').value;
+  const shuffleOpts = document.getElementById('setup-shuffle-opts').checked;
+  const timerMins = parseInt(document.getElementById('setup-timer-mins').value, 10) || 0;
+  const examPenalty = parseFloat((document.getElementById('setup-exam-penalty') && document.getElementById('setup-exam-penalty').value) || '0') || 0;
+
+  const activeQuestions = getActiveBankQuestions();
+  let pool = activeQuestions.filter(q => {
+   const s = sp.questionStats ? sp.questionStats[q.id] : null;
+   return s && (s.lastResult === 'wrong' || s.lastResult === 'partial');
+  }).map(q => q.id);
+
+  let label = '';
+  if (pool.length === 0) {
+   showToast(`¡${up.userName} no tiene preguntas por dominar! Cargando bloque inteligente.`);
+   pool = sampleSmartWeightedAcrossTopics(Math.min(50, activeQuestions.length), groupByTopic);
+   label = `🧠 Bloque Inteligente ${pool.length}`;
+  } else {
+   if (groupByTopic) pool.sort((a, b) => getQuestionById(a).module - getQuestionById(b).module || a - b);
+   else pool = shuffleArray(pool);
+   label = `🎯 Por dominar (${pool.length} preg.)`;
+  }
+
+  stopTimer();
+  st.mode = mode;
+  st.sessionLabel = label;
+  st.sessionStartedAt = Date.now();
+  st.sessionSavedToHistory = false;
+  st.historyEntryId = null;
+  st.examSubmitted = false;
+  st.examPenalty = mode === 'exam' ? examPenalty : 0;
+ st.examPenalizeMulti = mode === 'exam' && !!(document.getElementById('setup-exam-penalize-multi') && document.getElementById('setup-exam-penalize-multi').checked);
+  st.practiceCompleted = false;
+  st.resultsCardDismissed = false;
+  st.sessionIds = pool;
+  st.filteredIds = [...pool];
+  st.currentIndex = 0;
+  st.answers = {};
+  st.checked = {};
+  st.flagged = {};
+  st.hintVisible = {};
+  st.noteOpen = {};
+  st.shuffleOpts = shuffleOpts;
+  st.shuffledOptMaps = {};
+
+  document.getElementById('filter-module').value = 'all';
+  document.getElementById('filter-type').value = 'all';
+  document.getElementById('filter-history').value = 'all';
+  document.getElementById('search-input').value = '';
+
+  if (mode === 'exam') startTimer(timerMins);
+  else {
+   st.timerEnabled = false;
+   st.timerSeconds = 0;
+   st.timerEndsAt = null;
+   document.getElementById('timer-badge').classList.add('hidden');
+  }
+  closeSetupModal();
+  saveState();
+  if (typeof hideAppHome === 'function') hideAppHome();
+  renderAll();
+  return;
+ }
+
+ _baseApplySessionSetup();
+ if (typeof hideAppHome === 'function') hideAppHome();
+ if (countOption === 'range' && !groupByTopic) {
+  const st = getState();
+  st.sessionIds = shuffleArray(st.sessionIds);
+  st.filteredIds = [...st.sessionIds];
+  saveState();
+  renderAll();
+ }
+};
+
+// v12.4: "Por qué no es correcta tu respuesta" — explica cada opción incorrecta que marcó el usuario
+function getWrongWhyItems(q, ansOverride) {
+ if (!q || typeof WRONG_WHY === 'undefined') return [];
+ const cfg = getCurrentSubjectConfig();
+ const bank = WRONG_WHY[cfg.id === 'aso' ? 'aso' : (cfg.id === 'sad' ? 'sec' : cfg.id)] || {};
+ const ww = (cfg.custom && typeof sbWrongWhy === 'function') ? sbWrongWhy(cfg, q) : (bank[String(q.id)] || {});
+ const st = getState();
+ const userAns = ansOverride !== undefined ? ansOverride : st.answers[q.id];
+ const { qObj } = ansOverride !== undefined ? { qObj: q } : getDisplayQuestionData(q);
+ const items = [];
+ if (q.type === 'single' || q.type === 'multi') {
+  (Array.isArray(userAns) ? userAns : []).forEach(idx => {
+   if (q.ans.includes(idx)) return;
+   const optText = (qObj.opts && qObj.opts[idx] !== undefined) ? qObj.opts[idx] : q.opts[idx];
+   items.push({ chosen: optText, why: ww[String(idx)] || '' });
+  });
+ } else if (q.type === 'match') {
+  (Array.isArray(userAns) ? userAns : []).forEach((val, pIdx) => {
+   const pair = q.pairs[pIdx];
+   if (!pair || !val || val === pair.ans) return;
+   const cIdx = q.choices.indexOf(val);
+   const label = (qObj.choices && qObj.choices[cIdx] !== undefined) ? qObj.choices[cIdx] : val;
+   const prompt = (qObj.pairs && qObj.pairs[pIdx]) ? qObj.pairs[pIdx].prompt : pair.prompt;
+   const meaning = ww['c' + cIdx] || '';
+   const why = pair.ans
+    ? meaning
+    : `Esta descripción no tiene pareja: había que dejarla vacía.${meaning ? ' ' + meaning : ''}`;
+   items.push({ chosen: label, where: prompt, why });
+  });
+ }
+ return items;
+}
+
+function renderWhyWrongBox() {
+ const old = document.getElementById('why-wrong-box');
+ if (old) old.remove();
+ const st = getState();
+ const qId = st.filteredIds[st.currentIndex];
+ const q = getQuestionById(qId);
+ if (!q) return;
+ const showCorrection = (st.mode === 'practice' && !!st.checked[qId]) || (st.mode === 'exam' && st.examSubmitted);
+ if (!showCorrection || getQuestionStatus(q) === 'correct') return;
+ const items = getWrongWhyItems(q);
+ if (items.length === 0) return;
+ const box = document.createElement('div');
+ box.id = 'why-wrong-box';
+ box.className = 'mt-3 pt-3 border-t border-rose-500/25';
+ const li = items.map(it => {
+  const head = it.where
+   ? `Pusiste <strong>«${formatRichText(it.chosen)}»</strong> en «${formatRichText(it.where.length > 90 ? it.where.slice(0, 87) + '…' : it.where)}»`
+   : `Marcaste <strong>«${formatRichText(it.chosen)}»</strong>`;
+  const why = it.why ? formatRichText(it.why) : '<em>(Explicación pendiente de añadir para esta opción.)</em>';
+  return `<li class="leading-relaxed">${head}: ${why}</li>`;
+ }).join('');
+ box.innerHTML = `<div class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-1.5">✕ Por qué no es correcta tu respuesta</div>
+  <ul class="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">${li}</ul>`;
+ const fb = document.getElementById('feedback-box');
+ if (fb && !fb.classList.contains('hidden')) fb.appendChild(box);
+}
+
+const _baseRenderQuestionCardWW = renderQuestionCard;
+renderQuestionCard = function() {
+ _baseRenderQuestionCardWW();
+ renderWhyWrongBox();
+};
+
