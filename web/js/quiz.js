@@ -205,6 +205,7 @@ function keepCorruptCopy(raw) {
 }
 
 function saveState() {
+ if (typeof rvInvalidateModCache === 'function') rvInvalidateModCache(); // caché de «Qué repasar» (review.js)
  try {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(appStore));
   commitGoodState(false);
