@@ -1780,3 +1780,39 @@ html.dark #question-container > div:first-child{background:var(--pN-950) !import
 .pdfv-body { flex: 1; overflow: auto; text-align: center; background: #e2e8f0; padding: 8px; }
 .dark .pdfv-body { background: #1e293b; }
 #pdf-view-canvas { background: #fff; max-width: 100%; }
+
+/* ===== Cabeceras a todo el ancho (ventanas, apuntes/glosario y barra de filtros) ===== */
+/* Ventanas: en móvil la ✕ arriba a la derecha y los botones de la cabecera a todo el ancho; Chuletas sin pisar el título */
+#cheatsheet-modal > div > div.border-b:first-child { padding-right: 1rem; }
+@media (min-width: 640px) { #cheatsheet-modal > div > div.border-b:first-child { padding-right: 1.25rem; } }
+#cheatsheet-modal > div > div.border-b:first-child > div:nth-child(2) { flex: 1 1 auto; }
+#cheatsheet-modal > div > div.border-b:first-child > div:first-child { flex: 1 1 100%; padding-right: 2.25rem; }
+#cheatsheet-modal > div > div.border-b:first-child > div:nth-child(2) > button:not(.hidden) { flex: 1 1 auto; justify-content: center; }
+#profile-scope-badge { max-width: 100%; }
+@media (max-width: 639px) {
+ :is(#help-modal,#user-profile-modal,#module-stats-modal) > div > div.border-b:first-child { position: relative; padding-right: 3.5rem; flex-wrap: wrap; }
+ :is(#help-modal,#user-profile-modal,#module-stats-modal) > div > div.border-b:first-child button[aria-label="Cerrar"] { position: absolute; top: .85rem; right: .85rem; }
+ :is(#help-modal,#user-profile-modal,#module-stats-modal) > div > div.border-b:first-child > div:first-child { flex: 1 1 18rem; min-width: 0; }
+ :is(#help-modal,#module-stats-modal) > div > div.border-b:first-child > div:nth-child(2) { flex: 1 1 100%; margin-right: -2.25rem; }
+ #help-modal > div > div.border-b:first-child > div:nth-child(2) > button:not([aria-label="Cerrar"]) { flex: 1 1 auto; justify-content: center; }
+ #module-stats-modal > div > div.border-b:first-child > div:nth-child(2) > div { flex: 1 1 auto; }
+ #module-stats-modal > div > div.border-b:first-child > div:nth-child(2) > div > button { flex: 1 1 0; }
+ #user-profile-modal > div > div.border-b:first-child > div:first-child { align-items: flex-start; }
+}
+/* Mis apuntes / Glosario / editores: en móvil la ✕ arriba a la derecha y los botones en su propia fila */
+.nt-btn.hidden { display: none; }
+@media (max-width: 600px) {
+ .nt-head { position: relative; flex-wrap: wrap; column-gap: 0; padding-right: 64px; }
+ .nt-head > :first-child { flex: 1 1 12rem; min-width: 0; }
+ .nt-head .nt-close { position: absolute; top: 12px; right: 14px; }
+ .nt-head-actions:has(> :not(.nt-close):not(.hidden):not(input)) { flex: 1 1 100%; margin-right: -46px; }
+ .nt-head-actions > :not(.nt-close):not(.hidden) { flex: 1 1 auto; justify-content: center; }
+}
+/* Glosario: buscador, desplegables y pestañas reparten el ancho */
+.gl-bar > .ns-btn, .gl-bar > select:not(.ns-native) { flex: 1 1 9rem; }
+.gl-tabs > .gl-tab { flex: 1 1 auto; text-align: center; }
+/* Barra de filtros de Práctica/Simulacro: filtros y buscador llenan la fila */
+#filter-subbar > div > div:first-child { flex: 1 1 auto; }
+#filter-subbar > div > div:first-child > :not(#current-mode-badge):not(.hidden):not(.ns-native) { flex: 1 1 auto; }
+#filter-subbar > div > div:last-child { flex: 1 1 14rem; }
+#filter-subbar > div > div:last-child > .relative { flex: 1 1 auto; width: auto; }
