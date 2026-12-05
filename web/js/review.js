@@ -7,7 +7,7 @@ function computeModuleReview() {
  const map = {};
  getActiveBankQuestions().forEach(q => {
   const m = q.module;
-  if (!map[m]) map[m] = { module: m, name: (cfg.moduleNames[m] || `Tema ${m}`).replace(/^(Módulo|Modulo|Tema)\s*\d+\s*[:.\-–—]\s*/i, ''), total: 0, evaluated: 0, points: 0, fails: 0, traps: 0, unseen: 0, lastTs: 0, failIds: [], trapIds: [], unseenIds: [], allIds: [] };
+  if (!map[m]) map[m] = { module: m, name: (cfg.moduleNames[m] || `Tema ${m}`).replace(/^(Módulo|Modulo|Tema)\s*\d+\s*[:.\-–—]\s*/i, ''), total: 0, evaluated: 0, points: 0, fails: 0, traps: 0, unseen: 0, lastTs: 0, failIds: [], trapIds: [], unseenIds: [], allIds: [], pendingIds: [], hits1: 0 };
   const r = map[m];
   r.total++; r.allIds.push(q.id);
   const s = sp.questionStats ? sp.questionStats[q.id] : null;
@@ -15,6 +15,9 @@ function computeModuleReview() {
    r.evaluated++;
    r.points += typeof s.lastScore === 'number' ? s.lastScore : (s.lastResult === 'correct' ? 1 : 0);
    if (s.lastResult === 'wrong' || s.lastResult === 'partial') { r.fails++; r.failIds.push(q.id); }
+   // Vistas y sin fallo pendiente, pero aún sin los aciertos que pide «Módulos estudiados»
+   else if ((s.correct || 0) < PLAN_AUTO_HITS) r.pendingIds.push(q.id);
+   if ((s.correct || 0) > 0 && (s.correct || 0) < PLAN_AUTO_HITS) r.hits1++;
    const ts = s.lastDate ? new Date(s.lastDate).getTime() : 0;
    if (ts > r.lastTs) r.lastTs = ts;
   } else { r.unseen++; r.unseenIds.push(q.id); }
@@ -29,17 +32,22 @@ function reviewModuleTag(m) {
 
 function computeTodayPlan(mods, goal) {
  const now = Date.now();
+ const sp = getSubjProfile();
+ const studied = (sp.planner && sp.planner.studied) || {};
  const scored = mods.map(m => {
+  const st = studied[m.module];
+  const pend = st && !st.off ? 0 : (m.pendingIds || []).length;
   const days = m.lastTs ? (now - m.lastTs) / 86400000 : 0;
   const spacing = m.lastTs ? Math.min(3, Math.log2(1 + days)) : 0;
   const weak = m.pct !== null && m.pct < goal ? (goal - m.pct) / 10 : 0;
-  const score = m.fails * 3 + m.traps * 2 + weak + spacing + Math.min(3, m.unseen * 0.5);
+  const score = m.fails * 3 + m.traps * 2 + weak + spacing + Math.min(3, m.unseen * 0.5) + Math.min(2, pend * 0.3);
   const reasons = [];
   if (m.fails) reasons.push(`${m.fails} fallo(s) por dominar`);
   if (m.pct !== null && m.pct < goal) reasons.push(`${formatPctEs(m.pct)} de acierto`);
   if (m.traps) reasons.push(`${m.traps} trampa(s)`);
   if (m.lastTs && days >= 3) reasons.push(`sin repasar desde hace ${Math.floor(days)} días`);
   if (m.unseen) reasons.push(`${m.unseen} sin ver`);
+  if (pend) reasons.push(`${pend} por consolidar`);
   return { ...m, score, reasons };
  }).filter(m => m.score > 0).sort((a, b) => b.score - a.score);
  return scored.slice(0, 2);
@@ -91,11 +99,27 @@ function rvStartPlan() {
  let ids = [];
  plan.forEach(m => { ids.push(...m.failIds, ...m.trapIds); });
  ids = Array.from(new Set(ids));
+ // Se intercalan preguntas nuevas con las acertadas menos de PLAN_AUTO_HITS veces (las más antiguas
+ // primero): si no, el plan nunca vuelve a ellas y «Módulos estudiados» no avanza.
+ const qs = getSubjProfile().questionStats || {};
+ const lastTs = id => (qs[id] && qs[id].lastDate ? Date.parse(qs[id].lastDate) || 0 : 0);
  const unseen = shuffleArray(plan.flatMap(m => m.unseenIds));
- while (ids.length < 10 && unseen.length) ids.push(unseen.shift());
+ // Los temas marcados como estudiados no vuelven a pedir las ya acertadas (solo fallos, trampas y sin ver)
+ const studied = (getSubjProfile().planner || {}).studied || {};
+ const pending = shuffleArray(plan.filter(m => !(studied[m.module] && !studied[m.module].off)).flatMap(m => m.pendingIds || [])).sort((a, b) => lastTs(a) - lastTs(b));
+ while (ids.length < 10 && (unseen.length || pending.length)) {
+  if (pending.length) ids.push(pending.shift());
+  if (ids.length < 10 && unseen.length) ids.push(unseen.shift());
+ }
  if (!ids.length) ids = plan.flatMap(m => m.allIds);
  ids = ids.slice(0, 25);
  startReviewSession(ids, `Plan de hoy: ${plan.map(m => reviewModuleTag(m.module)).join(' + ')} (${ids.length} preg.)`);
+}
+
+// Aviso bajo «Empezar el plan»: qué incluye el plan de hoy
+function rvPlanStudiedNoteText(n) {
+ const k = typeof n === 'number' ? n : computeTodayPlan(computeModuleReview(), getUserProfile().targetScore || 75).length;
+ return `${k === 1 ? 'Tu tema más urgente' : `Tus ${k} temas más urgentes`}. En los ya estudiados, solo fallos y preguntas nuevas.`;
 }
 
 function getRecentFails(limit = 10) {
@@ -147,7 +171,7 @@ function renderReviewPanel() {
  const plan = computeTodayPlan(mods, goal);
  const planHtml = plan.length
   ? `<ul class="space-y-1.5 my-2">${plan.map(m => `<li class="text-xs sm:text-sm"><strong class="font-mono text-indigo-700 dark:text-indigo-300">${reviewModuleTag(m.module)}</strong> ${escapeHtml(m.name)} <span class="text-slate-500 dark:text-slate-400">— ${escapeHtml(m.reasons.join(' · '))}</span></li>`).join('')}</ul>
-     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Empezar el plan de hoy</button>`
+     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Empezar el plan de hoy</button><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>`
   : `<p class="text-xs text-slate-600 dark:text-slate-300 my-1">🎉 No hay nada pendiente: todos los temas están por encima de tu objetivo (${goal}%).</p>`;
 
  // --- Semáforo ---
@@ -392,7 +416,7 @@ function renderPlanner() {
   const done = plMastered(r);
   const pill = r.pct === null
    ? '<span class="home-plan-pill">Sin evaluar</span>'
-   : `<span class="home-plan-pill ${done >= r.total ? 'is-ok' : 'is-warn'}" title="Preguntas acertadas al menos ${PLAN_AUTO_HITS} veces">${done}/${r.total} ×${PLAN_AUTO_HITS}</span>`;
+   : `<span class="home-plan-pill ${done >= r.total ? 'is-ok' : 'is-warn'}" title="${done} acertadas al menos ${PLAN_AUTO_HITS} veces${r.hits1 ? ` y ${r.hits1} acertada${r.hits1 === 1 ? '' : 's'} solo 1 vez` : ''}">${r.hits1 ? `<span style="display:inline-block;text-align:center;line-height:1.15">${done}/${r.total} ×${PLAN_AUTO_HITS}<br><small style="font-size:.82em;opacity:.85">+${r.hits1} ×1</small></span>` : `${done}/${r.total} ×${PLAN_AUTO_HITS}`}</span>`;
   return `<label class="pl-topic ${on ? 'is-done' : ''}">
    <input type="checkbox" ${on ? 'checked' : ''} onchange="plToggle(${escapeHtml(JSON.stringify(r.module))}, this.checked)" aria-label="Marcar ${escapeHtml(reviewModuleTag(r.module))} como estudiado">
    <span class="pl-topic-name"><b>${reviewModuleTag(r.module)}</b>${escapeHtml(r.name)}</span>
@@ -426,7 +450,7 @@ function renderPlanner() {
   <section class="pl-sec">
    <h4>✅ ${unit === 'tema' ? 'Temas' : 'Módulos'} estudiados <small>${done}/${mods.length}</small></h4>
    <div class="pl-bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${mods.length}"><span style="width:${mods.length ? (done / mods.length * 100) : 0}%"></span></div>
-   <p class="pl-note" style="margin:4px 0 10px">Márcalos a mano o deja que se marquen solos: cuando en prácticas y simulacros has acertado <b>todas</b> las preguntas de un ${unit} al menos ${PLAN_AUTO_HITS} veces. La etiqueta muestra cuántas llevas (p. ej. 5/8 ×2).</p>
+   <p class="pl-note" style="margin:4px 0 10px">Márcalos a mano o deja que se marquen solos: cuando en prácticas y simulacros has acertado <b>todas</b> las preguntas de un ${unit} al menos ${PLAN_AUTO_HITS} veces. La etiqueta muestra cuántas llevas (p. ej. 5/8 ×2; debajo, +2 ×1 son las acertadas solo una vez). El plan de hoy vuelve a preguntarte las que aún no tienen sus dos aciertos.</p>
    <div class="pl-topics">${topicsHtml}</div>
   </section>`;
  restoreScroll();
