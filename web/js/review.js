@@ -237,7 +237,7 @@ function rvPlanIds(plan) {
  return ids;
 }
 function rvStartPlan() {
- const goal = getUserProfile().targetScore || 75;
+ const goal = getSubjectGoal();
  const all = computeTodayPlanAll(computeModuleReview(), goal);
  if (!all.length) { showToast('¡No hay nada pendiente! Todo está por encima de tu objetivo.'); return; }
  // Se empieza con los 2 temas más urgentes y se añaden los siguientes hasta llegar a ~8 preguntas
@@ -275,7 +275,7 @@ function srNextDueText(mods) {
 
 // Aviso bajo «Empezar el plan»: qué incluye el plan de hoy
 function rvPlanStudiedNoteText(n) {
- const plan = computeTodayPlan(computeModuleReview(), getUserProfile().targetScore || 75);
+ const plan = computeTodayPlan(computeModuleReview(), getSubjectGoal());
  const k = typeof n === 'number' ? n : plan.length;
  const head = plan.some(m => m.inWeek) ? 'Prioriza los temas de esta semana y tus fallos' : (k === 1 ? 'Tu tema más urgente' : `Tus ${k} temas más urgentes`);
  return `${head}; en los ya estudiados, solo fallos y preguntas nuevas.`;
@@ -322,7 +322,7 @@ function renderReviewPanel() {
  if (!wrap) return;
  const up = getUserProfile();
  const cfg = getCurrentSubjectConfig();
- const goal = up.targetScore || 75;
+ const goal = getSubjectGoal(null, up);
  const mods = computeModuleReview();
  const anyData = mods.some(m => m.evaluated > 0);
 
@@ -479,7 +479,7 @@ function plNeed(r, goal) {
 const PLAN_MAX_DAILY = 30; // más preguntas nuevas al día que esto se considera demasiado
 function plSchedule(pl, mods) {
  const days = plDaysLeft(pl);
- const goal = Math.max(10, Math.min(100, Number(getUserProfile().targetScore) || 75));
+ const goal = getSubjectGoal();
  const pending = plSortMods(mods).filter(r => !plIsStudied(pl, r.module))
   .map(r => ({ r, n: plNeed(r, goal) })).sort((a, b) => b.n - a.n).map(x => x.r); // estable: empates por número de tema
  if (days === null || days <= 0) return { days, pending, weeks: [] };
@@ -694,7 +694,7 @@ function renderPlanner() {
    <div class="pl-bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${mods.length}"><span style="width:${mods.length ? (done / mods.length * 100) : 0}%"></span></div>
    <p class="pl-note" style="margin:4px 0 10px">Márcalos a mano o deja que se marquen solos: cuando en prácticas y simulacros has acertado <b>todas</b> las preguntas de un ${unit} ${PLAN_AUTO_HITS} veces seguidas. La etiqueta muestra cuántas llevas (p. ej. 5/8 ×2; debajo, +2 ×1 son las acertadas solo una vez). El plan de hoy te las vuelve a preguntar en días distintos (la fallada, ese mismo día; tras el primer acierto, al día siguiente) hasta que lleven ${PLAN_AUTO_HITS} aciertos seguidos; si fallas una, empieza de cero.</p>
    <p class="pl-note" style="margin:0 0 10px"><b>Marcar / desmarcar:</b> marcar a mano un ${unit} lo da por estudiado y el plan de hoy solo le pide fallos y preguntas nuevas. Desmarcarlo lo devuelve al plan completo y no se vuelve a marcar solo hasta que respondas preguntas suyas nuevas. Lo que acabas de responder no vuelve en la siguiente tanda del mismo día: las falladas vuelven mañana y las acertadas, cuando les toque su repaso.</p>
-   <p class="pl-note" style="margin:0 0 10px"><b>Progreso:</b> ${escapeHtml(rvProgressCountsText(mods, getUserProfile().targetScore || 75))}</p>
+   <p class="pl-note" style="margin:0 0 10px"><b>Progreso:</b> ${escapeHtml(rvProgressCountsText(mods, getSubjectGoal()))}</p>
    <div class="pl-topics">${topicsHtml}</div>
   </section>`;
  restoreScroll();
@@ -708,7 +708,7 @@ function plannerHomeCardHtml() {
  const done = mods.filter(r => plIsStudied(pl, r.module)).length;
  const sch = plSchedule(pl, mods);
  const d = sch.days;
- const goal0 = getUserProfile().targetScore || 75;
+ const goal0 = getSubjectGoal();
  const good = mods.filter(r => r.pct !== null && r.pct >= goal0).length;
  let daysBox, title, sub;
  if (d === null) {

@@ -477,7 +477,7 @@ function sampleSmartWeightedAcrossTopics(count, groupSequentiallyByTopic = false
  const activeQuestions = getActiveBankQuestions();
  const up = getUserProfile();
  const sp = getSubjProfile();
- const goal = up.targetScore || 75;
+ const goal = getSubjectGoal(null, up);
 
  const modStats = {};
  activeQuestions.forEach(q => {

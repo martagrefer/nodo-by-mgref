@@ -226,6 +226,8 @@ function sanitizeSubjectProgress(sid, s, ss) {
   studiedMaxModule: getSubjectMaxModule(sid),
   questionStats: stats, trapQuestions: traps, questionNotes: notes,
   customCheatSheet: cheats, attemptsHistory: hist };
+ // Nota objetivo propia de la asignatura (50-100); sin ella se usa la global
+ { const g = Number(s.goal); if (s.goal != null && Number.isFinite(g) && g >= 50 && g <= 100) subject.goal = Math.round(g); else delete subject.goal; }
  // Planificación (fecha de examen y temas estudiados)
  if (isObj(s.planner)) {
   const pl = { examDate: /^\d{4}-\d{2}-\d{2}$/.test(s.planner.examDate || '') ? s.planner.examDate : '', studied: {} };
@@ -620,6 +622,22 @@ function getUserProfile() {
  if (up.pendingProgress && up.pendingProgress[sid] && typeof applyPendingProgressFor === 'function') applyPendingProgressFor(up, sid);
  });
  return up;
+}
+
+// Nota objetivo (%): la de la asignatura si la tiene (sp.goal, 50-100); si no, la global del usuario.
+function getSubjectGoal(sid, up) {
+ up = up || getUserProfile();
+ sid = sid || getCurrentSubjectConfig().id;
+ const sp = up.subjects && up.subjects[sid];
+ const g = sp ? Number(sp.goal) : NaN;
+ if (Number.isFinite(g) && g >= 50 && g <= 100) return Math.round(g);
+ return Math.max(10, Math.min(100, Number(up.targetScore) || 75));
+}
+function subjectHasOwnGoal(sid, up) {
+ up = up || getUserProfile();
+ const sp = up.subjects && up.subjects[sid || getCurrentSubjectConfig().id];
+ const g = sp ? Number(sp.goal) : NaN;
+ return Number.isFinite(g) && g >= 50 && g <= 100;
 }
 
 function getCurrentSubjectConfig() {

@@ -140,6 +140,18 @@ function seTypeLabel(q) {
  return 'Opción única';
 }
 
+function seSetGoal(v) {
+ const s = seSubject(); if (!s) return;
+ const up = getUserProfile();
+ if (!up.subjects[s.id]) up.subjects[s.id] = createDefaultSubjectProfile(s.id);
+ const g = Number(v);
+ if (v === '' || !(g >= 50 && g <= 100)) delete up.subjects[s.id].goal; else up.subjects[s.id].goal = Math.round(g);
+ saveState();
+ if (typeof renderAll === 'function') try { renderAll(); } catch (e) { /* vista no activa */ }
+ if (typeof renderAppHome === 'function') try { renderAppHome(); } catch (e) { /* inicio no visible */ }
+ showToast(v === '' ? '✓ Nota objetivo: se usa la general' : `✓ Nota objetivo de ${s.shortName}: ${Math.round(g)} %`);
+}
+
 function seRender() {
  const body = document.getElementById('se-body');
  const s = seSubject();
@@ -158,6 +170,14 @@ function seRender() {
     ${!s.custom && beHasMeta(s.id) ? `<button type="button" class="nt-btn" onclick="beResetMeta()">Restaurar original</button>` : ''}
     <button type="button" class="nt-btn nt-btn-primary" onclick="seSaveSettings()">💾 Guardar ${s.custom ? 'cambios' : 'nombre e icono'}</button>
    </div>
+  </div>
+  <div class="se-sec" id="se-goal">
+   <h4>Nota objetivo</h4>
+   <p class="se-note" style="margin:0 0 10px">Meta de acierto (%) solo para esta asignatura. Marca «Meta» en Inicio, el semáforo de temas, el plan de repaso y el simulacro. Sin valor propio se usa tu nota general (${Math.max(10, Math.min(100, Number(getUserProfile().targetScore) || 75))} %).</p>
+   <select class="se-sel" onchange="seSetGoal(this.value)" aria-label="Nota objetivo de la asignatura">
+    <option value="" ${subjectHasOwnGoal(s.id) ? '' : 'selected'}>Usar la general (${Math.max(10, Math.min(100, Number(getUserProfile().targetScore) || 75))} %)</option>
+    ${[50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100].map(v => `<option value="${v}" ${subjectHasOwnGoal(s.id) && getSubjectGoal(s.id) === v ? 'selected' : ''}>${v} %</option>`).join('')}
+   </select>
   </div>
   <div class="se-sec">
    <h4>Ampliar desde el temario</h4>
