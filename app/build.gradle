@@ -50,3 +50,13 @@ android {
 
 dependencies {
 }
+
+// Fuente única del frontend: web/ (la sirve también server/server.js).
+// app/src/main/assets/ es generado en cada compilación y está en .gitignore.
+tasks.register('syncWebAssets', Sync) {
+    from rootProject.file('web')
+    into file('src/main/assets')
+}
+tasks.named('preBuild') {
+    dependsOn 'syncWebAssets'
+}

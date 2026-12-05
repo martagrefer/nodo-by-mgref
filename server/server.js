@@ -8,10 +8,11 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.DEFAULT_APP_PORT) || 3000;
 const HOST = '0.0.0.0';
-const ASSETS_DIR = path.resolve(__dirname, 'app', 'src', 'main', 'assets');
+const ROOT_DIR = path.resolve(__dirname, '..');
+const ASSETS_DIR = path.resolve(ROOT_DIR, 'web');
 const INDEX_FILE = path.join(ASSETS_DIR, 'index.html');
-const GRADLE_FILE = path.resolve(__dirname, 'app', 'build.gradle');
-const STRINGS_FILE = path.resolve(__dirname, 'app', 'src', 'main', 'res', 'values', 'strings.xml');
+const GRADLE_FILE = path.resolve(ROOT_DIR, 'app', 'build.gradle');
+const STRINGS_FILE = path.resolve(ROOT_DIR, 'app', 'src', 'main', 'res', 'values', 'strings.xml');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',

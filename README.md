@@ -40,7 +40,7 @@ Nodo trae tres asignaturas **de prueba** para que se vea cómo queda una asignat
   Se puede editar (nombre, icono, módulos y cada pregunta) y marcar preguntas «🔧 Para editar» mientras estudias.
 - **Preguntas con tu IA** (Ajustes de la asignatura): Nodo prepara las instrucciones para la IA que uses (asignatura, módulos, formato JSON y,
   si quieres, tus apuntes); pegas su respuesta o el archivo y Nodo revisa las preguntas antes de añadirlas. Nodo no se conecta a ninguna IA.
-- La lectura de PDF usa [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0, licencia en `app/src/main/assets/pdfjs/LICENSE.txt`).
+- La lectura de PDF usa [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0, licencia en `web/pdfjs/LICENSE.txt`).
 
 ## Descargar
 En [Releases](../../releases/latest) está la última APK (`NodoByMGref-vX.Y.apk`). Para instalarla hay que permitir
@@ -53,10 +53,10 @@ En [Releases](../../releases/latest) está la última APK (`NodoByMGref-vX.Y.apk
   - Cada push a `main` genera una APK de prueba en *Actions → ejecución → Artifacts*.
   - Para publicar: sube `versionName` y `versionCode` (+1) en `app/build.gradle` y crea la Release `vX.Y`.
     Si la etiqueta no coincide con `versionName`, no se publica.
-- Vista previa web: `npm run dev` (`server.js`, puerto 3000). Ya no basta con abrir `index.html` por `file://` en el navegador: los bancos `data/*.json` se cargan por XHR (en la app Android funciona; en escritorio usa un servidor HTTP).
+- Vista previa web: `npm run dev` (`server/server.js`, puerto 3000, sirve `web/`). Ya no basta con abrir `index.html` por `file://` en el navegador: los bancos `data/*.json` se cargan por XHR (en la app Android funciona; en escritorio usa un servidor HTTP).
 
 ## Para asistentes de IA que editen este repositorio
-- El simulador está dividido en `app/src/main/assets/` (`index.html`, `css/`, `js/`, `data/`). Ver «Mapa de arquitectura» en `CLAUDE.md`.
+- El simulador está dividido en `web/` (`index.html`, `css/`, `js/`, `data/`). Ver «Mapa de arquitectura» en `CLAUDE.md`.
 - **No tocar** la firma de `app/build.gradle`, ni crear keystores, ni subir APKs, ni modificar el flujo de GitHub Actions.
 - Parte siempre de la última versión de `main`. Nunca sustituyas `.github/workflows/`, `README.md` ni `app/build.gradle`
   por copias antiguas, y no añadas `gradlew` ni `gradle/wrapper/` (GitHub usa Gradle 8.7).
@@ -69,3 +69,5 @@ pero no copiarlo, modificarlo ni redistribuirlo sin permiso. Detalles en [LICENS
 ## Aviso
 Proyecto personal de estudio, sin relación con ningún centro educativo ni fabricante. Los nombres de productos y
 tecnologías que aparecen en las chuletas pertenecen a sus respectivos propietarios.
+
+El frontend vive solo en `web/`. Gradle lo copia a `app/src/main/assets/` (ignorado por Git) en cada compilación mediante `syncWebAssets` (enganchada a `preBuild`).
