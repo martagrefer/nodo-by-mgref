@@ -8,9 +8,11 @@
 
 ## Mapa de arquitectura
 
-Todo vive en `app/src/main/assets/` (WebView offline, `file:///android_asset/index.html`):
+Fuente única del frontend: `web/` (raíz). `server/server.js` la sirve en desarrollo (`npm run dev`); Gradle la copia a `app/src/main/assets/` en `preBuild` (tarea `syncWebAssets`; esa carpeta está en `.gitignore`, no editarla). La app usa un WebView offline (`file:///android_asset/index.html`):
 
 ```
+server/server.js    Servidor Node de vista previa (sirve web/)
+web/                Frontend completo:
 index.html          Solo el HTML + <link>/<script src>. El orden de los scripts importa.
 css/styles.css      Todo el CSS (fuentes base64, Tailwind compilado, estilos v12, paletas, v3)
 data/

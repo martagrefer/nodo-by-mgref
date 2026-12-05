@@ -12,3 +12,6 @@ local.properties
 
 # Servidor web de vista previa
 node_modules/
+
+# Generado por la tarea syncWebAssets desde web/ (no editar aquí)
+app/src/main/assets/
