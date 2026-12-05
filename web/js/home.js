@@ -35,7 +35,7 @@ function subjectsHomeCardHtml(s, up, cur, goal) {
   ${(s.id === cur || s.custom || s.demo) ? `<div class="sh-tags">${s.demo ? '<span class="sh-tag is-demo">De prueba</span>' : ''}${s.demo === 'cert' ? '<span class="sh-tag is-demo">Certificación Cisco</span>' : ''}${s.id === cur ? '<span class="sh-tag is-on">Última abierta</span>' : ''}${s.custom ? '<span class="sh-tag is-own">Tus apuntes</span>' : ''}</div>` : ''}
   <div class="sh-bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Acierto en ${escapeHtml(s.shortName)}"><span class="${seen && pct >= goal ? 'is-ok' : ''}" style="width:${seen ? pct : 0}%"></span></div>
   <div class="sh-stats">
-   <span><b>${seen ? formatPctEs(sum.pct) : '—'}</b>acierto</span>
+   <span title="Acierto de todos tus intentos"><b>${seen ? formatPctEs(sum.pct) : '—'}</b>acierto</span>
    <span><b>${sum.mastered}/${sum.total}</b>dominadas</span>
    <span><b>${seen}/${s.questions.length}</b>vistas</span>
   </div>

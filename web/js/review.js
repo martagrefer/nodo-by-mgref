@@ -36,7 +36,7 @@ function computeTodayPlan(mods, goal) {
   const score = m.fails * 3 + m.traps * 2 + weak + spacing + Math.min(3, m.unseen * 0.5);
   const reasons = [];
   if (m.fails) reasons.push(`${m.fails} fallo(s) por dominar`);
-  if (m.pct !== null && m.pct < goal) reasons.push(`${formatPctEs(m.pct)} de acierto`);
+  if (m.pct !== null && m.pct < goal) reasons.push(`${formatPctEs(m.pct)} de acierto (último intento)`);
   if (m.traps) reasons.push(`${m.traps} trampa(s)`);
   if (m.lastTs && days >= 3) reasons.push(`sin repasar desde hace ${Math.floor(days)} días`);
   if (m.unseen) reasons.push(`${m.unseen} sin ver`);
