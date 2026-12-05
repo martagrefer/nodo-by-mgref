@@ -258,6 +258,8 @@ function sanitizeImportedAccount(acc) {
   if (src.sessions && src.sessions[old] && !src.sessions[to]) src.sessions[to] = src.sessions[old];
   if (src.activeSubject === old) src.activeSubject = to;
  });
+ // aso / sad / redes -> aso_privado / cyberops_privado / redes_privado si esos paquetes están importados
+ if (typeof progressRemapLegacyAccount === 'function') progressRemapLegacyAccount(src);
  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
  const clean = {};
  if (typeof src.targetScore === 'number' && isFinite(src.targetScore)) clean.targetScore = Math.min(100, Math.max(0, src.targetScore));

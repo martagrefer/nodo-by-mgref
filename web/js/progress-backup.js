@@ -22,6 +22,85 @@ function progressSafeSubjectId(sid) {
  return typeof sid === 'string' && /^[A-Za-z0-9_\-]{1,64}$/.test(sid) && !(sid in Object.prototype);
 }
 
+// ---------- Claves antiguas (aso, cyberops_es/sad, redes) -> paquetes importados (*_privado) ----------
+function progressSubjHasActivity(sp) {
+ return !!sp && typeof sp === 'object' && (
+  Object.keys(sp.questionStats || {}).length > 0 ||
+  (Array.isArray(sp.attemptsHistory) && sp.attemptsHistory.length > 0) ||
+  Object.keys(sp.questionNotes || {}).length > 0 ||
+  Object.keys(sp.trapQuestions || {}).length > 0 ||
+  (Array.isArray(sp.customCheatSheet) && sp.customCheatSheet.length > 0));
+}
+// Paquete *_privado ya instalado que corresponde a una clave base (o null)
+function progressPrivatePackFor(sid) {
+ const c = nodoCanonSid(sid);
+ const p = Object.prototype.hasOwnProperty.call(NODO_PACK_PRIVATE_IDS, c) ? NODO_PACK_PRIVATE_IDS[c] : null;
+ return p && SUBJECTS_DB[p] && SUBJECTS_DB[p].pack ? p : null;
+}
+
+// Respaldo completo (formato antiguo de Nodo for ASIR): copia el progreso de aso / cyberops_es / sad / redes
+// a su paquete *_privado si está importado y el respaldo no trae ya progreso propio para él.
+// La copia base se conserva (si alguien no ha importado paquetes, todo sigue igual que antes).
+function progressRemapLegacyAccount(src) {
+ if (!src || !progressIsObj(src.subjects)) return src;
+ ['aso', 'redes', 'sad', 'cyberops_es', 'cyberops'].forEach(base => {
+  const p = progressPrivatePackFor(base);
+  const from = src.subjects[base];
+  if (!p || !progressIsObj(from) || progressSubjHasActivity(src.subjects[p])) return;
+  src.subjects[p] = JSON.parse(JSON.stringify(from));
+  if (progressIsObj(src.sessions) && progressIsObj(src.sessions[base])) src.sessions[p] = JSON.parse(JSON.stringify(src.sessions[base]));
+  if (src.activeSubject === base) src.activeSubject = p;
+ });
+ return src;
+}
+
+// Traspasa a un paquete *_privado el progreso que ya había en su asignatura base (en todos los perfiles),
+// solo si el paquete aún no tiene progreso propio. Devuelve cuántos perfiles se migraron.
+function migrateBaseProgressToPack(sid) {
+ if (!SUBJECTS_DB[sid] || !SUBJECTS_DB[sid].pack || typeof appStore === 'undefined' || !appStore.users) return 0;
+ const base = Object.keys(NODO_PACK_PRIVATE_IDS).find(k => NODO_PACK_PRIVATE_IDS[k] === sid);
+ if (!base || !SUBJECTS_DB[base]) return 0;
+ let n = 0;
+ Object.values(appStore.users).forEach(acc => {
+  if (!acc || !progressIsObj(acc.subjects)) return;
+  const from = acc.subjects[base];
+  if (!progressSubjHasActivity(from) || progressSubjHasActivity(acc.subjects[sid])) return;
+  try {
+   const ss = progressIsObj(acc.sessions) && progressIsObj(acc.sessions[base]) ? acc.sessions[base] : null;
+   const r = sanitizeSubjectProgress(sid, from, ss);
+   if (!progressSubjHasActivity(r.subject)) return; // los ids del paquete no coinciden con los del banco base
+   acc.subjects[sid] = r.subject;
+   if (!acc.sessions) acc.sessions = {};
+   if (ss) acc.sessions[sid] = r.session;
+   if (acc.pendingProgress && acc.pendingProgress[sid]) { delete acc.pendingProgress[sid]; if (!Object.keys(acc.pendingProgress).length) delete acc.pendingProgress; }
+   if (nodoCanonSid(acc.activeSubject) === base) acc.activeSubject = sid;
+   n++;
+  } catch (e) { /* datos dañados: se dejan donde estaban */ }
+ });
+ if (n) saveState();
+ return n;
+}
+
+// Repinta todo lo que depende del perfil/asignatura activos tras importar (sin reabrir la app)
+function refreshAfterProgressImport() {
+ try {
+  const up = getUserProfile();
+  if (!SUBJECTS_DB[up.activeSubject]) up.activeSubject = (nodoVisibleSubjects()[0] || SUBJECTS_DB.aso).id;
+  if (typeof switchUser === 'function') switchUser(up.id); // cabecera, filtros, sesión y renderAll
+  if (typeof syncSetupUserSelect === 'function') syncSetupUserSelect();
+  if (typeof populateTopicSelectors === 'function') populateTopicSelectors();
+  if (typeof sbSyncSelects === 'function') sbSyncSelects();
+  if (typeof renderUserProfileModal === 'function') renderUserProfileModal();
+  if (typeof isAppHomeOpen === 'function' && isAppHomeOpen() && typeof renderAppHome === 'function') renderAppHome();
+  if (typeof updateStatsUI === 'function') updateStatsUI();
+ } catch (e) { try { renderAll(); } catch (e2) { /* nada */ } }
+}
+
+// Espera a que los paquetes .zip de IndexedDB estén cargados (un .json abierto desde Android puede llegar antes)
+async function progressWaitPacks() {
+ try { if (window.nodoPacksReady) await Promise.race([window.nodoPacksReady, new Promise(r => setTimeout(r, 8000))]); } catch (e) { /* sin paquetes */ }
+}
+
 function buildProgressBackup(acc) {
  const subjects = {};
  Object.keys(acc.subjects || {}).forEach(sid => {
@@ -87,7 +166,9 @@ function parseProgressBackup(parsed) {
   const s = acc.subjects[sid];
   if (!progressSafeSubjectId(sid) || !progressIsObj(s)) return;
   const tid = nodoLinkProgressSid(sid); // cyberops_es / cyberops -> sad, y a *_privado si el paquete está importado
-  if (tid !== sid && acc.subjects[tid] !== undefined) return; // si el respaldo ya trae la clave real, manda esa
+  // Si el respaldo ya trae progreso en la clave real, manda esa (una entrada vacía no pisa la antigua)
+  if (tid !== sid && progressSubjHasActivity(acc.subjects[tid])) return;
+  if (tid === sid && subjects[tid] && !progressSubjHasActivity(s)) return; // ya se volcó la clave antigua con datos
   const out = {};
   PROGRESS_FIELDS.forEach(k => { if (s[k] !== undefined) out[k] = s[k]; });
   // sessions: dentro de la asignatura (esquema nuevo) o en acc.sessions[sid] (respaldo completo)
@@ -158,6 +239,7 @@ function restoreProgressIntoAccount(acc, data) {
 }
 
 async function importProgressFromParsed(parsed) {
+ await progressWaitPacks();
  const data = parseProgressBackup(parsed);
  if (!data) { showToast('✕ Error: el archivo no contiene un progreso válido de Nodo', 5000); return false; }
  const up = getUserProfile();
@@ -179,9 +261,7 @@ async function importProgressFromParsed(parsed) {
  }
  const r = restoreProgressIntoAccount(up, data);
  saveState();
- if (typeof populateTopicSelectors === 'function') populateTopicSelectors();
- if (typeof renderUserProfileModal === 'function') renderUserProfileModal();
- renderAll();
+ refreshAfterProgressImport();
  showToast(`✓ Progreso restaurado en ${r.restored.length} asignatura(s)` + (r.pending.length ? ` · ${r.pending.length} pendiente(s) de importar su asignatura` : ''), 6000);
  return true;
 }
