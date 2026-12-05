@@ -748,6 +748,8 @@ table{text-indent:0;border-color:inherit;border-collapse:collapse}
   .dark .pl-sec h4 { color: var(--pN-300, #cbd5e1); }
   .pl-sec h4 small { font-size: .72rem; font-weight: 600; text-transform: none; letter-spacing: 0; opacity: .8; }
   .pl-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .pl-date-err { flex-basis: 100%; font-size: 12px; font-weight: 700; color: #dc2626; }
+  .dark .pl-date-err { color: #f87171; }
   .pl-date input { padding: 8px 10px; border-radius: 12px; border: 1px solid var(--pN-300, #cbd5e1); background: #fff; color: inherit; font-weight: 700; }
   .dark .pl-date input { background: var(--pN-900, #0f172a); border-color: var(--pN-700, #334155); color-scheme: dark; }
   .pl-count { font-size: .9rem; font-weight: 700; }
