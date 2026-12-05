@@ -1833,3 +1833,7 @@ html.dark #question-container > div:first-child{background:var(--pN-950) !import
 /* Término buscado resaltado en un apunte (buscador global) */
 .nt-doc mark.nt-hit { background: rgba(252, 211, 77, .55); color: inherit; border-radius: 3px; padding: 0 2px; }
 .dark .nt-doc mark.nt-hit { background: rgba(251, 191, 36, .35); }
+
+/* Globo del tour: siempre opaco (las tarjetas oscuras van al 55 % de opacidad fuera de los modales) */
+html.dark #tour-card{background-color:var(--pN-800, #1e293b)}
+html:not(.dark) #tour-card{background-color:#fff}
