@@ -10,8 +10,8 @@ const PACK_MAX_ZIP_BYTES = 60 * 1024 * 1024;
 const PACK_MAX_FILE_BYTES = 10 * 1024 * 1024;
 const PACK_MAX_NOTE_IMG_BYTES = 1024 * 1024;
 const PACK_SEEDED_KEY = 'nodo_pack_notes_seeded_v1';
-// Un paquete puede usar el subjectId de una asignatura integrada (NODO_BASE_SUBJECTS en data.js):
-// entonces SUSTITUYE su banco/imágenes/apuntes en este dispositivo (sin duplicar) y, al borrarlo, vuelve el banco público.
+// Los ids base (aso, cyberops_es/sad, redes) están protegidos: un paquete con uno de ellos se importa como
+// aso_privado / cyberops_privado / redes_privado y nunca pisa la asignatura de demostración (nodoPackIdFor, data.js).
 // Alias aceptados (NODO_SUBJECT_ALIASES): cyberops_es / cyberops -> sad.
 const PACK_ORIG = {}; // id integrada -> asignatura original (para restaurarla al borrar el paquete)
 function packInstall(sid, subject) {
@@ -112,9 +112,9 @@ function packValidateManifest(m) {
  if (m.userAccount) throw new Error('Esto parece una copia de progreso, no un paquete de asignatura.');
  const rawSid = String(m.subjectId || '').trim();
  if (!/^[a-z0-9][a-z0-9_-]{1,39}$/.test(rawSid)) throw new Error('manifest.json: "subjectId" debe tener 2-40 caracteres (minúsculas, números, _ o -).');
- const sid = nodoCanonSid(rawSid);
+ const sid = nodoPackIdFor(rawSid); // ids base (aso, cyberops_es, redes) -> aso_privado, cyberops_privado, redes_privado
  const existing = SUBJECTS_DB[sid];
- if (existing && !existing.pack && !NODO_BASE_SUBJECTS.includes(sid)) throw new Error(`Ya hay una asignatura «${sid}» que no viene de un paquete. Usa otro "subjectId".`);
+ if (existing && !existing.pack) throw new Error(`Ya hay una asignatura «${sid}» que no viene de un paquete. Usa otro "subjectId".`);
  if (!m.name || typeof m.name !== 'string') throw new Error('manifest.json: falta "name".');
  if (!m.questions) throw new Error('manifest.json: falta "questions" (ruta al .json de preguntas).');
  return sid;
@@ -216,8 +216,30 @@ async function packImportZip(file) {
  // Preguntas: lista o un objeto como data/*.json (questions, moduleNames, cheatSheet…)
  const qRaw = await packReadJson(zip, root, manifest.questions, 'El archivo de preguntas');
  const src = Array.isArray(qRaw) ? { questions: qRaw } : Object.assign({}, qRaw);
+ // Inglés en archivo aparte (opcional): manifest.questionsEn o questions_en.json / questions.en.json en la raíz.
+ // Lista (o {questions}) con el mismo "id" que la pregunta en español; activa el botón ES/EN junto a «Pista».
+ let enRaw = null;
+ if (manifest.questionsEn) enRaw = await packReadJson(zip, root, manifest.questionsEn, 'El archivo de preguntas en inglés');
+ else { const ef = ['questions_en.json', 'questions.en.json', 'preguntas_en.json'].find(n => zip.file(root + n)); if (ef) enRaw = await packReadJson(zip, root, ef, 'El archivo de preguntas en inglés'); }
+ if (enRaw && Array.isArray(src.questions)) {
+  const enList = Array.isArray(enRaw) ? enRaw : (Array.isArray(enRaw.questions) ? enRaw.questions : []);
+  const byId = new Map(enList.filter(e => e && e.id !== undefined).map(e => [String(e.id), e]));
+  src.questions = src.questions.map((q, i) => {
+   const e = q && (byId.get(String(q.id)) || (byId.size ? null : enList[i]));
+   if (!e) return q;
+   const pick = (...ks) => { for (const k of ks) if (e[k] !== undefined && e[k] !== null && e[k] !== '') return e[k]; };
+   const o = Object.assign({}, q);
+   const set = (k, v) => { if (v !== undefined && o[k] === undefined) o[k] = v; };
+   set('q_en', pick('q_en', 'q', 'question', 'enunciado'));
+   set('opts_en', pick('opts_en', 'opts', 'options_en', 'options'));
+   set('exp_en', pick('exp_en', 'exp', 'explanation'));
+   set('hint_en', pick('hint_en', 'hint'));
+   if (Array.isArray(q.pairs) && Array.isArray(e.pairs)) o.pairs = q.pairs.map((p, j) => { const ep = e.pairs[j] || {}; return Object.assign({}, p, { prompt_en: p.prompt_en || ep.prompt_en || ep.prompt, ans_en: p.ans_en || ep.ans_en || ep.ans }); });
+   return o;
+  });
+ }
  if (manifest.cheatSheet) {
-  const cs = await packReadJson(zip, root, manifest.cheatSheet, 'La chuleta');
+  const cs =await packReadJson(zip, root, manifest.cheatSheet, 'La chuleta');
   if (Array.isArray(cs)) src.cheatSheet = cs;
   else if (cs && typeof cs === 'object') { src.cheatSheet = cs.cheatSheet || []; if (cs.cheatSheetCategories) src.cheatSheetCategories = cs.cheatSheetCategories; }
  }
@@ -255,11 +277,11 @@ async function packImportZip(file) {
   const gl = packNormGlossary(glossaryRaw);
   if (gl.length) subject.glossary = gl; // sustituye el glosario de la asignatura (se guarda en IndexedDB con el paquete)
  }
- if (NODO_BASE_SUBJECTS.includes(sid)) subject.base = true; // sustituye a una asignatura integrada
  // "Por qué no" en archivo aparte (mismo formato que data/wrong_why.json: {idPregunta: {opción: texto}})
  if (manifest.wrongWhy) {
   let ww = await packReadJson(zip, root, manifest.wrongWhy, 'El archivo de «por qué no»');
-  if (ww && typeof ww[sid] === 'object' && !Array.isArray(ww[sid])) ww = ww[sid];
+  const wk = ww && typeof ww[sid] === 'object' ? sid : (ww && typeof ww[manifest.subjectId] === 'object' ? manifest.subjectId : null);
+  if (wk && !Array.isArray(ww[wk])) ww = ww[wk];
   subject.questions.forEach(q => { if (!q.whyNot && ww && ww[String(q.id)]) { const wn = seNormWhyNot(ww[String(q.id)]); if (wn) q.whyNot = wn; } });
  }
  subject.questions.forEach(q => { const p = exhibitOf.get(norm(q.q)); if (p) q.exhibit = packExhibitKey(sid, p); });

@@ -86,7 +86,7 @@ function parseProgressBackup(parsed) {
  Object.keys(acc.subjects).forEach(sid => {
   const s = acc.subjects[sid];
   if (!progressSafeSubjectId(sid) || !progressIsObj(s)) return;
-  const tid = nodoCanonSid(sid); // cyberops_es / cyberops -> sad
+  const tid = nodoLinkProgressSid(sid); // cyberops_es / cyberops -> sad, y a *_privado si el paquete está importado
   if (tid !== sid && acc.subjects[tid] !== undefined) return; // si el respaldo ya trae la clave real, manda esa
   const out = {};
   PROGRESS_FIELDS.forEach(k => { if (s[k] !== undefined) out[k] = s[k]; });
@@ -99,7 +99,7 @@ function parseProgressBackup(parsed) {
  return {
   userName: typeof acc.userName === 'string' ? acc.userName.slice(0, 40) : (typeof parsed.userName === 'string' ? parsed.userName.slice(0, 40) : ''),
   targetScore: (typeof acc.targetScore === 'number' && isFinite(acc.targetScore)) ? Math.min(100, Math.max(0, acc.targetScore)) : null,
-  activeSubject: typeof acc.activeSubject === 'string' ? nodoCanonSid(acc.activeSubject) : '',
+  activeSubject: typeof acc.activeSubject === 'string' ? nodoLinkProgressSid(acc.activeSubject) : '',
   studyDays: Array.isArray(acc.studyDays) ? acc.studyDays.filter(d => typeof d === 'string' && d.length <= 32) : [],
   subjects,
   exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : ''

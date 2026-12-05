@@ -54,7 +54,7 @@ function renderSubjectsHome() {
  const goal = Math.max(10, Math.min(100, Number(up.targetScore) || 75));
  const hour = new Date().getHours();
  const hello = hour < 13 ? 'Buenos días' : (hour < 21 ? 'Buenas tardes' : 'Buenas noches');
- const subjects = Object.values(SUBJECTS_DB);
+ const subjects = nodoVisibleSubjects();
  const isDarkNow = document.documentElement.classList.contains('dark');
  box.innerHTML = `
   <div class="sh-wrap">
@@ -73,6 +73,7 @@ function renderSubjectsHome() {
   </div>
   ${typeof apkUpdateBannerHtml === 'function' ? apkUpdateBannerHtml(false) : ''}
   <div class="home-sec-label">Tus asignaturas</div>
+  ${nodoHiddenDemoNoteHtml()}
   ${subjects.some(s => s.demo) ? `<p class="sh-demo-note">Las asignaturas marcadas como <b>de prueba</b> vienen con la app para que veas cómo queda una asignatura completa. Administración de Sistemas Operativos es una asignatura básica; CCNA1 y CyberOps Associate sirven para preparar certificaciones de Cisco. No importes material de Cisco con derechos de autor: usa solo tus propios apuntes.</p>` : ''}
   <div class="sh-grid">
    ${subjects.map(s => subjectsHomeCardHtml(s, up, cur, goal)).join('')}
