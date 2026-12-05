@@ -39,3 +39,11 @@ pdfjs/              pdf.js (rutas relativas usadas por notes.js)
 ```
 
 Reglas: no convertir a módulos ES (los `onclick=` y MainActivity usan globales); no usar `fetch` para `file://` (usar `nodoLoadJSON`); al añadir un `.js`, registrarlo en `index.html` en orden de dependencia. Vista previa: `npm run dev` (necesita HTTP).
+
+## Ejecución del ROADMAP con subagentes
+Cuando la usuaria pida ejecutar tareas del roadmap:
+- Lee `ROADMAP.md` y toma como máximo las próximas 2 o 3 tareas pendientes (`- [ ]`).
+- Lanza un subagente independiente con contexto limpio para cada tarea, **siempre de uno en uno y de forma secuencial** (nunca en paralelo, para evitar conflictos de Git).
+- Cada subagente debe partir de `main`, crear su rama, implementar la tarea, verificar que no rompe nada, abrir PR, hacer merge a `main` y devolver solo un resumen de 2 líneas con los archivos tocados.
+- Marca la tarea como `[x]` en `ROADMAP.md` tras cada merge antes de lanzar el siguiente subagente.
+- Al terminar el bloque, muestra el resumen final y recuerda a la usuaria cerrar el chat para limpiar el contexto.
