@@ -759,8 +759,8 @@ function sbEnsureStyles() {
   .sb-sample { border: 1px dashed rgba(var(--pN-500r, 100, 116, 139),.4); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: .86rem; white-space: pre-line; }
   .sb-sample ol { list-style: upper-alpha; margin: 6px 0 0 20px; white-space: normal; }
   .sb-sample li.ok { color: #10b981; font-weight: 700; }
-  .sb-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 14px; position: sticky; bottom: -24px; padding: 12px 0 14px; background: #fff; box-shadow: 0 -10px 14px -6px rgba(0,0,0,.12); }
-  .dark .sb-actions { background: #0b1222; box-shadow: 0 -10px 14px -6px rgba(0,0,0,.6); }
+  .sb-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 16px; padding: 4px 0 0; }
+  .sb-actions > .nt-btn { flex: 1 1 auto; justify-content: center; text-align: center; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
   .sb-demo { margin-top: 6px; }
   .sb-demo-top { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .sb-demo-tag { font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(245,158,11,.16); color: #d97706; }
