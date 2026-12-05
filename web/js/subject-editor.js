@@ -498,9 +498,9 @@ async function seAiPrompt(how) {
   '',
   'Responde SOLO con un array JSON (sin texto antes ni después) con este formato:',
   '[',
-  '  {"type": "single", "module": 1, "q": "Enunciado", "opts": ["Opción A", "Opción B", "Opción C", "Opción D"], "ans": [2], "exp": "Por qué es correcta", "hint": "Pista corta"},',
-  '  {"type": "multi", "module": 2, "q": "Enunciado (Elige dos.)", "opts": ["A", "B", "C", "D", "E"], "ans": [0, 3], "exp": "…", "hint": "…"},',
-  '  {"type": "match", "module": 1, "q": "Empareja cada descripción con su concepto.", "pairs": [{"prompt": "Descripción 1", "ans": "Concepto 1"}, {"prompt": "Descripción 2", "ans": "Concepto 2"}, {"prompt": "Descripción 3", "ans": "Concepto 3"}], "exp": "…", "hint": "…"}',
+  '  {"type": "single", "module": 1, "q": "Enunciado", "opts": ["Opción A", "Opción B", "Opción C", "Opción D"], "ans": [2], "exp": "Por qué es correcta", "whyNot": {"0": "Por qué la opción A es incorrecta", "1": "Por qué la B es incorrecta", "3": "Por qué la D es incorrecta"}, "hint": "Pista corta"},',
+  '  {"type": "multi", "module": 2, "q": "Enunciado (Elige dos.)", "opts": ["A", "B", "C", "D", "E"], "ans": [0, 3], "exp": "…", "whyNot": {"1": "…", "2": "…", "4": "…"}, "hint": "…"},',
+  '  {"type": "match", "module": 1, "q": "Empareja cada descripción con su concepto.", "pairs": [{"prompt": "Descripción 1", "ans": "Concepto 1"}, {"prompt": "Descripción 2", "ans": "Concepto 2"}, {"prompt": "Descripción 3", "ans": "Concepto 3"}], "exp": "…", "whyNot": {"c0": "Qué es realmente el Concepto 1", "c1": "…", "c2": "…"}, "hint": "…"}',
   ']',
   '',
   'Reglas:',
@@ -509,7 +509,10 @@ async function seAiPrompt(how) {
   '- "match": de 3 a 6 parejas y cada concepto ("ans") distinto.',
   '- Reparte la posición de la respuesta correcta (que no sea siempre la misma).',
   '- Opciones incorrectas creíbles: del mismo tema y de longitud parecida a la correcta. Sin «Todas las anteriores» ni «Ninguna de las anteriores».',
-  '- "exp": explica en 1 a 3 frases por qué la correcta lo es y, si puedes, por qué fallan las otras. "hint": una pista que no diga la respuesta.',
+  '- "exp" es obligatorio: explica en 1 a 3 frases por qué la respuesta correcta lo es.',
+  '- "whyNot" es obligatorio en "single" y "multi": un objeto con una entrada por CADA opción incorrecta (la clave es su posición, empezando en 0, igual que en "ans") que explique en 1 o 2 frases qué falla exactamente en esa opción. No incluyas las correctas.',
+  '- En "match", "whyNot" lleva una entrada por cada concepto: la clave es "c" + su posición (c0 es el concepto de la primera pareja, c1 el de la segunda…) y el texto dice qué es realmente ese concepto, para entender el error si se coloca en otra descripción.',
+  '- "hint": una pista corta que no diga la respuesta.',
   '- Asigna el número de "module" guiándote siempre por el listado de módulos del principio, aunque en los apuntes algún subtema aparezca bajo otro encabezado.',
   '- En español. No copies preguntas de exámenes oficiales, cursos ni libros con derechos de autor.',
   ...(have.length ? ['', `No repitas estas preguntas ni sus conceptos, que ya tengo${sel ? ' de esos módulos' : ''} (${have.length}):`, ...have] : []),
@@ -602,9 +605,10 @@ function seAiValidate(list, s) {
   if (s.keepIds) {
    const xid = parseInt(x.id, 10);
    if (Number.isInteger(xid) && xid > 0) extra.id = xid;
-   const wn = seNormWhyNot(x.whyNot !== undefined ? x.whyNot : (x.why_not !== undefined ? x.why_not : (x.wrong_why !== undefined ? x.wrong_why : x.porQueNo)));
-   if (wn) extra.whyNot = wn;
   }
+  // "Por qué no" de cada opción incorrecta: se conserva siempre (también en «Preguntas con tu IA»)
+  const wn = seNormWhyNot(x.whyNot !== undefined ? x.whyNot : (x.why_not !== undefined ? x.why_not : (x.wrong_why !== undefined ? x.wrong_why : x.porQueNo)));
+  if (wn) extra.whyNot = wn;
   // Versión en inglés opcional (solo paquetes/mazos): q_en, opts_en, exp_en, hint_en, pairs[].prompt_en/ans_en, choices_en
   const en = {};
   if (s.keepIds) {
