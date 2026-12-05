@@ -15,3 +15,8 @@ node_modules/
 
 # Generado por la tarea syncWebAssets desde web/ (no editar aquí)
 app/src/main/assets/
+
+# Claves de firma (nunca subir)
+*.jks
+*.keystore
+keystore.properties
