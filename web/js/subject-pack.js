@@ -128,7 +128,7 @@ function packInline(t, imgs) {
   const url = imgs[p] || imgs['exhibits/' + p];
   return url ? `<img${/^data:image\/svg/i.test(url) ? ' class="pack-svg"' : ''} src="${url}" alt="${alt}" style="max-width:100%;height:auto">` : `<em>[imagen: ${alt || src}]</em>`;
  });
- return h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+ return h.replace(/\*\*(?=\S)(.+?\S)\*\*/g, '<strong>$1</strong>').replace(/\*(?=\S)([^*\n]*?\S)\*/g, '<em>$1</em>').replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 // Tablas Markdown: | a | b | + fila separadora |---|:--:|
 function packTableCells(line) {
