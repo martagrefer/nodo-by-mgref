@@ -659,7 +659,8 @@ async function notesParsePdf(file) {
    list.items.push({ lvl: ind, html: h, x: l.x });
    prev = l; return;
   }
-  if (list && !bigGap && l.x > margin + 4 && list.items.length) {
+  // Continuación de una viñeta: línea sangrada, o que empieza en minúscula (la frase sigue en la línea de abajo)
+  if (list && !bigGap && list.items.length && (l.x > margin + 4 || /^[a-záéíóúñü(]/.test(l.text))) {
    const it = list.items[list.items.length - 1];
    it.html += (/-$/.test(it.html) ? '' : ' ') + l.html; prev = l; return;
   }

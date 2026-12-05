@@ -381,6 +381,7 @@ function csNewQuestionsFor(subject, docs) {
  const out = [];
  built.forEach(q => {
   if (q.type !== 'single') return;
+  if (typeof sbQuestionLooksCut === 'function' && sbQuestionLooksCut(q)) return; // apunte cortado: sería una pregunta incompleta
   const e = String(q.exp || '');
   const m1 = e.match(/^([^:=\n]{1,90}?)\s*[:=]/);
   const qt = sbNorm(String(q.q || '').replace(/^\d+\.\s*/, ''));
