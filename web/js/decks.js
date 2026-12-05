@@ -49,14 +49,18 @@ function deckBuildSubject(raw) {
   nMods = Math.min(nMods, 50);
   for (let i = 1; i <= nMods; i++) moduleNames[i] = `Módulo ${i}`;
  }
- const tmp = { questions: [], maxAllModule: nMods, moduleNames };
+ const tmp = { questions: [], maxAllModule: nMods, moduleNames, keepIds: true };
  const { ok, bad } = seAiValidate(src.questions, tmp);
  if (!ok.length) throw new Error('Ninguna pregunta es válida' + (bad[0] ? `: ${bad[0].why}` : '.'));
  const topicByIdx = new Map();
  src.questions.forEach(q => { if (q && q.topic) topicByIdx.set(String(q.q || q.question || q.pregunta || '').replace(/^\d+\.\s*/, '').trim(), String(q.topic)); });
+ // Se respetan los "id" originales (únicos y > 0); las que no lo traigan reciben max+1, max+2…
+ const usedIds = new Set();
+ ok.forEach(q => { if (q.id && !usedIds.has(q.id)) usedIds.add(q.id); else delete q.id; });
+ let nextId = Math.max(0, ...usedIds);
  ok.forEach((q, i) => {
-  q.id = i + 1;
-  q.q = `${i + 1}. ${q.q}`;
+  if (!q.id) q.id = ++nextId;
+  q.q = `${q.id}. ${q.q}`;
   q.topic = str(topicByIdx.get(q.q.replace(/^\d+\.\s*/, '')) || '', 80) || moduleNames[q.module] || `Módulo ${q.module}`;
  });
  const name = str(src.shortName || src.name || src.nombre, 60) || 'Mazo importado';

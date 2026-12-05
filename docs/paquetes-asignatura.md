@@ -39,7 +39,7 @@ Puede ir todo dentro de una carpeta raíz: se localiza por `manifest.json`.
 
 | Campo | Obligatorio | Notas |
 |---|---|---|
-| `subjectId` | sí | 2-40 caracteres `[a-z0-9_-]`. No puede coincidir con una asignatura que no venga de un paquete (`aso`, `redes`, `sad`, `cyberops`, mazos…). Reimportar el mismo `subjectId` sustituye el paquete y conserva el progreso de las preguntas con el mismo número. |
+| `subjectId` | sí | 2-40 caracteres `[a-z0-9_-]`. Puede ser el de una asignatura integrada (`aso`, `redes`, `sad`; `cyberops_es` y `cyberops` son alias de `sad`): el paquete la **sustituye** (preguntas, imágenes, apuntes) sin duplicarla, y al quitar el paquete vuelve el banco público. No puede coincidir con mazos/asignaturas propias que no vengan de un paquete. Reimportar el mismo `subjectId` sustituye el paquete. |
 | `name` | sí | Nombre corto. |
 | `version` | no | Si cambia, los apuntes se vuelven a copiar a «Mis apuntes». |
 | `questions` | sí | Ruta a un JSON: lista de preguntas **o** un objeto como `web/data/*.json` (`questions`, `moduleNames`, `cheatSheet`, `cheatSheetCategories`). |
@@ -63,3 +63,10 @@ Se copian a «Mis apuntes» de cada usuario la primera vez que abre esa asignatu
 Zip ≤ 60 MB; cada archivo ≤ 10 MB. Las preguntas también se copian en `localStorage`
 para registrarse de forma síncrona al arrancar; si no cabe, se restauran desde IndexedDB
 (en ese caso el progreso guardado antes de que cargue podría no conservarse).
+
+## IDs, «por qué no», tablas y SVG
+
+- **`id` de pregunta**: si cada pregunta trae `id` (entero > 0, único) se conserva tal cual (las estadísticas se enlazan por id); las que no lo traen reciben max+1.
+- **`whyNot`** (por pregunta): objeto `{"0":"por qué no la 0","2":"…"}` (en emparejar `"c0"`, `"c1"`…) o array por opción. Alternativa: `manifest.wrongWhy` → JSON con el formato de `data/wrong_why.json` (`{"idPregunta":{"opción":"texto"}}`).
+- **Apuntes `.md`**: admiten tablas (`| a | b |` + fila `|---|---|`, alineación con `:`).
+- **SVG**: se muestran sobre tarjeta blanca (legibles en modo claro y oscuro).

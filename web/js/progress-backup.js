@@ -86,18 +86,20 @@ function parseProgressBackup(parsed) {
  Object.keys(acc.subjects).forEach(sid => {
   const s = acc.subjects[sid];
   if (!progressSafeSubjectId(sid) || !progressIsObj(s)) return;
+  const tid = nodoCanonSid(sid); // cyberops_es / cyberops -> sad
+  if (tid !== sid && acc.subjects[tid] !== undefined) return; // si el respaldo ya trae la clave real, manda esa
   const out = {};
   PROGRESS_FIELDS.forEach(k => { if (s[k] !== undefined) out[k] = s[k]; });
   // sessions: dentro de la asignatura (esquema nuevo) o en acc.sessions[sid] (respaldo completo)
   const sess = progressIsObj(s.sessions) ? s.sessions : (progressIsObj(acc.sessions) && progressIsObj(acc.sessions[sid]) ? acc.sessions[sid] : null);
   if (sess) out.sessions = sess;
-  subjects[sid] = out;
+  subjects[tid] = out;
  });
  if (!Object.keys(subjects).length) return null;
  return {
   userName: typeof acc.userName === 'string' ? acc.userName.slice(0, 40) : (typeof parsed.userName === 'string' ? parsed.userName.slice(0, 40) : ''),
   targetScore: (typeof acc.targetScore === 'number' && isFinite(acc.targetScore)) ? Math.min(100, Math.max(0, acc.targetScore)) : null,
-  activeSubject: typeof acc.activeSubject === 'string' ? acc.activeSubject : '',
+  activeSubject: typeof acc.activeSubject === 'string' ? nodoCanonSid(acc.activeSubject) : '',
   studyDays: Array.isArray(acc.studyDays) ? acc.studyDays.filter(d => typeof d === 'string' && d.length <= 32) : [],
   subjects,
   exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : ''

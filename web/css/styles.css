@@ -911,6 +911,10 @@ table{text-indent:0;border-color:inherit;border-collapse:collapse}
   .nt-doc .nt-l1 { margin-left: 20px; list-style-type: circle; } .nt-doc .nt-l2 { margin-left: 40px; list-style-type: square; }
   .nt-doc .nt-l3, .nt-doc .nt-l4 { margin-left: 60px; }
   .nt-doc img { max-width: 100%; height: auto; border-radius: 10px; margin: 8px 0; background: #fff; }
+  /* SVG de paquetes: tarjeta blanca en claro y oscuro (si no, texto/trazos oscuros sobre fondo transparente se pierden) */
+  img.pack-svg { background: #fff !important; padding: 8px; box-sizing: border-box; border-radius: 10px; }
+  .nt-doc td { overflow-wrap: break-word; }
+  .dark .nt-doc td { border-color: rgba(148,163,184,.4); }
   .nt-doc mark { background: rgba(250,204,21,.35); color: inherit; border-radius: 3px; padding: 0 2px; }
   .nt-doc .nt-table { overflow-x: auto; margin: 8px 0 14px; }
   .nt-doc table { border-collapse: collapse; font-size: .9rem; min-width: 60%; }

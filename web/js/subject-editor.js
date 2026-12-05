@@ -496,6 +496,16 @@ function seAiParse(text) {
  return null;
 }
 
+// "Por qué no": objeto {"0": "...", "c1": "..."} (como data/wrong_why.json) o array por opción -> objeto limpio o null
+function seNormWhyNot(v) {
+ if (!v || typeof v !== 'object') return null;
+ const out = {};
+ const put = (k, t) => { if (typeof t === 'string' && t.trim()) out[k] = t.trim().replace(/\r/g, '').slice(0, 700); };
+ if (Array.isArray(v)) v.slice(0, 12).forEach((t, i) => put(String(i), t));
+ else Object.keys(v).slice(0, 24).forEach(k => { if (/^c?\d{1,2}$/.test(k)) put(k, v[k]); });
+ return Object.keys(out).length ? out : null;
+}
+
 function seAiValidate(list, s) {
  const nMods = s.maxAllModule || Object.keys(s.moduleNames || {}).length || 1;
  const seen = new Set(s.questions.map(q => sbNorm(seStripNum(q.q))));
@@ -511,6 +521,14 @@ function seAiValidate(list, s) {
   if (!(mod >= 1 && mod <= nMods)) return fail(`el módulo «${str(x.module, 20) || '(vacío)'}» no existe (hay del 1 al ${nMods})`);
   const exp = str(x.exp || x.explanation || x.explicacion, 1500);
   const hint = str(x.hint || x.pista, 400);
+  // Solo importadores (mazo/paquete): conservar el id original y el "por qué no" de cada opción
+  const extra = {};
+  if (s.keepIds) {
+   const xid = parseInt(x.id, 10);
+   if (Number.isInteger(xid) && xid > 0) extra.id = xid;
+   const wn = seNormWhyNot(x.whyNot !== undefined ? x.whyNot : (x.why_not !== undefined ? x.why_not : (x.wrong_why !== undefined ? x.wrong_why : x.porQueNo)));
+   if (wn) extra.whyNot = wn;
+  }
   let type = String(x.type || x.tipo || '').toLowerCase();
   const pairsIn = Array.isArray(x.pairs) ? x.pairs : Array.isArray(x.parejas) ? x.parejas : null;
   if (!type) type = pairsIn ? 'match' : 'single';
@@ -523,7 +541,7 @@ function seAiValidate(list, s) {
    const k = sbNorm(q + ' ' + pairs.map(p => p.prompt).join(' '));
    if (seen.has(k)) return fail('ya la tienes');
    seen.add(k);
-   ok.push({ type: 'match', q, choices: choices.slice(0, 10), pairs, module: mod, exp, hint });
+   ok.push({ type: 'match', q, choices: choices.slice(0, 10), pairs, module: mod, exp, hint, ...extra });
    return;
   }
   const isMulti = /^(multi|multiple|múltiple|multiple_choice|varias)$/.test(type);
@@ -550,8 +568,8 @@ function seAiValidate(list, s) {
   const k = sbNorm(q);
   if (seen.has(k)) return fail('ya la tienes (o está repetida)');
   seen.add(k);
-  ok.push(multi ? { type: 'multi', select: ans.length, q, opts, ans: ans.sort((a, b) => a - b), module: mod, exp, hint }
-                : { type: 'single', q, opts, ans, module: mod, exp, hint });
+  ok.push(multi ? { type: 'multi', select: ans.length, q, opts, ans: ans.sort((a, b) => a - b), module: mod, exp, hint, ...extra }
+                : { type: 'single', q, opts, ans, module: mod, exp, hint, ...extra });
  });
  return { ok, bad };
 }

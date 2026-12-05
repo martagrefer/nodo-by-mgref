@@ -10,7 +10,30 @@ const PACK_MAX_ZIP_BYTES = 60 * 1024 * 1024;
 const PACK_MAX_FILE_BYTES = 10 * 1024 * 1024;
 const PACK_MAX_NOTE_IMG_BYTES = 1024 * 1024;
 const PACK_SEEDED_KEY = 'nodo_pack_notes_seeded_v1';
-const PACK_RESERVED_IDS = ['aso', 'redes', 'sad', 'cyberops'];
+// Un paquete puede usar el subjectId de una asignatura integrada (NODO_BASE_SUBJECTS en data.js):
+// entonces SUSTITUYE su banco/imágenes/apuntes en este dispositivo (sin duplicar) y, al borrarlo, vuelve el banco público.
+// Alias aceptados (NODO_SUBJECT_ALIASES): cyberops_es / cyberops -> sad.
+const PACK_ORIG = {}; // id integrada -> asignatura original (para restaurarla al borrar el paquete)
+function packInstall(sid, subject) {
+ if (NODO_BASE_SUBJECTS.includes(sid) && SUBJECTS_DB[sid] && !SUBJECTS_DB[sid].pack && !PACK_ORIG[sid]) PACK_ORIG[sid] = SUBJECTS_DB[sid];
+ SUBJECTS_DB[sid] = subject;
+}
+async function packRestoreBase(sid) {
+ const s = SUBJECTS_DB[sid];
+ const ok = await showConfirmDialog({ title: `¿Quitar el paquete de «${s.shortName}»?`, message: 'Se borrarán las preguntas, imágenes y apuntes del paquete importado y volverá el banco público de Nodo. Tu progreso se conserva.', confirmText: 'Quitar paquete' });
+ if (!ok) return;
+ try { await packDeleteFromDb(sid); } catch (e) { /* nada */ }
+ packForgetSeeded(sid);
+ await packRemoveSeededNotes(sid);
+ Object.keys(packBlobUrls).filter(k => k.startsWith(`pack:${sid}/`)).forEach(k => { URL.revokeObjectURL(packBlobUrls[k]); delete packBlobUrls[k]; delete EXHIBITS[k]; });
+ SUBJECTS_DB[sid] = PACK_ORIG[sid] || nodoLoadJSON('data/' + sid + '.json');
+ delete PACK_ORIG[sid];
+ sbSyncSelects();
+ if (typeof renderCustomHeaderDropdowns === 'function') renderCustomHeaderDropdowns();
+ try { switchSubject(sid); } catch (e) { if (typeof renderAll === 'function') renderAll(); }
+ if (typeof isAppHomeOpen === 'function' && isAppHomeOpen()) renderAppHome();
+ showToast(`🗑️ Paquete quitado: «${SUBJECTS_DB[sid].shortName}» vuelve al banco público`);
+}
 const PACK_IMG_MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' };
 const packBlobUrls = {}; // clave EXHIBITS -> blob: URL (para revocarlas)
 
@@ -81,10 +104,11 @@ async function packReadJson(zip, root, rel, what) {
 function packValidateManifest(m) {
  if (!m || typeof m !== 'object' || Array.isArray(m)) throw new Error('manifest.json no tiene el formato esperado.');
  if (m.userAccount) throw new Error('Esto parece una copia de progreso, no un paquete de asignatura.');
- const sid = String(m.subjectId || '').trim();
- if (!/^[a-z0-9][a-z0-9_-]{1,39}$/.test(sid)) throw new Error('manifest.json: "subjectId" debe tener 2-40 caracteres (minúsculas, números, _ o -).');
+ const rawSid = String(m.subjectId || '').trim();
+ if (!/^[a-z0-9][a-z0-9_-]{1,39}$/.test(rawSid)) throw new Error('manifest.json: "subjectId" debe tener 2-40 caracteres (minúsculas, números, _ o -).');
+ const sid = nodoCanonSid(rawSid);
  const existing = SUBJECTS_DB[sid];
- if (PACK_RESERVED_IDS.includes(sid) || (existing && !existing.pack)) throw new Error(`Ya hay una asignatura «${sid}» que no viene de un paquete. Usa otro "subjectId".`);
+ if (existing && !existing.pack && !NODO_BASE_SUBJECTS.includes(sid)) throw new Error(`Ya hay una asignatura «${sid}» que no viene de un paquete. Usa otro "subjectId".`);
  if (!m.name || typeof m.name !== 'string') throw new Error('manifest.json: falta "name".');
  if (!m.questions) throw new Error('manifest.json: falta "questions" (ruta al .json de preguntas).');
  return sid;
@@ -96,9 +120,22 @@ function packInline(t, imgs) {
  h = h.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (all, alt, src) => {
   const p = packNormPath(src.replace(/&amp;/g, '&'));
   const url = imgs[p] || imgs['exhibits/' + p];
-  return url ? `<img src="${url}" alt="${alt}" style="max-width:100%;height:auto">` : `<em>[imagen: ${alt || src}]</em>`;
+  return url ? `<img${/^data:image\/svg/i.test(url) ? ' class="pack-svg"' : ''} src="${url}" alt="${alt}" style="max-width:100%;height:auto">` : `<em>[imagen: ${alt || src}]</em>`;
  });
  return h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+// Tablas Markdown: | a | b | + fila separadora |---|:--:|
+function packTableCells(line) {
+ let t = line.trim();
+ if (t.startsWith('|')) t = t.slice(1);
+ if (t.endsWith('|') && !t.endsWith('\\|')) t = t.slice(0, -1);
+ return t.split(/(?<!\\)\|/).map(c => c.replace(/\\\|/g, '|').trim());
+}
+const PACK_TBL_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+function packTableHtml(rows, aligns, imgs) {
+ const al = i => (aligns[i] ? ` style="text-align:${aligns[i]}"` : '');
+ const tr = (cells, tag) => `<tr>${cells.map((c, i) => `<${tag}${al(i)}>${packInline(c, imgs)}</${tag}>`).join('')}</tr>`;
+ return `<div class="nt-table"><table>${tr(rows[0], 'td')}${rows.slice(1).map(r => tr(r, 'td')).join('')}</table></div>`;
 }
 function packNoteToHtml(text, isMd, imgs, order) {
  const lines = String(text).replace(/\r/g, '').split('\n');
@@ -106,25 +143,37 @@ function packNoteToHtml(text, isMd, imgs, order) {
  let para = [], list = null, code = null, n = 0;
  const flushP = () => { if (para.length) { out.push(`<p>${para.map(l => packInline(l, imgs)).join('<br>')}</p>`); para = []; } };
  const flushL = () => { if (list) { out.push(`<ul>${list.map(i => `<li class="nt-l1">${packInline(i, imgs)}</li>`).join('')}</ul>`); list = null; } };
- lines.forEach(line => {
+ for (let li = 0; li < lines.length; li++) {
+  const line = lines[li];
   if (code !== null) {
    if (/^```/.test(line)) { out.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`); code = null; } else code.push(line);
-   return;
+   continue;
   }
-  if (isMd && /^```/.test(line)) { flushP(); flushL(); code = []; return; }
+  if (isMd && /^```/.test(line)) { flushP(); flushL(); code = []; continue; }
+  if (isMd && line.includes('|') && li + 1 < lines.length && PACK_TBL_SEP.test(lines[li + 1]) && lines[li + 1].includes('-')) {
+   const head = packTableCells(line);
+   const aligns = packTableCells(lines[li + 1]).map(c => (/^:-+:$/.test(c) ? 'center' : /-:$/.test(c) ? 'right' : /^:-/.test(c) ? 'left' : ''));
+   const rows = [head];
+   li += 2;
+   while (li < lines.length && lines[li].trim() && lines[li].includes('|')) { const r = packTableCells(lines[li]); while (r.length < head.length) r.push(''); rows.push(r.slice(0, head.length)); li++; }
+   li--;
+   flushP(); flushL();
+   out.push(packTableHtml(rows, aligns, imgs));
+   continue;
+  }
   const hm = isMd && /^(#{1,4})\s+(.+)$/.exec(line);
   if (hm) {
    flushP(); flushL();
    const lvl = hm[1].length, id = `nt-hp${order}-${n++}`;
    toc.push({ lvl, text: hm[2].trim(), id });
    out.push(`<h${lvl + 1} id="${id}">${packInline(hm[2].trim(), imgs)}</h${lvl + 1}>`);
-   return;
+   continue;
   }
   const lm = isMd && /^\s*[-*+]\s+(.+)$/.exec(line);
-  if (lm) { flushP(); (list = list || []).push(lm[1]); return; }
-  if (!line.trim()) { flushP(); flushL(); return; }
+  if (lm) { flushP(); (list = list || []).push(lm[1]); continue; }
+  if (!line.trim()) { flushP(); flushL(); continue; }
   flushL(); para.push(line);
- });
+ }
  if (code !== null) out.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`);
  flushP(); flushL();
  return { html: out.join('\n'), toc };
@@ -174,6 +223,13 @@ async function packImportZip(file) {
  subject.pack = true;
  subject.packVersion = String(manifest.version || '1');
  subject.sourceFiles = [file.name || 'paquete .zip'];
+ if (NODO_BASE_SUBJECTS.includes(sid)) subject.base = true; // sustituye a una asignatura integrada
+ // "Por qué no" en archivo aparte (mismo formato que data/wrong_why.json: {idPregunta: {opción: texto}})
+ if (manifest.wrongWhy) {
+  let ww = await packReadJson(zip, root, manifest.wrongWhy, 'El archivo de «por qué no»');
+  if (ww && typeof ww[sid] === 'object' && !Array.isArray(ww[sid])) ww = ww[sid];
+  subject.questions.forEach(q => { if (!q.whyNot && ww && ww[String(q.id)]) { const wn = seNormWhyNot(ww[String(q.id)]); if (wn) q.whyNot = wn; } });
+ }
  subject.questions.forEach(q => { const p = exhibitOf.get(norm(q.q)); if (p) q.exhibit = packExhibitKey(sid, p); });
 
  // Leer binarios y apuntes antes de abrir la transacción (IndexedDB no admite esperas externas)
@@ -201,12 +257,14 @@ async function packImportZip(file) {
 
  // Copia ligera en localStorage para registrar la asignatura de forma síncrona al arrancar
  // (storage.js descarta el progreso de asignaturas que no estén en SUBJECTS_DB al cargar).
- const all = sbLoadAll();
- all[sid] = subject;
- try { localStorage.setItem(SB_STORE_KEY, JSON.stringify(all)); } catch (e) { /* se restaurará desde IndexedDB */ }
+ if (!subject.base) { // las integradas ya existen al arrancar: no necesitan la copia
+  const all = sbLoadAll();
+  all[sid] = subject;
+  try { localStorage.setItem(SB_STORE_KEY, JSON.stringify(all)); } catch (e) { /* se restaurará desde IndexedDB */ }
+ }
  packForgetSeeded(sid);
  await packRemoveSeededNotes(sid);
- SUBJECTS_DB[sid] = subject;
+ packInstall(sid, subject);
  await packResolveExhibits(sid);
  return { subject, skipped, exhibits: files.filter(f => f.kind === 'exhibit').length, notes: noteFiles.length };
 }
@@ -219,7 +277,7 @@ async function packResolveExhibits(sid) {
   const k = packExhibitKey(sid, f.path);
   const url = URL.createObjectURL(new Blob([f.data], { type: f.mime }));
   packBlobUrls[k] = url;
-  EXHIBITS[k] = `<img src="${url}" alt="${escapeHtml(f.path.replace(/^exhibits\//, ''))}" style="max-width:100%;height:auto;display:block;margin:0 auto">`;
+  EXHIBITS[k] = `<img${f.mime === 'image/svg+xml' ? ' class="pack-svg"' : ''} src="${url}" alt="${escapeHtml(f.path.replace(/^exhibits\//, ''))}" style="max-width:100%;height:auto;display:block;margin:0 auto">`;
  });
  return list.length;
 }
@@ -305,7 +363,9 @@ async function packBoot() {
  try { rows = await packGetAllSubjects(); } catch (e) { return; }
  let added = false;
  for (const r of rows || []) {
-  if (!SUBJECTS_DB[r.subjectId] && r.subject && Array.isArray(r.subject.questions)) { SUBJECTS_DB[r.subjectId] = r.subject; added = true; }
+  const cur = SUBJECTS_DB[r.subjectId];
+  const okRow = r.subject && Array.isArray(r.subject.questions) && r.subject.questions.length;
+  if (okRow && (!cur || (NODO_BASE_SUBJECTS.includes(r.subjectId) && !cur.pack))) { packInstall(r.subjectId, r.subject); added = true; }
   if (SUBJECTS_DB[r.subjectId] && SUBJECTS_DB[r.subjectId].pack) { try { await packResolveExhibits(r.subjectId); } catch (e) { /* sin imágenes */ } }
  }
  if (added) {
@@ -329,6 +389,7 @@ if (typeof sbDeleteSubject === 'function') {
  const _packDelete = sbDeleteSubject;
  sbDeleteSubject = async function (sid) {
   const wasPack = !!(SUBJECTS_DB[sid] && SUBJECTS_DB[sid].pack);
+  if (wasPack && NODO_BASE_SUBJECTS.includes(sid)) return packRestoreBase(sid);
   await _packDelete(sid);
   if (wasPack && !SUBJECTS_DB[sid]) {
    try { await packDeleteFromDb(sid); } catch (e) { /* nada */ }

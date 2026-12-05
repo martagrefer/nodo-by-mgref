@@ -251,6 +251,13 @@ function sanitizeImportedAccount(acc) {
  let src;
  try { src = JSON.parse(JSON.stringify(acc)); } catch (e) { return null; }
  if (!src || typeof src !== 'object' || !src.subjects || typeof src.subjects !== 'object') return null;
+ // Claves antiguas (cyberops_es, cyberops) -> asignatura integrada actual, salvo que ya venga la real
+ Object.keys(NODO_SUBJECT_ALIASES).forEach(old => {
+  const to = NODO_SUBJECT_ALIASES[old];
+  if (src.subjects[old] && !src.subjects[to]) src.subjects[to] = src.subjects[old];
+  if (src.sessions && src.sessions[old] && !src.sessions[to]) src.sessions[to] = src.sessions[old];
+  if (src.activeSubject === old) src.activeSubject = to;
+ });
  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
  const clean = {};
  if (typeof src.targetScore === 'number' && isFinite(src.targetScore)) clean.targetScore = Math.min(100, Math.max(0, src.targetScore));
