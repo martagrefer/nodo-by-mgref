@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
 
     static final String ACTION_PLAN = "com.mgref.nodo.ACTION_PLAN";
     static final String ACTION_FAILS = "com.mgref.nodo.ACTION_FAILS";
+    static final String ACTION_FAILS_EXAM = "com.mgref.nodo.ACTION_FAILS_EXAM";
     static final String ACTION_EXAM50 = "com.mgref.nodo.ACTION_EXAM50";
     static final String ACTION_UPDATE = "com.mgref.nodo.ACTION_UPDATE";
     private static final String KEY_NOTIF_ASKED = "notif_permission_asked";
@@ -193,6 +194,8 @@ public class MainActivity extends Activity {
             runJs("apkRunAction('plan')");
         } else if (ACTION_FAILS.equals(action)) {
             runJs("apkRunAction('fails')");
+        } else if (ACTION_FAILS_EXAM.equals(action)) {
+            runJs("apkRunAction('failsexam')");
         } else if (ACTION_EXAM50.equals(action)) {
             runJs("apkRunAction('exam50')");
         } else if (ACTION_UPDATE.equals(action)) {
