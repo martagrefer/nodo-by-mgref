@@ -18,8 +18,8 @@ android {
         applicationId "com.mgref.nodo"
         minSdk 26
         targetSdk 34
-        versionCode 18
-        versionName "1.17"
+        versionCode 20
+        versionName "1.19"
     }
 
     signingConfigs {
