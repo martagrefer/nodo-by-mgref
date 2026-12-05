@@ -65,12 +65,25 @@ function rvPlanDoneToday() {
  return { tandas, preg };
 }
 // Cuota diaria: preguntas del plan que tocan hoy repartidas hasta el examen (o 10 = una tanda sin fecha)
-function rvDailyTarget() {
+// La cuota se calcula una vez al empezar el día y se guarda en sp.planner.daily: no baja mientras vas
+// respondiendo. Se recalcula sola al cambiar de día, de fecha de examen o de días de estudio por semana.
+function rvDailyKey(pl) { return `${pl.examDate || ''}|${plWeekDays(pl)}`; }
+function rvDailyCompute() {
  try {
   const sch = plSchedule(plGet(), computeModuleReview());
   const wk = sch.weeks && sch.weeks[0];
   const n = wk && wk.perDay ? wk.perDay : 10;
   return Math.max(10, Math.min(PLAN_MAX_DAILY, n));
+ } catch (e) { return 10; }
+}
+function rvDailyTarget() {
+ try {
+  const pl = plGet(), today = getTodayDateStr(), key = rvDailyKey(pl);
+  const d = pl.daily;
+  if (d && d.date === today && d.key === key && Number(d.target) >= 1) return Number(d.target);
+  const target = rvDailyCompute();
+  pl.daily = { date: today, done: 0, target, key };
+  return target;
  } catch (e) { return 10; }
 }
 function rvDailyState() {
@@ -82,7 +95,7 @@ function rvDailyState() {
 function rvPlanDailySave() {
  try {
   const ds = rvDailyState();
-  plGet().daily = { date: getTodayDateStr(), done: ds.done, target: ds.target };
+  plGet().daily = { date: getTodayDateStr(), done: ds.done, target: ds.target, key: rvDailyKey(plGet()) };
   saveState();
  } catch (e) { /* no crítico */ }
 }
@@ -106,14 +119,15 @@ function rvTodayStatusText(mods, plan, goal) {
  if (ds.done) parts.push(`Hoy: ${ds.done}/${ds.target} preg. completadas` + (ds.met ? ' · ¡Objetivo diario cumplido!' : '') + (plan && plan.length ? ` · Siguiente bloque sugerido: ${plan.map(m => reviewModuleTag(m.module)).join(' + ')}` : ''));
  const c = rvProgressCountsText(mods, goal);
  if (c) parts.push(c);
- return parts.join('. ');
+ return parts.reduce((a, p, i) => i === 0 ? p : a + (/[.!?]$/.test(a) ? ' ' : '. ') + p, '');
 }
 function rvStatusP(mods, plan, goal) {
  const t = rvTodayStatusText(mods, plan, goal);
  return t ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(t)}</p>` : '';
 }
 
-function computeTodayPlan(mods, goal) {
+// Todos los temas con algo que repasar hoy, de más a menos prioritario (el plan usa los 2 primeros)
+function computeTodayPlanAll(mods, goal) {
  const now = Date.now();
  const sp = getSubjProfile();
  let daysLeft = null;
@@ -154,8 +168,9 @@ function computeTodayPlan(mods, goal) {
   const actionable = fOpen > 0 || tOpen > 0 || m.unseen > 0 || pend > 0;
   return { ...m, failIds: failIdsOpen, trapIds: trapIdsOpen, score: actionable ? score : 0, reasons, inWeek };
  }).filter(m => m.score > 0).sort((a, b) => b.score - a.score);
- return scored.slice(0, 2);
+ return scored;
 }
+function computeTodayPlan(mods, goal) { return computeTodayPlanAll(mods, goal).slice(0, 2); }
 
 const SR_DAILY_MAX = 10; // repasos espaciados como máximo por tanda del plan (evita la avalancha con datos antiguos)
 
@@ -198,10 +213,8 @@ function rvPracticeModule(m) {
  startReviewSession(ids, `Repaso ${reviewModuleTag(r.module)}: ${r.name} (${new Set(ids).size} preg.)`);
 }
 
-function rvStartPlan() {
- const goal = getUserProfile().targetScore || 75;
- const plan = computeTodayPlan(computeModuleReview(), goal);
- if (!plan.length) { showToast('¡No hay nada pendiente! Todo está por encima de tu objetivo.'); return; }
+const PLAN_MIN_BLOCK = 8; // una tanda del plan nunca baja de ~8 preguntas si quedan más en otros temas
+function rvPlanIds(plan) {
  let ids = [];
  plan.forEach(m => { ids.push(...m.failIds, ...m.trapIds); });
  ids = Array.from(new Set(ids));
@@ -218,6 +231,16 @@ function rvStartPlan() {
   if (pending.length) ids.push(pending.shift());
   if (ids.length < 10 && unseen.length) ids.push(unseen.shift());
  }
+ return ids;
+}
+function rvStartPlan() {
+ const goal = getUserProfile().targetScore || 75;
+ const all = computeTodayPlanAll(computeModuleReview(), goal);
+ if (!all.length) { showToast('¡No hay nada pendiente! Todo está por encima de tu objetivo.'); return; }
+ // Se empieza con los 2 temas más urgentes y se añaden los siguientes hasta llegar a ~8 preguntas
+ let k = Math.min(2, all.length), ids = rvPlanIds(all.slice(0, k));
+ while (ids.length < PLAN_MIN_BLOCK && k < all.length) { k++; ids = rvPlanIds(all.slice(0, k)); }
+ const plan = all.slice(0, k);
  if (!ids.length) ids = plan.flatMap(m => m.allIds);
  ids = ids.slice(0, 25);
  startReviewSession(ids, `Plan de hoy: ${plan.map(m => reviewModuleTag(m.module)).join(' + ')} (${ids.length} preg.)`);
@@ -602,7 +625,7 @@ function renderPlanner() {
 
  const chip = r => `<button type="button" class="pl-chip" onclick="plPractice(${escapeHtml(JSON.stringify(r.module))})" title="Practicar este ${unit}"><b>${reviewModuleTag(r.module)}</b><em>${escapeHtml(r.name)}</em>${r.pct !== null ? `<span class="home-plan-pill ${r.pct >= PLAN_AUTO_PCT ? 'is-ok' : 'is-warn'}">${formatPctEs(r.pct)}</span>` : ''}</button>`;
  let weeksHtml, loadHtml = '';
- if (d > 0 && sch.pending.length) loadHtml = `<p class="pl-note" style="margin:0 0 8px">📊 ${sch.q} preguntas en ${sch.wd < 7 ? `${sch.studyDays} día${sch.studyDays === 1 ? '' : 's'} de estudio (de ${d})` : `${d} día${d === 1 ? '' : 's'}`}: ≈${sch.perDay} al día.${sch.heavy ? ` ⚠️ Son muchas (más de ${PLAN_MAX_DAILY} al día): empieza por los temas con fallos, que van primero, y deja el resto para los simulacros.` : ''}</p>`;
+ if (d > 0 && sch.pending.length) loadHtml = `<p class="pl-note" style="margin:0 0 8px">📊 ${sch.q} preguntas en ${sch.wd < 7 ? `${sch.studyDays} día${sch.studyDays === 1 ? '' : 's'} de estudio (de ${d})` : `${d} día${d === 1 ? '' : 's'}`}: ≈${sch.perDay} al día.${sch.heavy ? (d <= 3 ? ' ⚠️ Recta final: el plan prioriza tus fallos y los temas más pendientes; el resto, para los simulacros.' : ` ⚠️ Son muchas (más de ${PLAN_MAX_DAILY} al día): empieza por los temas con fallos, que van primero, y deja el resto para los simulacros.`) : ''}</p>`;
  if (d === null) weeksHtml = `<p class="pl-note">Pon arriba la fecha del examen y te repartiré por semanas los ${sch.pending.length} ${unit}s que te quedan por estudiar.</p>`;
  else if (d <= 0) weeksHtml = `<p class="pl-note">${d === 0 ? 'Hoy toca examen: repasa tus fallos y las chuletas, sin empezar temas nuevos.' : 'Si tienes otra convocatoria, cambia la fecha y se rehace el plan.'}</p>`;
  else if (!sch.pending.length) weeksHtml = `<p class="pl-note">🎉 Tienes todos los ${unit}s marcados como estudiados. Hasta el examen toca repasar: simulacros y tus fallos.</p>
@@ -616,7 +639,7 @@ function renderPlanner() {
     <div class="pl-week-h"><b>Semana ${w.i + 1}${w.i === 0 ? '<span class="pl-week-now">Ahora</span>' : ''}</b><span>${escapeHtml(range)}</span></div>
     ${w.q ? `<p class="pl-note" style="margin:0 0 6px">${w.q} preg. · <b>≈${w.perDay} al día</b>${w.sd < w.nd ? ` (${w.sd} día${w.sd === 1 ? '' : 's'} de estudio)` : ''}</p>` : ''}
     ${body}
-    ${w.heavy ? `<p class="pl-note" style="margin-top:6px">⚠️ Más de ${PLAN_MAX_DAILY} preguntas al día: empieza por los primeros temas (los de más fallos).</p>` : ''}
+    ${w.heavy ? `<p class="pl-note" style="margin-top:6px">⚠️ ${d <= 3 ? 'Recta final: el plan prioriza tus fallos y los temas más pendientes.' : `Más de ${PLAN_MAX_DAILY} preguntas al día: empieza por los primeros temas (los de más fallos).`}</p>` : ''}
    </div>`;
   }).join('') + `<p class="pl-note">Los temas con más fallos o sin ver van primero, y los bloques de días se reparten por número de preguntas. El plan se reajusta solo: lo que marques como estudiado sale del reparto y lo que no te dé tiempo pasa a las semanas siguientes.</p>`;
 
