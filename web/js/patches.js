@@ -65,12 +65,22 @@ function syncCyberopsBilingualProfiles() {
  });
 }
 
-// El botón ES/EN (y la tecla L) cambia el idioma de toda la asignatura y se recuerda
+// Idioma por defecto de las preguntas que traen versión en inglés (Ajustes de la app).
+// El botón ES/EN (y la tecla L) solo cambia la pregunta que estás viendo.
+const NODO_QUESTION_LANG_KEY = 'nodo_question_lang_v1';
+function nodoQuestionLang() { try { return localStorage.getItem(NODO_QUESTION_LANG_KEY) === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; } }
+function nodoSetQuestionLang(lang) {
+ try { localStorage.setItem(NODO_QUESTION_LANG_KEY, lang === 'en' ? 'en' : 'es'); } catch (e) { /* sin espacio */ }
+ liveLangPeek = {};
+ if (typeof renderAppSettingsPanel === 'function') renderAppSettingsPanel();
+ try { renderQuestionCard(); } catch (e) { /* aún no hay pregunta en pantalla */ }
+}
+
 function getDisplayQuestionData(q) {
- const cfg = getCurrentSubjectConfig();
  const en = q && q.en; // versión en inglés incluida en el paquete .zip (q_en, opts_en…)
  if (!en) return { qObj: q, isPeeked: false, langLabel: null };
- if (!liveLangPeek[q.id]) return { qObj: q, isPeeked: false, langLabel: '🇬🇧 EN' };
+ const showEn = (nodoQuestionLang() === 'en') !== !!liveLangPeek[q.id];
+ if (!showEn) return { qObj: q, isPeeked: false, langLabel: '🇬🇧 EN' };
  const twin = { ...q };
  if (en.q) twin.q = en.q;
  if (en.opts) twin.opts = en.opts;
