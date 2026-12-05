@@ -1837,3 +1837,28 @@ html.dark #question-container > div:first-child{background:var(--pN-950) !import
 /* Globo del tour: siempre opaco (las tarjetas oscuras van al 55 % de opacidad fuera de los modales) */
 html.dark #tour-card{background-color:var(--pN-800, #1e293b)}
 html:not(.dark) #tour-card{background-color:#fff}
+
+/* ===== Navegador de PC (≥1100 px): Inicio y práctica aprovechan el ancho ===== */
+@media (min-width: 1100px) {
+  /* Inicio: dos columnas. Arriba, tu progreso (izquierda) junto al plan de hoy (derecha); el resto debajo, a todo el ancho */
+  #app-home .home-wrap { max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); column-gap: 44px; row-gap: 16px; align-items: start; padding: 22px 32px 48px; }
+  #app-home .home-wrap > * { grid-column: 1 / -1; }
+  #app-home .home-wrap > .home-top { grid-row: 1; }
+  #app-home .home-wrap > .home-hero { grid-column: 1; grid-row: 2; }
+  #app-home .home-wrap > .home-plan { grid-column: 2; grid-row: 2; }
+  #app-home .home-hello { font-size: 1.7rem; }
+  #app-home .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #app-home .home-primary-grid { flex-wrap: nowrap; }
+  #app-home .home-primary-grid > * { flex: 1 1 0; }
+  /* Lista de asignaturas: tarjetas algo más anchas */
+  .sh-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+
+  /* Práctica / simulacro: columna de lectura más ancha y texto más grande */
+  main.max-w-4xl { max-width: 1040px; }
+  #q-text { font-size: 1.3rem; line-height: 1.6; }
+  #options-container { font-size: 1.05rem; }
+}
+@media (min-width: 1500px) {
+  main.max-w-4xl { max-width: 1120px; }
+  #q-text { font-size: 1.4rem; }
+}
