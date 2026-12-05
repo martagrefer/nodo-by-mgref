@@ -49,6 +49,8 @@ function plWeekTopicIds(mods) {
 function computeTodayPlan(mods, goal) {
  const now = Date.now();
  const sp = getSubjProfile();
+ let daysLeft = null;
+ try { daysLeft = plDaysLeft(plGet()); if (daysLeft !== null && daysLeft < 0) daysLeft = null; } catch (e) { daysLeft = null; }
  const studied = (sp.planner && sp.planner.studied) || {};
  const weekIds = plWeekTopicIds(mods);
  const scored = mods.map(m => {
@@ -58,9 +60,17 @@ function computeTodayPlan(mods, goal) {
   const spacing = m.lastTs ? Math.min(3, Math.log2(1 + days)) : 0;
   const weak = m.pct !== null && m.pct < goal ? (goal - m.pct) / 10 : 0;
   const inWeek = weekIds.includes(String(m.module));
-  const score = m.fails * 3 + m.traps * 2 + weak + spacing + Math.min(3, m.unseen * 0.5) + Math.min(2, pend * 0.3) + (inWeek ? PLAN_WEEK_BONUS : 0);
+  // Cuanto menos queda para el examen, más pesa empezar lo que no se ha visto y rematar los temas
+  // a punto de cerrarse (los que ya tienen casi todas las preguntas con 2 aciertos y algo que tocar hoy).
+  const urg = daysLeft === null ? 1.3 : 1 + Math.max(0, Math.min(14, 14 - daysLeft)) / 14;
+  const missing = Math.max(0, m.total - plMastered(m));
+  const canAdvance = m.fails > 0 || m.unseen > 0 || pend > 0;
+  const nearClose = !(st && !st.off) && canAdvance && missing > 0 && missing <= 3;
+  const closeBonus = nearClose ? (4 - missing) * 1.5 * urg : 0;
+  const score = m.fails * 3 + m.traps * 2 + weak + spacing + Math.min(3, m.unseen * 0.5) * (daysLeft !== null && daysLeft <= 7 ? urg : 1) + Math.min(2, pend * 0.3) + (inWeek ? PLAN_WEEK_BONUS : 0) + closeBonus;
   const reasons = [];
   if (inWeek) reasons.push('toca esta semana');
+  if (nearClose) reasons.push(missing === 1 ? 'te falta 1 pregunta para darlo por estudiado' : `te faltan ${missing} preguntas para darlo por estudiado`);
   if (m.fails) reasons.push(`${m.fails} fallo(s) por dominar`);
   if (m.pct !== null && m.pct < goal) reasons.push(`${formatPctEs(m.pct)} de acierto (último intento)`);
   if (m.traps) reasons.push(`${m.traps} trampa(s)`);
