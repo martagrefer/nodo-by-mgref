@@ -288,10 +288,8 @@ function applyBackupToTargetUser(targetUserId, targetDisplayName, accountObj) {
  appStore.activeUserId = targetUserId;
  syncCyberopsBilingualProfiles();
  saveState();
- syncSetupUserSelect();
- populateTopicSelectors();
- renderUserProfileModal();
- renderAll();
+ if (typeof refreshAfterProgressImport === 'function') refreshAfterProgressImport();
+ else { syncSetupUserSelect(); populateTopicSelectors(); renderUserProfileModal(); renderAll(); }
  showToast(`✓ Progreso restaurado en el perfil de ${targetDisplayName} (se descargó una copia del estado anterior si había datos)`, 6000);
 }
 
@@ -326,6 +324,8 @@ function importUserProfileBackup(event) {
  reader.onload = async (e) => {
  try {
  const parsed = JSON.parse(e.target.result);
+ // Los paquetes .zip se cargan de IndexedDB al arrancar: esperar para poder volcar el progreso en ellos
+ if (typeof progressWaitPacks === 'function') await progressWaitPacks();
  // Respaldo de solo progreso (esquema nodo-progress): se fusiona por asignatura sin tocar notas ni chuletas
  if (parsed && parsed.schema === 'nodo-progress' && typeof importProgressFromParsed === 'function') {
  await importProgressFromParsed(parsed);

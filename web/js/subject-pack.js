@@ -397,6 +397,8 @@ async function importSubjectPack(event) {
  showToast('📦 Importando paquete…', 3000);
  try {
   const r = await packImportZip(file);
+  // Progreso que ya había en la asignatura base equivalente (aso, cyberops_es, redes) -> este paquete
+  const migrated = typeof migrateBaseProgressToPack === 'function' ? migrateBaseProgressToPack(r.subject.id) : 0;
   sbSyncSelects();
   if (typeof renderCustomHeaderDropdowns === 'function') renderCustomHeaderDropdowns();
   if (typeof toggleAppSettingsModal === 'function') toggleAppSettingsModal(false);
@@ -405,7 +407,8 @@ async function importSubjectPack(event) {
   if (typeof isAppHomeOpen === 'function' && isAppHomeOpen()) renderAppHome();
   showToast(`📦 «${r.subject.shortName}» importada: ${r.subject.questions.length} preguntas` +
    (r.exhibits ? ` · ${r.exhibits} imágenes` : '') + (r.notes ? ` · ${r.notes} apuntes` : '') +
-   (r.skipped ? ` (${r.skipped} preguntas descartadas por formato)` : ''), 6000);
+   (r.skipped ? ` (${r.skipped} preguntas descartadas por formato)` : '') +
+   (migrated ? ` · progreso anterior traspasado` : ''), 6000);
  } catch (e) {
   showToast('✕ ' + (e && e.message ? e.message : 'No pude importar el paquete'), 7000);
  }
@@ -429,6 +432,14 @@ async function packBoot() {
   if (SUBJECTS_DB[r.subjectId] && SUBJECTS_DB[r.subjectId].pack) { try { await packResolveExhibits(r.subjectId); } catch (e) { /* sin imágenes */ } }
  }
  if (legacy && typeof showToast === 'function') showToast('Las asignaturas de prueba vuelven a ser las de Nodo; tus paquetes importados siguen aparte (*_privado).', 6000);
+ // Progreso guardado en aso / cyberops_es / redes cuando ya había paquete *_privado (respaldos importados antes): se traspasa
+ let migrated = 0;
+ if (typeof migrateBaseProgressToPack === 'function') Object.values(NODO_PACK_PRIVATE_IDS).forEach(p => { try { migrated += migrateBaseProgressToPack(p); } catch (e) { /* nada */ } });
+ if (migrated) {
+  added = true;
+  if (typeof refreshAfterProgressImport === 'function') refreshAfterProgressImport();
+  if (typeof showToast === 'function') showToast('✓ Tu progreso de las asignaturas de prueba se ha traspasado a tus paquetes importados', 6000);
+ }
  if (added) {
   sbSyncSelects();
   if (typeof renderCustomHeaderDropdowns === 'function') renderCustomHeaderDropdowns();
@@ -462,4 +473,8 @@ if (typeof sbDeleteSubject === 'function') {
 }
 
 Object.assign(window, { importSubjectPack, packImportZip, packResolveExhibits });
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', packBoot); else packBoot();
+// nodoPacksReady: se resuelve cuando los paquetes de IndexedDB ya están en SUBJECTS_DB (lo esperan los importadores de progreso)
+window.nodoPacksReady = new Promise(resolve => {
+ const run = () => { packBoot().then(resolve, resolve); };
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+});
