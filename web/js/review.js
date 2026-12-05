@@ -93,10 +93,14 @@ function rvPlanDoneToday() {
 // Cuota diaria: preguntas del plan que tocan hoy repartidas hasta el examen (o 10 = una tanda sin fecha)
 // La cuota se calcula una vez al empezar el día y se guarda en sp.planner.daily: no baja mientras vas
 // respondiendo. Se recalcula sola al cambiar de día, de fecha de examen o de días de estudio por semana.
-function rvDailyKey(pl) { return `${pl.examDate || ''}|${plWeekDays(pl)}`; }
+function rvDailyKey(pl) { return `${pl.examDate || ''}|${plStudyDays(pl).join('')}`; }
 function rvDailyCompute() {
  try {
-  const sch = plSchedule(plGet(), computeModuleReview());
+  const pl = plGet();
+  const sch = plSchedule(pl, computeModuleReview());
+  // Día de descanso (con fecha de examen): sin objetivo; lo de hoy se suma al próximo día de estudio,
+  // porque las preguntas por día de cada bloque se cuentan solo sobre los días de estudio que quedan.
+  if (sch.days > 1 && sch.weeks && sch.weeks.length && !plIsStudyDay(pl)) return 0;
   const wk = sch.weeks && sch.weeks[0];
   const n = wk && wk.perDay ? wk.perDay : 10;
   return Math.max(10, Math.min(PLAN_MAX_DAILY, n));
@@ -106,7 +110,7 @@ function rvDailyTarget() {
  try {
   const pl = plGet(), today = getTodayDateStr(), key = rvDailyKey(pl);
   const d = pl.daily;
-  if (d && d.date === today && d.key === key && Number(d.target) >= 1) return Number(d.target);
+  if (d && d.date === today && d.key === key && Number(d.target) >= 0) return Number(d.target);
   const target = rvDailyCompute();
   pl.daily = { date: today, done: 0, target, key };
   return target;
@@ -115,7 +119,7 @@ function rvDailyTarget() {
 function rvDailyState() {
  const d = rvPlanDoneToday();
  const target = rvDailyTarget();
- return { done: d.preg, tandas: d.tandas, target, met: d.preg >= target };
+ return { done: d.preg, tandas: d.tandas, target, met: d.preg >= target, rest: target === 0 };
 }
 // Se guarda en sp.planner.daily al terminar una tanda del plan (la fuente de verdad sigue siendo el historial)
 function rvPlanDailySave() {
@@ -143,7 +147,8 @@ function rvTodayStatusText(mods, plan, goal) {
  const ds = rvDailyState();
  const ok2 = (mods || []).reduce((a, m) => a + plMastered(m), 0);
  const parts = [];
- if (ds.done) parts.push(ds.met ? `✓ Objetivo de hoy cumplido (${ds.done}/${ds.target} preg.)` : `Hoy: ${ds.done}/${ds.target} preg.`);
+ if (ds.rest) parts.push(ds.done ? `😴 Hoy es día de descanso (llevas ${ds.done} preg. extra)` : '😴 Hoy es día de descanso: lo que toque pasa a tu próximo día de estudio');
+ else if (ds.done) parts.push(ds.met ? `✓ Objetivo de hoy cumplido (${ds.done}/${ds.target} preg.)` : `Hoy: ${ds.done}/${ds.target} preg.`);
  if (ok2) parts.push(`${ok2} consolidadas ×${PLAN_AUTO_HITS}`);
  return parts.join(' · ');
 }
@@ -461,13 +466,42 @@ function plGet() {
  if (!sp.planner.studied || typeof sp.planner.studied !== 'object') sp.planner.studied = {};
  return sp.planner;
 }
-// Días de estudio por semana (1-7). Sin ajustar = 7. Reduce los días útiles de cada bloque del plan.
-function plWeekDays(pl) { const n = Number((pl || plGet()).weekDays); return Number.isInteger(n) && n >= 1 && n <= 7 ? n : 7; }
-function plStudyDaysIn(nd, wd) { return wd >= 7 ? nd : Math.max(1, Math.round(nd * wd / 7)); }
-function plSetWeekDays(n) {
+// Días de estudio concretos (0 = domingo … 6 = sábado, como Date.getDay). Sin ajustar = todos.
+// Las copias antiguas solo guardaban cuántos días por semana (weekDays): se traducen a días fijos.
+const PL_WD_DEFAULT = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] };
+const PL_DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const PL_DOW_SHORT = { 1: 'L', 2: 'M', 3: 'X', 4: 'J', 5: 'V', 6: 'S', 0: 'D' };
+const PL_DOW_LONG = { 1: 'lunes', 2: 'martes', 3: 'miércoles', 4: 'jueves', 5: 'viernes', 6: 'sábado', 0: 'domingo' };
+function plStudyDays(pl) {
+ pl = pl || plGet();
+ if (Array.isArray(pl.studyDays)) {
+  const a = [...new Set(pl.studyDays.filter(n => Number.isInteger(n) && n >= 0 && n <= 6))];
+  if (a.length) return a.sort((x, y) => x - y);
+ }
+ const n = Number(pl.weekDays);
+ if (Number.isInteger(n) && PL_WD_DEFAULT[n]) return PL_WD_DEFAULT[n].slice();
+ return [0, 1, 2, 3, 4, 5, 6];
+}
+function plWeekDays(pl) { return plStudyDays(pl).length; }
+function plIsStudyDay(pl, d) { return plStudyDays(pl).includes((d || plToday()).getDay()); }
+// Días de estudio entre start y start + nd - 1 (con `all`, todos cuentan)
+function plCountStudy(sdays, start, nd, all) {
+ if (all || sdays.length >= 7) return nd;
+ let c = 0;
+ const d = new Date(start);
+ for (let i = 0; i < nd; i++) { if (sdays.includes(d.getDay())) c++; d.setDate(d.getDate() + 1); }
+ return c;
+}
+function plToggleStudyDay(dow) {
  const pl = plGet();
- n = Number(n);
- if (n >= 7 || !Number.isInteger(n) || n < 1) delete pl.weekDays; else pl.weekDays = n;
+ const s = new Set(plStudyDays(pl));
+ if (s.has(dow)) {
+  if (s.size <= 1) { showToast('Deja al menos un día de estudio a la semana'); return; }
+  s.delete(dow);
+ } else s.add(dow);
+ delete pl.weekDays;
+ if (s.size >= 7) delete pl.studyDays; else pl.studyDays = [...s].sort((x, y) => x - y);
+ delete pl.split; // cambia el reparto por fechas
  plRefresh();
 }
 function plIsStudied(pl, m) { const s = pl.studied[m]; return !!(s && !s.off); }
@@ -525,46 +559,97 @@ function plReviewDays(days) { return days >= 4 ? Math.min(PLAN_REVIEW_DAYS, Math
 function plStudyBlocks(days) { return Math.max(1, Math.round((days - plReviewDays(days)) / 7)); }
 // Preguntas de un tema que aún no están consolidadas (×PLAN_AUTO_HITS)
 function plRemaining(r) { return Math.max(0, r.total - plMastered(r)); }
+function plDateStr(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+// El reparto de temas por bloques se guarda en sp.planner.split con fechas fijas, para que «Esta semana»
+// no cambie cada día. Se rehace solo al cambiar la fecha del examen o los días de estudio (la clave),
+// al marcar o desmarcar un tema a mano, o si aparece un tema pendiente que no estaba en el reparto.
+// Un tema que se marca solo al consolidarse sale de su bloque sin mover los demás.
+function plSplitKey(pl) { return `${pl.examDate || ''}|${plStudyDays(pl).join('')}`; }
+function plBuildSplit(pl, pending, days) {
+ const today = plToday();
+ const sdays = plStudyDays(pl);
+ const all = days === 1; // con el examen mañana, hoy cuenta siempre
+ // Bloques de estudio de ~7 días repartidos por igual (sin una última «semana» de 1 día) y, al final,
+ // el bloque de repaso anclado al examen: 20 días = 7+6 de estudio + 7 de repaso; 10 = 5 + 5; 3 = 3.
+ const rd = plReviewDays(days);
+ const sDays = days - rd;
+ const S = plStudyBlocks(days);
+ const blocks = [];
+ let off = 0;
+ const addBlock = (nd, review) => {
+  const start = new Date(today); start.setDate(start.getDate() + off);
+  const end = new Date(today); end.setDate(end.getDate() + off + nd - 1); // el día del examen no cuenta
+  blocks.push({ start, end, sd: plCountStudy(sdays, start, nd, all), review, topics: [] });
+  off += nd;
+ };
+ for (let i = 0; i < S; i++) addBlock(Math.floor(sDays / S) + (i < sDays % S ? 1 : 0), false);
+ if (rd > 0) addBlock(rd, true);
+ const studyDays = blocks.slice(0, S).reduce((t, w) => t + w.sd, 0);
+ const rem = pending.map(r => plRemaining(r));
+ const totalQ = rem.reduce((t, n) => t + Math.max(1, n), 0);
+ let first = blocks.slice(0, S).findIndex(w => w.sd > 0);
+ if (first < 0) first = 0;
+ let acc = 0, w0 = false;
+ pending.forEach((r, idx) => {
+  const n = Math.max(1, rem[idx]);
+  // Bloque según el punto medio del tema en el total de preguntas, proporcional a los días de cada bloque
+  const frac = (acc + n / 2) / totalQ;
+  let k = first, cum = 0;
+  if (w0) { for (k = 0; k < S - 1; k++) { cum += blocks[k].sd; if (frac * studyDays < cum) break; } }
+  blocks[k].topics.push(String(r.module));
+  acc += n; w0 = true;
+ });
+ return { key: plSplitKey(pl), b: blocks.map(w => ({ s: plDateStr(w.start), e: plDateStr(w.end), r: w.review ? 1 : 0, t: w.topics })) };
+}
+function plSplitValid(pl, pending) {
+ const sp = pl.split;
+ if (!sp || sp.key !== plSplitKey(pl) || !Array.isArray(sp.b) || !sp.b.length) return false;
+ const inSplit = new Set();
+ sp.b.forEach(b => (b.t || []).forEach(m => inSplit.add(String(m))));
+ return pending.every(r => inSplit.has(String(r.module)));
+}
 function plSchedule(pl, mods) {
  const days = plDaysLeft(pl);
  const goal = getSubjectGoal();
  const pending = plSortMods(mods).filter(r => !plIsStudied(pl, r.module))
   .map(r => ({ r, n: plNeed(r, goal) })).sort((a, b) => b.n - a.n).map(x => x.r); // estable: empates por número de tema
  if (days === null || days <= 0) return { days, pending, weeks: [] };
- const today = plToday();
- const wd = days === 1 ? 7 : plWeekDays(pl); // con el examen mañana, hoy cuenta siempre
- // Bloques de estudio de ~7 días repartidos por igual (sin una última «semana» de 1 día) y, al final,
- // el bloque de repaso anclado al examen: 20 días = 7+6 de estudio + 7 de repaso; 10 = 5 + 5; 3 = 3.
- const rd = plReviewDays(days);
- const sDays = days - rd;
- const S = plStudyBlocks(days);
- const weeks = [];
- let off = 0;
- const addBlock = (nd, review) => {
-  const start = new Date(today); start.setDate(start.getDate() + off);
-  const end = new Date(today); end.setDate(end.getDate() + off + nd - 1); // el día del examen no cuenta
-  weeks.push({ i: weeks.length, start, end, nd, sd: plStudyDaysIn(nd, wd), off, topics: [], q: 0, perDay: 0, heavy: false, review });
-  off += nd;
+ const today = plToday(), tStr = plDateStr(today);
+ const sdays = plStudyDays(pl);
+ const all = days === 1;
+ const byMod = new Map(pending.map(r => [String(r.module), r]));
+ const fromSplit = sp => {
+  const weeks = [], carry = [];
+  sp.b.forEach(b => {
+   const ts = (b.t || []).map(m => byMod.get(String(m))).filter(Boolean);
+   // Bloque ya pasado: lo que no te dio tiempo pasa al bloque actual
+   if (b.e < tStr) { carry.push(...ts); return; }
+   const start = b.s < tStr ? new Date(today) : plParse(b.s);
+   const end = plParse(b.e);
+   const nd = Math.round((end - start) / 86400000) + 1;
+   weeks.push({ i: weeks.length, start, end, nd, sd: plCountStudy(sdays, start, nd, all), off: Math.round((start - today) / 86400000), topics: ts, q: 0, perDay: 0, heavy: false, review: !!b.r });
+  });
+  if (weeks.length && carry.length) weeks[0].topics = carry.concat(weeks[0].topics);
+  return weeks;
  };
- for (let i = 0; i < S; i++) addBlock(Math.floor(sDays / S) + (i < sDays % S ? 1 : 0), false);
- if (rd > 0) addBlock(rd, true);
- const studyDays = weeks.slice(0, S).reduce((t, w) => t + w.sd, 0);
- const rem = pending.map(r => plRemaining(r));
- const totalQ = rem.reduce((t, n) => t + Math.max(1, n), 0);
- let acc = 0, w0 = false;
- pending.forEach((r, idx) => {
-  const n = Math.max(1, rem[idx]);
-  // Bloque según el punto medio del tema en el total de preguntas, proporcional a los días de cada bloque
-  const frac = (acc + n / 2) / totalQ;
-  let k = 0, cum = 0;
-  if (w0) { for (k = 0; k < S - 1; k++) { cum += weeks[k].sd; if (frac * studyDays < cum) break; } }
-  const w = weeks[k];
-  w.topics.push(r); w.q += rem[idx];
-  acc += n; w0 = true;
+ let weeks = plSplitValid(pl, pending) ? fromSplit(pl.split) : null;
+ if (!weeks || !weeks.length) {
+  pl.split = plBuildSplit(pl, pending, days);
+  try { saveState(); } catch (e) { /* no crítico */ }
+  weeks = fromSplit(pl.split);
+ }
+ const order = new Map(pending.map((r, i) => [r, i]));
+ weeks.forEach(w => {
+  w.topics.sort((a, b) => order.get(a) - order.get(b));
+  w.q = w.topics.reduce((t, r) => t + plRemaining(r), 0);
+  w.perDay = w.q ? Math.ceil(w.q / Math.max(1, w.sd)) : 0;
+  w.heavy = w.perDay > PLAN_MAX_DAILY;
  });
- weeks.forEach(w => { w.perDay = w.q ? Math.ceil(w.q / w.sd) : 0; w.heavy = w.perDay > PLAN_MAX_DAILY; });
+ const studyDays = weeks.filter(w => !w.review).reduce((t, w) => t + w.sd, 0);
+ const rv = weeks.find(w => w.review);
  const q = weeks.reduce((t, w) => t + w.q, 0);
- return { days, wd, studyDays, reviewDays: rd, pending, weeks, q, perDay: studyDays ? Math.ceil(q / studyDays) : 0, heavy: weeks.some(w => w.heavy) };
+ const sdTot = studyDays || weeks.reduce((t, w) => t + w.sd, 0);
+ return { days, wd: all ? 7 : sdays.length, studyDays, reviewDays: rv ? rv.nd : 0, pending, weeks, q, perDay: sdTot ? Math.ceil(q / sdTot) : 0, heavy: weeks.some(w => w.heavy) };
 }
 
 let plToastQueue = [];
@@ -599,6 +684,7 @@ function plRefresh() {
 function plToggle(m, on) {
  const pl = plGet();
  pl.studied[m] = on ? { at: new Date().toISOString(), auto: false } : { off: true, at: new Date().toISOString() };
+ delete pl.split; // marcar o desmarcar a mano rehace el reparto
  plRefresh();
 }
 function plSetDate(v) {
@@ -612,7 +698,54 @@ function plSetDate(v) {
  }
  const pl = plGet();
  pl.examDate = plParse(v) ? v : '';
+ delete pl.split;
  plRefresh();
+}
+// Examen pasado: quitar la fecha u otra convocatoria (desde la tarjeta de inicio o el modal)
+function plClearDate() { plSetDate(''); showToast('Fecha de examen quitada'); }
+function plNewSitting() {
+ const m = document.getElementById('planner-modal');
+ if (m && m.classList.contains('hidden')) togglePlannerModal(true);
+ plPickDate();
+}
+// Fechas de examen de todas las asignaturas (próximas primero, luego sin fecha y las pasadas)
+function plAllExams() {
+ const up = getUserProfile();
+ return Object.keys(SUBJECTS_DB).map(sid => {
+  const p = up.subjects && up.subjects[sid] && up.subjects[sid].planner;
+  const date = p && plParse(p.examDate) ? p.examDate : '';
+  return { sid, cfg: SUBJECTS_DB[sid], date, d: date ? plDaysLeft({ examDate: date }) : null };
+ }).sort((a, b) => {
+  const rank = x => x.d === null ? 1 : x.d < 0 ? 2 : 0;
+  return rank(a) - rank(b) || (a.d !== null && b.d !== null ? (rank(a) === 2 ? b.d - a.d : a.d - b.d) : 0);
+ });
+}
+function plAllExamsHtml() {
+ const list = plAllExams();
+ if (list.length < 2) return '';
+ const cur = getCurrentSubjectConfig().id;
+ const rows = list.map(x => {
+  const when = x.d === null ? 'Sin fecha' : x.d < 0 ? `Pasado (${plFmt(plParse(x.date))})` : x.d === 0 ? '¡Hoy!' : `${plFmt(plParse(x.date))} · en ${x.d} día${x.d === 1 ? '' : 's'}`;
+  const isCur = x.sid === cur;
+  return `<div class="pl-exam-row ${isCur ? 'is-cur' : ''} ${x.d !== null && x.d >= 0 && x.d <= 7 ? 'is-soon' : ''}">
+   <span class="pl-exam-name">${escapeHtml(x.cfg.shortName || x.sid)}</span>
+   <span class="pl-exam-when">${escapeHtml(when)}</span>
+   ${isCur ? '<span class="pl-exam-tag">Esta</span>' : `<button type="button" class="pl-btn" onclick="plOpenSubject(${escapeHtml(JSON.stringify(x.sid))})">Ver plan</button>`}
+  </div>`;
+ }).join('');
+ return `<section class="pl-sec">
+   <h4>📚 Exámenes de todas tus asignaturas</h4>
+   <div class="pl-exams">${rows}</div>
+  </section>`;
+}
+function plOpenSubject(sid) {
+ if (!SUBJECTS_DB[sid]) return;
+ switchSubject(sid);
+ if (plAutoSync().length) saveState();
+ renderPlanner();
+ if (isAppHomeOpen()) renderAppHome();
+ const box = document.getElementById('planner-body');
+ if (box) box.scrollTop = 0;
 }
 function plDateBlur() {
  const e = document.getElementById('pl-date-err');
@@ -680,12 +813,15 @@ function renderPlanner() {
  const title = document.getElementById('planner-title');
  if (title) title.textContent = `🗓️ Planificación · ${cfg.shortName}`;
  const unit = cfg.id === 'aso' ? 'tema' : 'módulo';
+ const sdays = plStudyDays(pl);
 
  const chip = r => `<button type="button" class="pl-chip" onclick="plPractice(${escapeHtml(JSON.stringify(r.module))})" title="Practicar este ${unit}"><b>${reviewModuleTag(r.module)}</b><em>${escapeHtml(r.name)}</em>${r.pct !== null ? `<span class="home-plan-pill ${r.pct >= PLAN_AUTO_PCT ? 'is-ok' : 'is-warn'}">${formatPctEs(r.pct)}</span>` : ''}</button>`;
  let weeksHtml, loadHtml = '';
  if (d > 0 && sch.pending.length) loadHtml = `<p class="pl-note" style="margin:0 0 8px">📊 ${sch.q} preguntas por consolidar en ${sch.studyDays} día${sch.studyDays === 1 ? '' : 's'} de estudio${sch.studyDays < d ? ` (de ${d})` : ''}: ≈${sch.perDay} al día.${sch.heavy ? (d <= 3 ? ' ⚠️ Recta final: el plan prioriza tus fallos y los temas más pendientes; el resto, para los simulacros.' : ` ⚠️ Son muchas (más de ${PLAN_MAX_DAILY} al día): empieza por los temas con fallos, que van primero, y deja el resto para los simulacros.`) : ''}</p>`;
  if (d === null) weeksHtml = `<p class="pl-note">Pon arriba la fecha del examen y te repartiré por semanas los ${sch.pending.length} ${unit}s que te quedan por estudiar.</p>`;
- else if (d <= 0) weeksHtml = `<p class="pl-note">${d === 0 ? 'Hoy toca examen: repasa tus fallos y las chuletas, sin empezar temas nuevos.' : 'Si tienes otra convocatoria, cambia la fecha y se rehace el plan.'}</p>`;
+ else if (d === 0) weeksHtml = `<p class="pl-note">Hoy toca examen: repasa tus fallos y las chuletas, sin empezar temas nuevos.</p>`;
+ else if (d < 0) weeksHtml = `<p class="pl-note">El examen del ${escapeHtml(plFmt(plParse(pl.examDate)))} ya pasó. ¿Tienes otra convocatoria? Pon la nueva fecha y se rehace el plan, o quita la fecha si ya has terminado.</p>
+   <div class="pl-chips" style="margin-top:8px"><button type="button" class="pl-btn is-primary" onclick="plPickDate()">📅 Poner otra convocatoria</button><button type="button" class="pl-btn" onclick="plClearDate()">Quitar fecha</button></div>`;
  else if (!sch.pending.length) weeksHtml = `<p class="pl-note">🎉 Tienes todos los ${unit}s marcados como estudiados. Hasta el examen toca repasar: simulacros y tus fallos.</p>
    <div class="pl-chips" style="margin-top:8px"><button type="button" class="pl-chip is-review" onclick="plReview()">📝 Hacer un simulacro</button></div>`;
  else weeksHtml = sch.weeks.map(w => {
@@ -699,7 +835,7 @@ function renderPlanner() {
     ${body}
     ${w.heavy ? `<p class="pl-note" style="margin-top:6px">⚠️ ${d <= 3 ? 'Recta final: el plan prioriza tus fallos y los temas más pendientes.' : `Más de ${PLAN_MAX_DAILY} preguntas al día: empieza por los primeros temas (los de más fallos).`}</p>` : ''}
    </div>`;
-  }).join('') + `<p class="pl-note">Los temas con más fallos o sin ver van primero, y los bloques de días se reparten por las preguntas que les faltan por consolidar.${sch.reviewDays ? ` Los últimos ${sch.reviewDays} días antes del examen quedan para repaso general y simulacros.` : ''} El plan se reajusta solo: lo que marques como estudiado sale del reparto y lo que no te dé tiempo pasa a las semanas siguientes.</p>`;
+  }).join('') + `<p class="pl-note">Los temas con más fallos o sin ver van primero, y los bloques de días se reparten por las preguntas que les faltan por consolidar.${sch.reviewDays ? ` Los últimos ${sch.reviewDays} días antes del examen quedan para repaso general y simulacros.` : ''} El reparto queda fijo por fechas: solo se rehace si cambias la fecha, los días de estudio o marcas/desmarcas un ${unit} a mano. Lo que se consolide sale de su semana y lo que no te dé tiempo pasa a la semana siguiente.</p>`;
 
  const topicsHtml = mods.length ? mods.map(r => {
   const on = plIsStudied(pl, r.module);
@@ -736,9 +872,9 @@ function renderPlanner() {
    </div>
   </section>
   <section class="pl-sec">
-   <h4>🗓️ Días de estudio por semana</h4>
-   <div class="pl-chips" role="group" aria-label="Días de estudio por semana">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="pl-chip pl-wd ${plWeekDays(pl) === n ? 'is-on' : ''}" aria-pressed="${plWeekDays(pl) === n}" onclick="plSetWeekDays(${n})"><b>${n}</b></button>`).join('')}</div>
-   <p class="pl-note" style="margin-top:6px">${plWeekDays(pl) === 7 ? 'Estudias <b>todos los días</b>.' : `Estudias <b>${plWeekDays(pl)} día${plWeekDays(pl) === 1 ? '' : 's'}</b> de cada 7.`} El reparto y las preguntas por día cuentan solo esos días; lo que toque repasar un día de descanso pasa al siguiente.</p>
+   <h4>🗓️ Días de estudio <small>${sdays.length}/7</small></h4>
+   <div class="pl-chips" role="group" aria-label="Días de estudio">${PL_DOW_ORDER.map(n => `<button type="button" class="pl-chip pl-wd ${sdays.includes(n) ? 'is-on' : ''}" aria-pressed="${sdays.includes(n)}" aria-label="${PL_DOW_LONG[n]}" title="${PL_DOW_LONG[n]}" onclick="plToggleStudyDay(${n})"><b>${PL_DOW_SHORT[n]}</b></button>`).join('')}</div>
+   <p class="pl-note" style="margin-top:6px">${sdays.length === 7 ? 'Estudias <b>todos los días</b>.' : `Estudias los <b>${escapeHtml(PL_DOW_ORDER.filter(n => sdays.includes(n)).map(n => PL_DOW_LONG[n]).join(', ').replace(/, ([^,]*)$/, ' y $1'))}</b>.`} El objetivo del plan de hoy se aplica solo esos días; lo que toque un día de descanso pasa al siguiente día de estudio.${d > 1 && !plIsStudyDay(pl) ? ' <b>Hoy es día de descanso.</b>' : ''}</p>
   </section>
   <section class="pl-sec">
    <h4>🗂️ Plan por semanas <small>${sch.pending.length} pendiente${sch.pending.length === 1 ? '' : 's'}</small></h4>
@@ -751,7 +887,8 @@ function renderPlanner() {
    <p class="pl-note" style="margin:0 0 10px"><b>Marcar / desmarcar:</b> marcar a mano un ${unit} lo da por estudiado y el plan de hoy solo le pide fallos y preguntas nuevas. Desmarcarlo lo devuelve al plan completo y no se vuelve a marcar solo hasta que respondas preguntas suyas nuevas. Lo que acabas de responder no vuelve en la siguiente tanda del mismo día: las falladas vuelven mañana y las acertadas, cuando les toque su repaso.</p>
    <p class="pl-note" style="margin:0 0 10px"><b>Progreso:</b> ${escapeHtml(rvProgressCountsText(mods, getSubjectGoal()))}</p>
    <div class="pl-topics">${topicsHtml}</div>
-  </section>`;
+  </section>
+  ${plAllExamsHtml()}`;
  restoreScroll();
 }
 
@@ -771,9 +908,12 @@ function plannerHomeCardHtml() {
   title = 'Planifica tu examen';
   sub = `Pon la fecha y te reparto los temas por semanas · ${done}/${total} estudiados`;
   } else if (d < 0) {
-  daysBox = `<span class="home-sched-days is-none" aria-hidden="true">${ni('flag')}</span>`;
-  title = 'Examen pasado';
-  sub = '¿Tienes otra convocatoria? Cambia la fecha y se rehace el plan';
+  // Sin botón envolvente: lleva sus propias acciones (otra convocatoria / quitar fecha)
+  return `<div class="home-sched is-past" role="group" aria-label="Examen pasado">
+    <span class="home-sched-days is-none" aria-hidden="true">${ni('flag')}</span>
+    <span class="home-sched-txt"><b>Examen pasado</b><span>${escapeHtml(`Fue el ${plFmt(plParse(pl.examDate))} · ¿Tienes otra convocatoria?`)}</span>
+     <span class="home-sched-acts"><button type="button" class="pl-btn is-primary" onclick="plNewSitting()">📅 Otra convocatoria</button><button type="button" class="pl-btn" onclick="plClearDate()">Quitar fecha</button><button type="button" class="pl-btn" onclick="appHomeGo('planner')">Ver plan</button></span></span>
+   </div>`;
  } else {
   daysBox = `<span class="home-sched-days"><b>${d}</b><small>${d === 1 ? 'día' : 'días'}</small></span>`;
   title = d === 0 ? '¡Hoy es el examen! 💪' : `Examen el ${plFmt(plParse(pl.examDate))}`;
