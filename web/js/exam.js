@@ -522,6 +522,13 @@ function renderQuestionCard() {
  document.getElementById('feedback-title').innerHTML = `<span class="text-rose-600 dark:text-rose-400">✕ Respuesta Incorrecta (0,00 ptos)</span>`;
  }
  document.getElementById('feedback-exp').textContent = q.exp || '';
+ const refBtn = document.getElementById('feedback-ref-btn');
+ if (refBtn) {
+ const ref = q.apuntesRef;
+ const showRef = status === 'wrong' && ref && typeof ref.archivo === 'string' && ref.archivo.trim();
+ refBtn.classList.toggle('hidden', !showRef);
+ refBtn.onclick = showRef ? () => notesOpenPdfRef(ref.archivo, ref.pagina) : null;
+ }
  } else {
  feedbackBox.classList.add('hidden');
  }
