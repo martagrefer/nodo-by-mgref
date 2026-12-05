@@ -1,7 +1,9 @@
-name: Compilar y publicar APK Nodo by MGref
+name: CI / Release APK Nodo
+
+run-name: ${{ startsWith(github.ref, 'refs/tags/v') && format('Release APK {0}', github.ref_name) || github.event_name == 'workflow_dispatch' && 'APK manual' || 'CI compilación (main)' }}
 
 # - Cada push a main: compila la APK firmada y la deja como artefacto (para probar, no se publica).
-# - Una etiqueta vX.Y (o publicar una Release vX.Y desde la web): compila, firma y adjunta la APK
+# - Una etiqueta vX.Y (también al publicar una Release vX.Y desde la web, que crea la etiqueta): compila, firma y adjunta la APK
 #   a la Release. La app de la tablet la detecta sola como actualización.
 # La firma sale de los secretos del repositorio (nadie puede leerlos, solo se usan aquí):
 #   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
@@ -9,8 +11,6 @@ on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
-  release:
-    types: [ published ]
   workflow_dispatch:
 
 permissions:
@@ -122,4 +122,4 @@ jobs:
           tag_name: ${{ steps.info.outputs.tag }}
           files: ${{ steps.apk.outputs.name }}
           make_latest: true
-          generate_release_notes: ${{ github.event_name != 'release' }}
+          generate_release_notes: true
