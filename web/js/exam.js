@@ -163,7 +163,9 @@ function renderAll() {
  modeBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30';
  }
 
- const showSummaryCard = !st.resultsCardDismissed && (
+ const searchEl = document.getElementById('search-input');
+ const searching = !!(searchEl && searchEl.value.trim());
+ const showSummaryCard = !searching && !st.resultsCardDismissed && (
  (st.mode === 'exam' && st.examSubmitted) ||
  (st.mode === 'practice' && st.practiceCompleted)
  );
@@ -173,6 +175,14 @@ function renderAll() {
  } else {
  document.getElementById('exam-results-card').classList.add('hidden');
  }
+
+ const countEl = document.getElementById('search-count');
+ if (countEl) {
+ countEl.textContent = `${st.filteredIds.length}/${st.sessionIds.length}`;
+ countEl.classList.toggle('hidden', !searching);
+ }
+ const gsBtn = document.getElementById('empty-global-search-btn');
+ if (gsBtn) gsBtn.classList.toggle('hidden', !searching);
 
  if (st.filteredIds.length === 0) {
  document.getElementById('empty-state').classList.remove('hidden');

@@ -191,6 +191,7 @@ function apkHandleBack() {
  if (dd) { closeAllHeaderDropdowns(); return true; }
  if (typeof isSubjectBuilderOpen === 'function' && isSubjectBuilderOpen()) { toggleSubjectBuilder(false); return true; }
  if (typeof isSubjectEditorOpen === 'function' && isSubjectEditorOpen()) { seBack(); return true; }
+ if (typeof isGlobalSearchOpen === 'function' && isGlobalSearchOpen()) { closeGlobalSearch(); return true; }
  if (typeof isGlossaryOpen === 'function' && isGlossaryOpen()) { closeGlossary(); return true; }
  const notesM = document.getElementById('notes-modal');
  if (notesM && !notesM.classList.contains('hidden')) {
@@ -311,6 +312,7 @@ document.addEventListener('keydown', (e) => {
   const appConfirm = document.getElementById('app-confirm-modal');
   if (appConfirm && !appConfirm.classList.contains('hidden')) { closeAppConfirm(false); return; }
   if (isZoomOpen) { toggleExhibitZoomModal(false); return; }
+  if (typeof closeGlobalSearch === 'function') closeGlobalSearch();
   toggleCheatSheetModal(false);
   toggleHelpModal(false);
   toggleAppSettingsModal(false);
@@ -343,7 +345,7 @@ document.addEventListener('keydown', (e) => {
  const openModalIds = [
   'setup-modal', 'nav-modal', 'module-stats-modal', 'user-profile-modal',
   'cheatsheet-modal', 'help-modal', 'submit-exam-modal', 'import-backup-modal',
-  'confirm-modal', 'exhibit-zoom-modal', 'app-confirm-modal', 'app-settings-modal', 'planner-modal'
+  'confirm-modal', 'gs-modal', 'exhibit-zoom-modal', 'app-confirm-modal', 'app-settings-modal', 'planner-modal'
  ];
  if (openModalIds.some(id => {
   const el = document.getElementById(id);
@@ -351,6 +353,7 @@ document.addEventListener('keydown', (e) => {
  })) return;
 
  if (e.key === '?' || e.key === '¿') { e.preventDefault(); toggleHelpModal(true); return; }
+ if (e.key === '/') { e.preventDefault(); openGlobalSearch(); return; }
  if (e.key.toLowerCase() === 'g') { e.preventDefault(); toggleCheatSheetModal(true); return; }
  if (e.key.toLowerCase() === 'l') {
   e.preventDefault();
