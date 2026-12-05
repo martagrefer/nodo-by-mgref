@@ -92,6 +92,9 @@
 
  <!-- Row 2 (Mobile full-width grid) / Inline Right (Desktop): Action Buttons -->
  <div class="w-full lg:w-auto flex items-center justify-between lg:justify-end gap-1 sm:gap-2 pt-1.5 lg:pt-0 border-t border-slate-200/70 dark:border-slate-800/80 lg:border-0">
+ <button id="btn-global-search" type="button" onclick="openGlobalSearch()" aria-label="Buscador global" title="Buscar en chuletas, glosario, apuntes y preguntas (Atajo: /)" class="justify-center px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 transition flex items-center gap-1 shrink-0">
+ <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+ </button>
  <!-- Cheat Sheet / Acronyms Quick Search (Shortcut G) -->
  <button id="btn-cheatsheet" onclick="toggleCheatSheetModal(true)" title="Buscador rápido de Siglas, Comandos y Súper Chuleta (Atajo: G)" class="flex-1 lg:flex-initial justify-center px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] sm:text-sm font-semibold transition flex items-center gap-1 whitespace-nowrap">
  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
@@ -185,8 +188,9 @@
  <!-- Search Box -->
  <div class="flex items-center gap-2 w-full sm:w-auto">
  <div class="relative flex-1 sm:w-56">
- <input type="text" id="search-input" oninput="applyFilters()" placeholder="Buscar Nº, tema, nota o texto..." class="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+ <input type="text" id="search-input" oninput="applyFilters()" placeholder="Filtrar preguntas de esta tanda…" aria-label="Filtrar preguntas de esta tanda" class="w-full pl-8 pr-10 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
  <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+ <span id="search-count" class="hidden absolute right-2.5 top-2 text-[10px] font-mono text-slate-500 dark:text-slate-400 pointer-events-none"></span>
  </div>
  <button onclick="openResetConfirm()" title="Reiniciar sesión actual" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-rose-500 dark:text-slate-400 dark:hover:text-rose-400 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 transition">
  Reiniciar
@@ -211,6 +215,7 @@
  </div>
  <h2 class="text-lg font-bold mb-1">No se encontraron preguntas</h2>
  <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Prueba ajustando los filtros de tema, tipo, historial o limpiando la búsqueda.</p>
+ <button id="empty-global-search-btn" onclick="openGlobalSearch(document.getElementById('search-input').value)" class="hidden px-4 py-2 mr-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition">Buscar en todo el banco</button>
  <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition">Mostrar todas las preguntas de la sesión</button>
  </div>
 
@@ -1234,6 +1239,7 @@
 <script src="js/subject-pack.js"></script>
 <script src="js/progress-backup.js"></script>
 <script src="js/glossary.js"></script>
+<script src="js/search.js"></script>
 <script src="js/extras.js"></script>
 <script>document.documentElement.classList.add('nodo-ready');document.documentElement.style.background='';</script>
 </body>
