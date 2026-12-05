@@ -347,30 +347,19 @@ const _baseJumpToFilteredIndexApp = jumpToFilteredIndex;
 jumpToFilteredIndex = function(idx) { hideAppHome(); _baseJumpToFilteredIndexApp(idx); };
 
 // En la app el tour solo se ve si se pide (la pantalla de Inicio ya explica las opciones).
-// En la web sale solo la primera vez que se entra (se marca como visto al empezar, aunque se cierre
-// la página a medias) y arranca sobre Inicio: la bienvenida se ve encima de Inicio y, al pasar a los
-// pasos que señalan botones de las preguntas, Inicio se cierra; al terminar se vuelve a Inicio.
-let tourFromHome = false;
+// En la web sale solo la primera vez, pero nunca tapa Inicio (lo primero que se ve): se abre al
+// entrar por primera vez a las preguntas, que es donde están los botones que explica.
+let tourPendingAfterHome = false;
 const _baseStartTourApp = startInteractiveTour;
 startInteractiveTour = function(force) {
  if (!force) {
   if (IS_ANDROID_APP) return;
   try { if (localStorage.getItem(TOUR_STORAGE_KEY) === 'true') return; } catch (e) { /* sin almacenamiento */ }
-  try { localStorage.setItem(TOUR_STORAGE_KEY, 'true'); } catch (e) { /* sin almacenamiento */ }
+  if (isAppHomeOpen()) { tourPendingAfterHome = true; return; }
  }
- tourFromHome = isAppHomeOpen();
+ tourPendingAfterHome = false;
+ hideAppHome();
  _baseStartTourApp(true);
-};
-const _baseRenderTourStepApp = renderTourStep;
-renderTourStep = function() {
- const step = TOUR_STEPS[currentTourStep];
- if (step && step.target && isAppHomeOpen()) hideAppHome();
- _baseRenderTourStepApp();
-};
-const _baseEndTourApp = endInteractiveTour;
-endInteractiveTour = function(markSeen = true) {
- _baseEndTourApp(markSeen);
- if (tourFromHome) { tourFromHome = false; showAppHome(); }
 };
 
 // ---------------------------------------------------------------------------
@@ -396,7 +385,9 @@ function showAppHome() {
 function hideAppHome() {
  const h = document.getElementById('app-home');
  if (h) h.classList.add('hidden');
- window.scrollTo(0, 0);}
+ window.scrollTo(0, 0);
+ if (tourPendingAfterHome) { tourPendingAfterHome = false; setTimeout(() => startInteractiveTour(false), 350); }
+}
 
 function appHomeGo(action) {
  const st = getState();
