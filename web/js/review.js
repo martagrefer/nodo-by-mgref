@@ -115,11 +115,11 @@ function rvProgressCountsText(mods, goal) {
 }
 function rvTodayStatusText(mods, plan, goal) {
  const ds = rvDailyState();
+ const ok2 = (mods || []).reduce((a, m) => a + plMastered(m), 0);
  const parts = [];
- if (ds.done) parts.push(`Hoy: ${ds.done}/${ds.target} preg. completadas` + (ds.met ? ' · ¡Objetivo diario cumplido!' : '') + (plan && plan.length ? ` · Siguiente bloque sugerido: ${plan.map(m => reviewModuleTag(m.module)).join(' + ')}` : ''));
- const c = rvProgressCountsText(mods, goal);
- if (c) parts.push(c);
- return parts.reduce((a, p, i) => i === 0 ? p : a + (/[.!?]$/.test(a) ? ' ' : '. ') + p, '');
+ if (ds.done) parts.push(ds.met ? `✓ Objetivo de hoy cumplido (${ds.done}/${ds.target} preg.)` : `Hoy: ${ds.done}/${ds.target} preg.`);
+ if (ok2) parts.push(`${ok2} consolidadas ×${PLAN_AUTO_HITS}`);
+ return parts.join(' · ');
 }
 function rvStatusP(mods, plan, goal) {
  const t = rvTodayStatusText(mods, plan, goal);
@@ -166,8 +166,11 @@ function computeTodayPlanAll(mods, goal) {
   // Solo entra un tema con algo que repasar de verdad: el espaciado, el % bajo o el bonus de «Esta semana»
   // solos no bastan (si no, con todo dominado el plan arrancaba preguntas ya acertadas).
   const actionable = fOpen > 0 || tOpen > 0 || m.unseen > 0 || pend > 0;
-  return { ...m, failIds: failIdsOpen, trapIds: trapIdsOpen, score: actionable ? score : 0, reasons, inWeek };
- }).filter(m => m.score > 0).sort((a, b) => b.score - a.score);
+  // Niveles: 0 = fallos, trampas o tema de «Esta semana»; 1 = preguntas sin ver; 2 = solo consolidar ×2.
+  // El bonus de «a punto de cerrarse» solo desempata dentro de su nivel.
+  const tier = (fOpen > 0 || tOpen > 0 || inWeek) ? 0 : (m.unseen > 0 ? 1 : 2);
+  return { ...m, failIds: failIdsOpen, trapIds: trapIdsOpen, score: actionable ? score : 0, reasons, inWeek, tier };
+ }).filter(m => m.score > 0).sort((a, b) => a.tier - b.tier || b.score - a.score);
  return scored;
 }
 function computeTodayPlan(mods, goal) { return computeTodayPlanAll(mods, goal).slice(0, 2); }
@@ -274,8 +277,8 @@ function srNextDueText(mods) {
 function rvPlanStudiedNoteText(n) {
  const plan = computeTodayPlan(computeModuleReview(), getUserProfile().targetScore || 75);
  const k = typeof n === 'number' ? n : plan.length;
- const head = plan.some(m => m.inWeek) ? 'Prioriza los temas de esta semana y tus fallos más pesados' : (k === 1 ? 'Tu tema más urgente' : `Tus ${k} temas más urgentes`);
- return `${head}. En los ya estudiados, solo fallos y preguntas nuevas.`;
+ const head = plan.some(m => m.inWeek) ? 'Prioriza los temas de esta semana y tus fallos' : (k === 1 ? 'Tu tema más urgente' : `Tus ${k} temas más urgentes`);
+ return `${head}; en los ya estudiados, solo fallos y preguntas nuevas.`;
 }
 
 function getRecentFails(limit = 10) {
@@ -705,14 +708,14 @@ function plannerHomeCardHtml() {
  const done = mods.filter(r => plIsStudied(pl, r.module)).length;
  const sch = plSchedule(pl, mods);
  const d = sch.days;
- const ds0 = rvDailyState();
+ const goal0 = getUserProfile().targetScore || 75;
+ const good = mods.filter(r => r.pct !== null && r.pct >= goal0).length;
  let daysBox, title, sub;
  if (d === null) {
   daysBox = `<span class="home-sched-days is-none" aria-hidden="true">${ni('calendar')}</span>`;
   title = 'Planifica tu examen';
   sub = `Pon la fecha y te reparto los temas por semanas · ${done}/${total} estudiados`;
-  if (ds0.done) sub += ` · Hoy ${ds0.done}/${ds0.target}${ds0.met ? ' ✓' : ''}`;
- } else if (d < 0) {
+  } else if (d < 0) {
   daysBox = `<span class="home-sched-days is-none" aria-hidden="true">${ni('flag')}</span>`;
   title = 'Examen pasado';
   sub = '¿Tienes otra convocatoria? Cambia la fecha y se rehace el plan';
@@ -720,9 +723,8 @@ function plannerHomeCardHtml() {
   daysBox = `<span class="home-sched-days"><b>${d}</b><small>${d === 1 ? 'día' : 'días'}</small></span>`;
   title = d === 0 ? '¡Hoy es el examen! 💪' : `Examen el ${plFmt(plParse(pl.examDate))}`;
   const wk = sch.weeks[0];
-  sub = `${done}/${total} estudiados` + (d === 0 ? ' · ¡Mucha suerte!'
+  sub = `${good}/${total} temas ≥${goal0} % · ${done}/${total} cerrados ×${PLAN_AUTO_HITS}` + (d === 0 ? ' · ¡Mucha suerte!'
    : (wk && wk.topics.length ? ` · Esta semana: ${wk.topics.slice(0, 4).map(r => reviewModuleTag(r.module)).join(', ')}${wk.topics.length > 4 ? ` (+${wk.topics.length - 4})` : ''} · ${wk.heavy ? '⚠️ ' : ''}≈${wk.perDay} preg./día` : ' · Toca repasar con simulacros'));
-  if (ds0.done && d > 0) sub += ` · Hoy ${ds0.done}/${ds0.target}${ds0.met ? ' ✓' : ''}`;
  }
  return `<button type="button" class="home-sched" onclick="appHomeGo('planner')">
    ${daysBox}
