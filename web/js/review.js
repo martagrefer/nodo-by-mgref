@@ -5,9 +5,10 @@ function computeModuleReview() {
  const cfg = getCurrentSubjectConfig();
  const sp = getSubjProfile();
  const map = {};
+ const today = srTodayNum(), exDay = srExamDayNum();
  getActiveBankQuestions().forEach(q => {
   const m = q.module;
-  if (!map[m]) map[m] = { module: m, name: (cfg.moduleNames[m] || `Tema ${m}`).replace(/^(Módulo|Modulo|Tema)\s*\d+\s*[:.\-–—]\s*/i, ''), total: 0, evaluated: 0, points: 0, fails: 0, traps: 0, unseen: 0, lastTs: 0, failIds: [], trapIds: [], unseenIds: [], allIds: [], pendingIds: [], hits1: 0 };
+  if (!map[m]) map[m] = { module: m, name: (cfg.moduleNames[m] || `Tema ${m}`).replace(/^(Módulo|Modulo|Tema)\s*\d+\s*[:.\-–—]\s*/i, ''), total: 0, evaluated: 0, points: 0, fails: 0, traps: 0, unseen: 0, lastTs: 0, failIds: [], trapIds: [], unseenIds: [], allIds: [], pendingIds: [], dueIds: [], hits1: 0 };
   const r = map[m];
   r.total++; r.allIds.push(q.id);
   const s = sp.questionStats ? sp.questionStats[q.id] : null;
@@ -16,8 +17,13 @@ function computeModuleReview() {
    r.points += typeof s.lastScore === 'number' ? s.lastScore : (s.lastResult === 'correct' ? 1 : 0);
    if (s.lastResult === 'wrong' || s.lastResult === 'partial') { r.fails++; r.failIds.push(q.id); }
    // Vistas y sin fallo pendiente, pero aún sin los aciertos que pide «Módulos estudiados»
-   else if ((s.correct || 0) < PLAN_AUTO_HITS) r.pendingIds.push(q.id);
-   if ((s.correct || 0) > 0 && (s.correct || 0) < PLAN_AUTO_HITS) r.hits1++;
+   else if (srStreak(s) < PLAN_AUTO_HITS) {
+    r.pendingIds.push(q.id);
+    // Repaso espaciado: solo «toca» hoy si ya venció su intervalo (1 día tras el primer acierto, como mucho la víspera del examen)
+    if (srIsDue(s, today, exDay)) r.dueIds.push(q.id);
+   }
+   const k = srStreak(s);
+   if (k > 0 && k < PLAN_AUTO_HITS) r.hits1++;
    const ts = s.lastDate ? new Date(s.lastDate).getTime() : 0;
    if (ts > r.lastTs) r.lastTs = ts;
   } else { r.unseen++; r.unseenIds.push(q.id); }
@@ -47,7 +53,7 @@ function computeTodayPlan(mods, goal) {
  const weekIds = plWeekTopicIds(mods);
  const scored = mods.map(m => {
   const st = studied[m.module];
-  const pend = st && !st.off ? 0 : (m.pendingIds || []).length;
+  const pend = st && !st.off ? 0 : (m.dueIds || []).length;
   const days = m.lastTs ? (now - m.lastTs) / 86400000 : 0;
   const spacing = m.lastTs ? Math.min(3, Math.log2(1 + days)) : 0;
   const weak = m.pct !== null && m.pct < goal ? (goal - m.pct) / 10 : 0;
@@ -60,7 +66,7 @@ function computeTodayPlan(mods, goal) {
   if (m.traps) reasons.push(`${m.traps} trampa(s)`);
   if (m.lastTs && days >= 3) reasons.push(`sin repasar desde hace ${Math.floor(days)} días`);
   if (m.unseen) reasons.push(`${m.unseen} sin ver`);
-  if (pend) reasons.push(`${pend} por consolidar`);
+  if (pend) reasons.push(`${pend} por consolidar hoy`);
   // Solo entra un tema con algo que repasar de verdad: el espaciado, el % bajo o el bonus de «Esta semana»
   // solos no bastan (si no, con todo dominado el plan arrancaba preguntas ya acertadas).
   const actionable = m.fails > 0 || m.traps > 0 || m.unseen > 0 || pend > 0;
@@ -68,6 +74,8 @@ function computeTodayPlan(mods, goal) {
  }).filter(m => m.score > 0).sort((a, b) => b.score - a.score);
  return scored.slice(0, 2);
 }
+
+const SR_DAILY_MAX = 10; // repasos espaciados como máximo por tanda del plan (evita la avalancha con datos antiguos)
 
 async function startReviewSession(ids, label) {
  const uniq = Array.from(new Set(ids)).filter(id => getQuestionById(id));
@@ -122,7 +130,8 @@ function rvStartPlan() {
  const unseen = shuffleArray(plan.flatMap(m => m.unseenIds));
  // Los temas marcados como estudiados no vuelven a pedir las ya acertadas (solo fallos, trampas y sin ver)
  const studied = (getSubjProfile().planner || {}).studied || {};
- const pending = shuffleArray(plan.filter(m => !(studied[m.module] && !studied[m.module].off)).flatMap(m => m.pendingIds || [])).sort((a, b) => lastTs(a) - lastTs(b));
+ // Solo las que tocan hoy (repaso espaciado), las más atrasadas primero y como mucho SR_DAILY_MAX
+ const pending = shuffleArray(plan.filter(m => !(studied[m.module] && !studied[m.module].off)).flatMap(m => m.dueIds || [])).sort((a, b) => lastTs(a) - lastTs(b)).slice(0, SR_DAILY_MAX);
  while (ids.length < 10 && (unseen.length || pending.length)) {
   if (pending.length) ids.push(pending.shift());
   if (ids.length < 10 && unseen.length) ids.push(unseen.shift());
@@ -130,6 +139,30 @@ function rvStartPlan() {
  if (!ids.length) ids = plan.flatMap(m => m.allIds);
  ids = ids.slice(0, 25);
  startReviewSession(ids, `Plan de hoy: ${plan.map(m => reviewModuleTag(m.module)).join(' + ')} (${ids.length} preg.)`);
+}
+
+// Próximo repaso espaciado pendiente (para «Todo al día»): { days, n } o null
+function srNextDue(mods) {
+ const sp = getSubjProfile();
+ const qs = sp.questionStats || {};
+ const studied = (sp.planner && sp.planner.studied) || {};
+ const today = srTodayNum(), exDay = srExamDayNum();
+ let best = null, n = 0;
+ (mods || computeModuleReview()).forEach(m => {
+  if (studied[m.module] && !studied[m.module].off) return;
+  (m.pendingIds || []).forEach(id => {
+   const d = srDueDayNum(qs[id], exDay);
+   if (d === null || d <= today) return;
+   if (best === null || d < best) { best = d; n = 1; } else if (d === best) n++;
+  });
+ });
+ return best === null ? null : { days: best - today, n };
+}
+function srNextDueText(mods) {
+ const nx = srNextDue(mods);
+ if (!nx) return '';
+ const when = nx.days === 1 ? 'Mañana' : `Dentro de ${nx.days} días`;
+ return `${when} vuelve${nx.n === 1 ? '' : 'n'} ${nx.n} pregunta${nx.n === 1 ? '' : 's'} para consolidar.`;
 }
 
 // Aviso bajo «Empezar el plan»: qué incluye el plan de hoy
@@ -190,7 +223,7 @@ function renderReviewPanel() {
  const planHtml = plan.length
   ? `<ul class="space-y-1.5 my-2">${plan.map(m => `<li class="text-xs sm:text-sm"><strong class="font-mono text-indigo-700 dark:text-indigo-300">${reviewModuleTag(m.module)}</strong> ${escapeHtml(m.name)} <span class="text-slate-500 dark:text-slate-400">— ${escapeHtml(m.reasons.join(' · '))}</span></li>`).join('')}</ul>
      <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Empezar el plan de hoy</button><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>`
-  : `<p class="text-xs text-slate-600 dark:text-slate-300 my-1">🎉 No hay nada pendiente: todos los temas están por encima de tu objetivo (${goal}%).</p>`;
+  : `<p class="text-xs text-slate-600 dark:text-slate-300 my-1">🎉 No hay nada pendiente: todos los temas están por encima de tu objetivo (${goal}%).${srNextDueText(mods) ? ' ' + escapeHtml(srNextDueText(mods)) : ''}</p>`;
 
  // --- Semáforo ---
  const weak = mods.filter(m => m.evaluated > 0 && (m.fails > 0 || m.pct < goal))
@@ -281,13 +314,14 @@ function plGet() {
  return sp.planner;
 }
 function plIsStudied(pl, m) { const s = pl.studied[m]; return !!(s && !s.off); }
-// v2.12: un tema se marca solo cuando TODAS sus preguntas se han acertado al menos PLAN_AUTO_HITS veces
-// y ninguna está fallada ahora (si la última vez la fallaste, no cuenta como dominada hasta volver a acertarla)
+// v2.12: un tema se marca solo cuando TODAS sus preguntas llevan PLAN_AUTO_HITS aciertos seguidos (en días
+// distintos: un segundo acierto el mismo día no suma) y ninguna está fallada ahora. En estadísticas
+// anteriores al repaso espaciado (sin `streak`) cuentan los aciertos totales, como antes.
 const PLAN_AUTO_HITS = 2;
 function plMastered(r) {
  const sp = getSubjProfile();
  const qs = sp.questionStats || {};
- return (r.allIds || []).filter(id => qs[id] && (qs[id].correct || 0) >= PLAN_AUTO_HITS && qs[id].lastResult === 'correct').length;
+ return (r.allIds || []).filter(id => qs[id] && qs[id].lastResult === 'correct' && srStreak(qs[id]) >= PLAN_AUTO_HITS).length;
 }
 function plMeetsAuto(r) { return r.total > 0 && plMastered(r) >= r.total; }
 function plSortMods(mods) { return mods.slice().sort((a, b) => String(a.module).localeCompare(String(b.module), undefined, { numeric: true })); }
@@ -376,8 +410,8 @@ recordQuestionEvaluation = function(qId, scoreOrBool) {
    plToastTimer = setTimeout(() => {
     const list = plToastQueue; plToastQueue = [];
     showToast(list.length === 1
-     ? `✅ ${reviewModuleTag(list[0].module)} ${list[0].name}: marcado como estudiado (todas acertadas ${PLAN_AUTO_HITS} veces)`
-     : `✅ Temas ${list.map(r => reviewModuleTag(r.module)).join(', ')} marcados como estudiados (todas acertadas ${PLAN_AUTO_HITS} veces)`, 5000);
+     ? `✅ ${reviewModuleTag(list[0].module)} ${list[0].name}: marcado como estudiado (todas acertadas ${PLAN_AUTO_HITS} veces seguidas)`
+     : `✅ Temas ${list.map(r => reviewModuleTag(r.module)).join(', ')} marcados como estudiados (todas acertadas ${PLAN_AUTO_HITS} veces seguidas)`, 5000);
     const pm = document.getElementById('planner-modal');
     if (pm && !pm.classList.contains('hidden')) renderPlanner();
    }, 400);
@@ -500,11 +534,11 @@ function renderPlanner() {
   const done = plMastered(r);
   const pill = r.pct === null
    ? '<span class="home-plan-pill">Sin evaluar</span>'
-   : `<span class="home-plan-pill ${done >= r.total ? 'is-ok' : 'is-warn'}" title="${done} acertadas al menos ${PLAN_AUTO_HITS} veces${r.hits1 ? ` y ${r.hits1} acertada${r.hits1 === 1 ? '' : 's'} solo 1 vez` : ''}">${r.hits1 ? `<span style="display:inline-block;text-align:center;line-height:1.15">${done}/${r.total} ×${PLAN_AUTO_HITS}<br><small style="font-size:.82em;opacity:.85">+${r.hits1} ×1</small></span>` : `${done}/${r.total} ×${PLAN_AUTO_HITS}`}</span>`;
+   : `<span class="home-plan-pill ${done >= r.total ? 'is-ok' : 'is-warn'}" title="${done} acertadas ${PLAN_AUTO_HITS} veces seguidas${r.hits1 ? ` y ${r.hits1} acertada${r.hits1 === 1 ? '' : 's'} solo 1 vez` : ''}">${r.hits1 ? `<span style="display:inline-block;text-align:center;line-height:1.15">${done}/${r.total} ×${PLAN_AUTO_HITS}<br><small style="font-size:.82em;opacity:.85">+${r.hits1} ×1</small></span>` : `${done}/${r.total} ×${PLAN_AUTO_HITS}`}</span>`;
   return `<label class="pl-topic ${on ? 'is-done' : ''}">
    <input type="checkbox" ${on ? 'checked' : ''} onchange="plToggle(${escapeHtml(JSON.stringify(r.module))}, this.checked)" aria-label="Marcar ${escapeHtml(reviewModuleTag(r.module))} como estudiado">
    <span class="pl-topic-name"><b>${reviewModuleTag(r.module)}</b>${escapeHtml(r.name)}</span>
-   ${on && s && s.auto ? '<span class="pl-auto" title="Marcado solo: todas sus preguntas acertadas al menos ${PLAN_AUTO_HITS} veces">auto</span>' : ''}${pill}
+   ${on && s && s.auto ? '<span class="pl-auto" title="Marcado solo: todas sus preguntas acertadas ${PLAN_AUTO_HITS} veces seguidas">auto</span>' : ''}${pill}
   </label>`;
  }).join('') : `<p class="pl-note">Esta asignatura aún no tiene ${unit}s con preguntas.</p>`;
 
@@ -535,7 +569,7 @@ function renderPlanner() {
   <section class="pl-sec">
    <h4>✅ ${unit === 'tema' ? 'Temas' : 'Módulos'} estudiados <small>${done}/${mods.length}</small></h4>
    <div class="pl-bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${mods.length}"><span style="width:${mods.length ? (done / mods.length * 100) : 0}%"></span></div>
-   <p class="pl-note" style="margin:4px 0 10px">Márcalos a mano o deja que se marquen solos: cuando en prácticas y simulacros has acertado <b>todas</b> las preguntas de un ${unit} al menos ${PLAN_AUTO_HITS} veces. La etiqueta muestra cuántas llevas (p. ej. 5/8 ×2; debajo, +2 ×1 son las acertadas solo una vez). El plan de hoy vuelve a preguntarte las que aún no tienen sus dos aciertos.</p>
+   <p class="pl-note" style="margin:4px 0 10px">Márcalos a mano o deja que se marquen solos: cuando en prácticas y simulacros has acertado <b>todas</b> las preguntas de un ${unit} ${PLAN_AUTO_HITS} veces seguidas. La etiqueta muestra cuántas llevas (p. ej. 5/8 ×2; debajo, +2 ×1 son las acertadas solo una vez). El plan de hoy te las vuelve a preguntar en días distintos (la fallada, ese mismo día; tras el primer acierto, al día siguiente) hasta que lleven ${PLAN_AUTO_HITS} aciertos seguidos; si fallas una, empieza de cero.</p>
    <div class="pl-topics">${topicsHtml}</div>
   </section>`;
  restoreScroll();

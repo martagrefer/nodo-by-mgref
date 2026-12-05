@@ -56,6 +56,50 @@ function isQuestionPartiallyAnswered(q) {
  return false;
 }
 
+// ============================================================================
+// Repaso espaciado: `streak` = aciertos seguidos desde el último fallo (por pregunta).
+// La fecha del próximo repaso NO se guarda: se calcula desde lastDate, la racha y la fecha
+// del examen, así que al cambiar el examen todo se recoloca solo.
+// ============================================================================
+const SR_STEPS = [0, 1, 3, 7, 14, 30]; // días tras el último intento según la racha
+const SR_DAY = 86400000;
+function srDayNum(d) { const x = new Date(d); if (isNaN(x)) return null; return Math.round(new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime() / SR_DAY); }
+function srTodayNum() { return srDayNum(Date.now()); }
+// Racha guardada; en estadísticas antiguas (sin `streak`) se deduce de forma que nada cambie:
+// fallada = 0; acertada = sus aciertos totales (como máximo 2), igual que la regla anterior de «dominada».
+function srStreak(s) {
+ if (!s || !(s.attempts > 0)) return 0;
+ if (s.lastResult !== 'correct') return 0;
+ if (typeof s.streak === 'number' && isFinite(s.streak) && s.streak >= 0) return s.streak;
+ return Math.max(1, Math.min(2, s.correct || 0));
+}
+// Día del examen de la asignatura activa (número de día local) o null
+function srExamDayNum() {
+ try {
+  const sp = getSubjProfile();
+  const v = sp && sp.planner && sp.planner.examDate;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+  return m ? srDayNum(new Date(+m[1], +m[2] - 1, +m[3])) : null;
+ } catch (e) { return null; }
+}
+// Día en que vuelve a tocar una pregunta: fallada, el mismo día; acertada, 1-3-7-14-30 días después,
+// pero nunca más allá de la víspera del examen (como mínimo, el día siguiente).
+function srDueDayNum(s, examDay) {
+ if (!s || !(s.attempts > 0)) return null;
+ const last = s.lastDate ? srDayNum(s.lastDate) : null;
+ if (last === null) return srTodayNum();
+ const k = srStreak(s);
+ if (k === 0) return last;
+ let iv = SR_STEPS[Math.min(k, SR_STEPS.length - 1)];
+ const ex = examDay === undefined ? srExamDayNum() : examDay;
+ if (ex !== null && ex > last) iv = Math.min(iv, ex - last - 1);
+ return last + Math.max(1, iv);
+}
+function srIsDue(s, today, examDay) {
+ const d = srDueDayNum(s, examDay);
+ return d !== null && d <= (today === undefined ? srTodayNum() : today);
+}
+
 function recordQuestionEvaluation(qId, scoreOrBool) {
  registerStudyDay();
  const sp = getSubjProfile();
@@ -82,6 +126,10 @@ function recordQuestionEvaluation(qId, scoreOrBool) {
  prev.partial = 0;
  }
 
+ // Racha (repaso espaciado): un fallo la pone a 0; un acierto solo suma si la pregunta «tocaba»
+ // (fallada, o ya ha vencido su intervalo). Acertarla otra vez el mismo día no adelanta el repaso.
+ const prevStreak = srStreak(prev);
+ const wasDue = prev.attempts === 0 || srIsDue(prev);
  prev.attempts += 1;
  prev.pointsSum = Math.round((prev.pointsSum + score) * 10000) / 10000;
  prev.lastScore = score;
@@ -89,12 +137,15 @@ function recordQuestionEvaluation(qId, scoreOrBool) {
  if (score >= 0.9999) {
  prev.correct += 1;
  prev.lastResult = 'correct';
+ prev.streak = wasDue ? prevStreak + 1 : Math.max(1, prevStreak);
  } else if (score > 0) {
  prev.partial += 1;
  prev.lastResult = 'partial';
+ prev.streak = 0;
  } else {
  prev.wrong += 1;
  prev.lastResult = 'wrong';
+ prev.streak = 0;
  }
 
  prev.lastDate = new Date().toISOString();

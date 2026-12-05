@@ -189,7 +189,10 @@ function sanitizeSubjectProgress(sid, s, ss) {
   if (valid.has(k) && isObj(v)) {
    stats[k] = { ...v,
     attempts: num(v.attempts), correct: num(v.correct), partial: num(v.partial), wrong: num(v.wrong),
-    pointsSum: num(v.pointsSum, num(v.correct)), lastScore: num(v.lastScore), hintsUsed: num(v.hintsUsed) };
+    pointsSum: num(v.pointsSum, num(v.correct)), lastScore: num(v.lastScore), hintsUsed: num(v.hintsUsed),
+    // Racha del repaso espaciado: si falta o no es válida se deduce de correct/lastResult (srStreak)
+    streak: typeof v.streak === 'number' && isFinite(v.streak) && v.streak >= 0 ? Math.floor(v.streak) : undefined };
+   if (stats[k].streak === undefined) delete stats[k].streak;
   }
  });
  const traps = {};
