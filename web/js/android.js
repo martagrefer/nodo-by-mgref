@@ -200,6 +200,8 @@ function renderAppSettingsPanel() {
    <h4>🎛️ Experiencia</h4>
    ${IS_ANDROID_APP ? `<label class="set-row"><span>Vibrar al corregir<small>Corta si aciertas, doble si fallas.</small></span>
     <input type="checkbox" id="app-vibe-enabled" ${appVibrationEnabled() ? 'checked' : ''} class="set-check"></label>` : ''}
+   <label class="set-row"><span>Ocultar asignaturas de prueba<small>Oculta ASO, CCNA1 y CyberOps de los selectores y deja solo tus paquetes .zip.</small></span>
+    <input type="checkbox" id="app-hide-demo" ${nodoHideDemoOn() ? 'checked' : ''} class="set-check" onchange="nodoSetHideDemo(this.checked)"></label>
    <div class="set-row"><span>Tema de la app<small>${isDark ? 'Oscuro' : 'Claro'}</small></span>
     <span class="nodo-seg" role="group" aria-label="Tema de la app"><button type="button" class="${isDark ? '' : 'is-on'}" aria-pressed="${!isDark}" onclick="if (document.documentElement.classList.contains('dark')) { toggleTheme(); renderAppSettingsPanel(); renderAppHome(); }">${ni('sun')} Claro</button><button type="button" class="${isDark ? 'is-on' : ''}" aria-pressed="${isDark}" onclick="if (!document.documentElement.classList.contains('dark')) { toggleTheme(); renderAppSettingsPanel(); renderAppHome(); }">${ni('moon')} Oscuro</button></span></div>
    <div class="set-pal"><span>🎨 Paleta de colores<small>Cambia los colores de la app. El verde, el rojo y el ámbar siguen marcando aciertos, fallos y avisos.</small></span>

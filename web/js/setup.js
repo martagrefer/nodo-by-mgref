@@ -505,7 +505,7 @@ function renderCustomHeaderDropdowns() {
  redes: `De prueba • ${SUBJECTS_DB.redes.questions.length} preguntas • Certificación Cisco • Mód. 1–13`,
  aso: `De prueba • ${asoCount} preguntas • Asignatura básica • CPD, RAID, AD, DHCP, GPO, DNS`
  };
- subjOptsWrap.innerHTML = Object.values(SUBJECTS_DB).map(s => {
+ subjOptsWrap.innerHTML = nodoHiddenDemoNoteHtml() + nodoVisibleSubjects().map(s => {
  const isSelected = s.id === cfg.id;
  return `
  <button type="button" onclick="closeAllHeaderDropdowns(); switchSubject('${safeAttrId(s.id)}');" class="w-full text-left px-3 py-2.5 rounded-xl transition flex items-center justify-between gap-2 ${isSelected ? 'bg-cyan-500/15 border border-cyan-500/40 text-slate-900 dark:text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-transparent'}">

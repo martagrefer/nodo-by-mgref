@@ -12,7 +12,7 @@ function appHomePickerHtml() {
  if (!appHomePicker) return '';
  if (appHomePicker === 'subject') {
   const cur = getCurrentSubjectConfig().id;
-  return `<div class="home-picker" role="listbox" aria-label="Elegir asignatura">${Object.values(SUBJECTS_DB).map(s =>
+  return `<div class="home-picker" role="listbox" aria-label="Elegir asignatura">${nodoHiddenDemoNoteHtml()}${nodoVisibleSubjects().map(s =>
    `<button type="button" class="home-pick ${s.id === cur ? 'is-on' : ''}" onclick="appHomePick('subject','${safeAttrId(s.id)}')"><span class="home-pick-ic">${niSubj(s.icon)}</span><span class="home-pick-txt"><b>${escapeHtml(s.shortName)}</b><small>${s.questions.length} preguntas${s.custom ? ' · tus apuntes' : ''}</small></span>${s.id === cur ? '<span class="home-pick-ok">✓</span>' : ''}</button>`
   ).join('')}<button type="button" class="home-pick home-pick-new" onclick="appHomePicker = null; renderAppHome(); toggleSubjectBuilder(true);">${ni('plus')} Nueva asignatura desde tus apuntes</button></div>`;
  }

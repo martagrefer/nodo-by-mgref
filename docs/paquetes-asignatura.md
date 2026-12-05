@@ -39,7 +39,7 @@ Puede ir todo dentro de una carpeta raíz: se localiza por `manifest.json`.
 
 | Campo | Obligatorio | Notas |
 |---|---|---|
-| `subjectId` | sí | 2-40 caracteres `[a-z0-9_-]`. Puede ser el de una asignatura integrada (`aso`, `redes`, `sad`; `cyberops_es` y `cyberops` son alias de `sad`): el paquete la **sustituye** (preguntas, imágenes, apuntes) sin duplicarla, y al quitar el paquete vuelve el banco público. No puede coincidir con mazos/asignaturas propias que no vengan de un paquete. Reimportar el mismo `subjectId` sustituye el paquete. |
+| `subjectId` | sí | 2-40 caracteres `[a-z0-9_-]`. Los ids integrados (`aso`, `redes`, `sad`; `cyberops_es` y `cyberops` son alias de `sad`) están protegidos: el paquete se importa con su propio id (`aso_privado`, `redes_privado`, `cyberops_privado`) y no pisa las asignaturas de prueba. El progreso de un respaldo .json con claves antiguas (`aso`, `cyberops_es`, `redes`) se vincula al paquete `*_privado` si está importado. No puede coincidir con mazos/asignaturas propias que no vengan de un paquete. Reimportar el mismo `subjectId` sustituye el paquete. |
 | `name` | sí | Nombre corto. |
 | `version` | no | Si cambia, los apuntes se vuelven a copiar a «Mis apuntes». |
 | `questions` | sí | Ruta a un JSON: lista de preguntas **o** un objeto como `web/data/*.json` (`questions`, `moduleNames`, `cheatSheet`, `cheatSheetCategories`). |
@@ -75,4 +75,4 @@ para registrarse de forma síncrona al arrancar; si no cabe, se restauran desde 
 
 - **Inglés (botón ES/EN junto a «Pista»)**: cada pregunta puede añadir `q_en`, `opts_en` (misma longitud que `opts`), `exp_en`, `hint_en`; en `match`, `prompt_en`/`ans_en` en cada pareja (y `choices_en` alineado con `choices` para las opciones extra). Solo las preguntas con inglés muestran el botón (atajo `L`).
 - **Glosario**: `glossary.json` en la raíz del zip (o ruta en `manifest.glossary`): lista de `{term, exp, definition|def, block, parent}`. Sustituye el glosario integrado de la asignatura (se guarda en IndexedDB con el paquete).
-- **Nombres**: si el paquete sustituye `aso`, `cyberops_es` (`sad`) o `redes`, se conserva el nombre de Nodo; `name`/`fullName` del manifest solo se usan en asignaturas nuevas.
+- **Inglés en archivo aparte (opcional)**: `questionsEn` en el manifest (o `questions_en.json` en la raíz): lista con el mismo `id` que cada pregunta y `q_en`/`opts_en`/`exp_en`/`hint_en` (o `q`/`opts`/`exp`/`hint`). Activa el botón ES/EN junto a «Pista».
