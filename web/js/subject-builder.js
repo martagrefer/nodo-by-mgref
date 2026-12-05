@@ -126,6 +126,17 @@ function sbItems(blocks) {
  return items.filter(i => i.heading || i.text);
 }
 
+// ¿El texto parece cortado a mitad de frase? (acaba en «de», «que», «dos»… sin punto)
+const SB_CUT_END = /(?:^|\s)(?:a|al|con|de|del|e|el|en|entre|la|las|lo|los|o|para|por|que|se|si|sin|sobre|su|sus|u|un|una|y|dos|tres|cuatro|como|cuando|donde|es|son|ser|esta|este|estos|estas)$/i;
+function sbLooksCut(text) {
+ const t = String(text || '').replace(/\s+/g, ' ').trim();
+ if (t.split(' ').length < 4 || /[.!?;:»")\]…]$/.test(t)) return false;
+ return SB_CUT_END.test(t);
+}
+function sbQuestionLooksCut(q) {
+ return !!q && (q.opts || []).some(sbLooksCut) || sbLooksCut(String((q && q.exp) || '').split('\n')[0]);
+}
+
 // ---------- análisis de los documentos ----------
 function sbSplitFile(file) {
  const { blocks, name } = file;

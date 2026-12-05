@@ -34,7 +34,7 @@ function openSubjectEditor(sid, qid) {
  for (let n = 1; n <= s.maxAllModule; n++) modNames[n] = String((s.moduleNames || {})[n] || `Módulo ${n}`).replace(/^Módulo\s+\d+:\s*/, '');
  // Si hay preguntas marcadas «para editar», se abre directamente en ellas
  const hasMarks = seEditMarks(sid).some(id => s.questions.some(q => q.id === id));
- seState = { sid, view: qid ? 'edit' : 'main', qid: qid || null, filterMod: hasMarks ? 'marked' : 'all', search: '', name: s.shortName, icon: s.icon || '📘', modNames, err: '' };
+ seState = { sid, view: qid ? 'edit' : 'main', qid: qid || null, filterMod: hasMarks ? 'marked' : 'all', filterOrigin: 'all', search: '', name: s.shortName, icon: s.icon || '📘', modNames, err: '' };
  seState.savedSnap = seSettingsSnap();
  const m = document.getElementById('se-modal');
  m.classList.remove('hidden'); m.classList.add('flex');
@@ -205,8 +205,16 @@ function seRender() {
      <option value="marked" ${seState.filterMod === 'marked' ? 'selected' : ''}>🔧 Marcadas para editar (${seEditMarks(s.id).filter(id => s.questions.some(q => q.id === id)).length})</option>
      ${mods.map(n => `<option value="${n}" ${String(seState.filterMod) === String(n) ? 'selected' : ''}>M${n} · ${escapeHtml(seState.modNames[n]).slice(0, 40)}</option>`).join('')}
     </select>
+    <select class="se-sel" onchange="seState.filterOrigin=this.value; seRenderList();" aria-label="Filtrar por origen">
+     <option value="all">Todo origen</option>
+     ${[['orig', 'Banco original'], ['ai', 'Importadas con IA'], ['notes', 'Generadas desde apuntes']].map(([k, t]) => `<option value="${k}" ${seState.filterOrigin === k ? 'selected' : ''}>${t} (${s.questions.filter(q => seOrigin(q) === k).length})</option>`).join('')}
+    </select>
     <input class="se-in" type="search" placeholder="Buscar en las preguntas…" value="${escapeHtml(seState.search)}" oninput="seState.search=this.value; seRenderList();" aria-label="Buscar preguntas">
    </div>
+   ${s.questions.some(q => q.fromNotesAt) ? `<div class="se-tools" style="margin:8px 0">
+    <button type="button" class="nt-btn" onclick="seCleanGenerated('cut')">🧹 Quitar generadas cortadas (${s.questions.filter(q => q.fromNotesAt && sbQuestionLooksCut(q)).length})</button>
+    <button type="button" class="nt-btn nt-btn-danger" onclick="seCleanGenerated('all')">🗑️ Quitar todas las generadas (${s.questions.filter(q => q.fromNotesAt).length})</button>
+   </div>` : ''}
    <div id="se-list" class="se-list"></div>
   </div>`;
  seRenderList();
@@ -221,6 +229,7 @@ function seRenderList() {
  const list = s.questions.filter(q => {
   if (seState.filterMod === 'marked') { if (!marks.has(q.id)) return false; }
   else if (seState.filterMod !== 'all' && String(q.module) !== String(seState.filterMod)) return false;
+  if (seState.filterOrigin && seState.filterOrigin !== 'all' && seOrigin(q) !== seState.filterOrigin) return false;
   if (!term) return true;
   const hay = sbNorm([q.q, ...(q.opts || []), ...(q.choices || []), ...((q.pairs || []).map(p => p.prompt))].join(' '));
   return hay.includes(term);
@@ -886,6 +895,28 @@ function seResetQuestionProgress(sid, ids, removed) {
    ss.currentIndex = keep >= 0 ? keep : Math.min(ss.currentIndex || 0, Math.max(0, ss.filteredIds.length - 1));
   }
  });
+}
+
+// Origen de una pregunta: banco original, importada con IA o generada desde «Mis apuntes»
+function seOrigin(q) { return q.fromNotesAt ? 'notes' : q.fromAiAt ? 'ai' : 'orig'; }
+
+// Quita en bloque las preguntas generadas desde apuntes (solo esas: nunca el banco original ni las de IA)
+async function seCleanGenerated(mode) {
+ const s = seSubject();
+ if (!s) return;
+ const gone = s.questions.filter(q => q.fromNotesAt && (mode === 'all' || sbQuestionLooksCut(q)));
+ if (!gone.length) { showToast('No hay preguntas que quitar'); return; }
+ if (gone.length >= s.questions.length) { showToast('⚠️ La asignatura tiene que conservar al menos una pregunta.', 5000); return; }
+ const ok = await showConfirmDialog({ title: mode === 'all' ? `¿Quitar las ${gone.length} preguntas generadas desde apuntes?` : `¿Quitar ${gone.length} pregunta${gone.length === 1 ? '' : 's'} cortada${gone.length === 1 ? '' : 's'}?`,
+  message: `Se quitan de la asignatura junto con su progreso, sus notas y sus marcas. Tu banco original y las preguntas importadas con IA no se tocan. No se puede deshacer.`, confirmText: 'Quitar' });
+ if (!ok) return;
+ const ids = new Set(gone.map(q => q.id));
+ s.questions = s.questions.filter(q => !ids.has(q.id));
+ seResetQuestionProgress(s.id, [...ids], true);
+ if (!sePersist(s)) return;
+ ids.forEach(id => seSetMark(s.id, id, false));
+ seRender();
+ showToast(`🧹 ${ids.size} pregunta${ids.size === 1 ? '' : 's'} quitada${ids.size === 1 ? '' : 's'}`);
 }
 
 async function seDeleteQuestion(qid) {
