@@ -245,7 +245,8 @@ async function startReviewSession(ids, label) {
 function rvPracticeModule(m) {
  const r = computeModuleReview().find(x => String(x.module) === String(m));
  if (!r) return;
- const ids = r.failIds.length ? [...r.failIds, ...r.trapIds] : r.allIds;
+ const traps = r.trapIds.filter(id => !rvConsolidated(id)); // trampas ya consolidadas: no se repiten aquí
+ const ids = r.failIds.length ? [...r.failIds, ...traps] : r.allIds;
  startReviewSession(ids, `Repaso ${reviewModuleTag(r.module)}: ${r.name} (${new Set(ids).size} preg.)`);
 }
 
@@ -511,7 +512,9 @@ function plFmt(d) { return d.toLocaleDateString('es-ES', { day: 'numeric', month
 // no depende del examen. Así «Esta semana» sigue lo que el plan de hoy prioriza.
 function plNeed(r, goal) {
  const weak = r.pct !== null && r.pct < goal ? (goal - r.pct) / 10 : 0;
- return r.fails * 3 + r.traps * 2 + weak + Math.min(3, r.unseen * 0.5) + Math.min(2, (r.pendingIds || []).length * 0.3);
+ // Las trampas ya consolidadas (×PLAN_AUTO_HITS seguidas) no cuentan: no deben mantener el tema arriba
+ const traps = Array.isArray(r.trapIds) ? r.trapIds.filter(id => !rvConsolidated(id)).length : r.traps;
+ return r.fails * 3 + traps * 2 + weak + Math.min(3, r.unseen * 0.5) + Math.min(2, (r.pendingIds || []).length * 0.3);
 }
 // Reparte los temas pendientes entre las semanas que quedan: primero los de más necesidad
 // y por las preguntas que les faltan por consolidar (un tema grande ocupa más semanas que uno pequeño).

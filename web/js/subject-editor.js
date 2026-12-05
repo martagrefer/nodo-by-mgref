@@ -655,6 +655,18 @@ function seAiValidate(list, s) {
    if (pairs.length < 2 || pairs.length > 8) return fail('emparejar necesita de 2 a 8 parejas completas');
    const choices = [...new Set([...pairs.map(p => p.ans), ...(Array.isArray(x.choices) ? x.choices.map(c => str(c, 120)).filter(Boolean) : [])])];
    if (new Set(pairs.map(p => sbNorm(p.prompt))).size !== pairs.length) return fail('hay descripciones repetidas');
+   // "Por qué no" de emparejar (c0, c1…): las claves siguen el orden de "choices" del archivo; aquí las
+   // opciones se reordenan (parejas primero, sin repetidas), así que se traducen al nuevo índice.
+   if (extra.whyNot && Array.isArray(x.choices)) {
+    const orig = x.choices.map(c => str(c, 120)), wn = {};
+    Object.keys(extra.whyNot).forEach(k => {
+     const m = /^c(\d+)$/.exec(k);
+     if (!m) { wn[k] = extra.whyNot[k]; return; }
+     const ni = orig[+m[1]] ? choices.indexOf(orig[+m[1]]) : -1;
+     if (ni >= 0 && ni < 10) wn['c' + ni] = extra.whyNot[k];
+    });
+    if (Object.keys(wn).length) extra.whyNot = wn; else delete extra.whyNot;
+   }
    const k = sbNorm(q + ' ' + pairs.map(p => p.prompt).join(' '));
    if (seen.has(k)) return fail('ya la tienes');
    seen.add(k);

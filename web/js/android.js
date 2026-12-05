@@ -145,12 +145,26 @@ function apkDismissUpdate() {
  renderAppHome();
 }
 
+// Notas de la versión (cuerpo de la Release de GitHub) en texto limpio: sin el bloque automático
+// «## What's Changed» / «Full Changelog» ni símbolos Markdown (#, **, `, [texto](enlace)).
+function apkCleanNotes(raw) {
+ let t = String(raw || '').replace(/\r/g, '');
+ // Quita los bloques automáticos de GitHub hasta el siguiente título o el final
+ t = t.replace(/^#{1,6}\s*(What'?s Changed|New Contributors)[\s\S]*?(?=^#{1,6}\s|(?![\s\S]))/gim, '');
+ t = t.replace(/^\s*\*{0,2}Full Changelog\*{0,2}:.*$/gim, '');
+ t = t.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+  .replace(/^#{1,6}\s*/gm, '').replace(/^\s*[-*+]\s+/gm, '• ').replace(/^\s*>\s?/gm, '')
+  .replace(/(\*\*|__)(.*?)\1/g, '$2').replace(/`+([^`]*)`+/g, '$1').replace(/^\s*([-*_]\s*){3,}$/gm, '')
+  .replace(/\n{3,}/g, '\n\n');
+ return t.trim();
+}
+
 function apkUpdateBannerHtml(compact) {
  if (!apkUpdateInfo || apkUpdateInfo.status !== 'available') return '';
  let dismissed = '';
  try { dismissed = localStorage.getItem('asir_app_update_dismissed') || ''; } catch (e) { /* nada */ }
  if (!compact && dismissed === String(apkUpdateInfo.version) + '|' + getTodayDateStr()) return '';
- const notes = String(apkUpdateInfo.notes || '').trim();
+ const notes = apkCleanNotes(apkUpdateInfo.notes);
  return `<div class="home-update">
   <div class="home-update-title">🆕 Hay una versión nueva: ${escapeHtml(apkUpdateInfo.version)} <span>(tienes la ${escapeHtml(apkUpdateInfo.current || '')})</span></div>
   ${notes ? `<div class="home-update-notes">${escapeHtml(notes.length > 400 ? notes.slice(0, 397) + '…' : notes)}</div>` : ''}
