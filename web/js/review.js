@@ -322,6 +322,7 @@ function plNeed(r, goal) {
 // Reparte los temas pendientes entre las semanas que quedan: primero los de más necesidad
 // y por número de preguntas (un tema grande ocupa más semanas que uno pequeño); si quedan
 // 3 semanas o más, la última se reserva para repaso general y simulacros.
+const PLAN_MAX_DAILY = 30; // más preguntas nuevas al día que esto se considera demasiado
 function plSchedule(pl, mods) {
  const days = plDaysLeft(pl);
  const goal = Math.max(10, Math.min(100, Number(getUserProfile().targetScore) || 75));
@@ -329,24 +330,34 @@ function plSchedule(pl, mods) {
   .map(r => ({ r, n: plNeed(r, goal) })).sort((a, b) => b.n - a.n).map(x => x.r); // estable: empates por número de tema
  if (days === null || days <= 0) return { days, pending, weeks: [] };
  const today = plToday();
- const W = Math.ceil(days / 7);
- const S = Math.max(1, W - (W >= 3 ? 1 : 0));
+ // Bloques de ~7 días repartidos por igual (sin una última «semana» de 1 día): 8 días = 1 bloque, 15 = 8+7, 22 = 8+7+7
+ const W = Math.max(1, Math.round(days / 7));
+ const S = Math.max(1, W - (W >= 3 ? 1 : 0)); // con 3 o más bloques, el último es de repaso general
  const weeks = [];
+ let off = 0;
  for (let i = 0; i < W; i++) {
-  const start = new Date(today); start.setDate(start.getDate() + i * 7);
-  const end = new Date(today); end.setDate(end.getDate() + Math.min(i * 7 + 6, days - 1));
-  weeks.push({ i, start, end, topics: [], q: 0 });
+  const nd = Math.floor(days / W) + (i < days % W ? 1 : 0);
+  const start = new Date(today); start.setDate(start.getDate() + off);
+  const end = new Date(today); end.setDate(end.getDate() + off + nd - 1); // el día del examen no cuenta
+  weeks.push({ i, start, end, nd, off, topics: [], q: 0, perDay: 0, heavy: false });
+  off += nd;
  }
+ const studyDays = weeks.slice(0, S).reduce((t, w) => t + w.nd, 0);
  const totalQ = pending.reduce((t, r) => t + Math.max(1, r.total), 0);
  let acc = 0, w0 = false;
  pending.forEach(r => {
   const n = Math.max(1, r.total);
-  // Semana según el punto medio del tema en el total de preguntas; el primero siempre va a la 1.ª
-  const w = weeks[w0 ? Math.min(S - 1, Math.floor((acc + n / 2) * S / totalQ)) : 0];
+  // Bloque según el punto medio del tema en el total de preguntas, proporcional a los días de cada bloque
+  const frac = (acc + n / 2) / totalQ;
+  let k = 0, cum = 0;
+  if (w0) { for (k = 0; k < S - 1; k++) { cum += weeks[k].nd; if (frac * studyDays < cum) break; } }
+  const w = weeks[k];
   w.topics.push(r); w.q += r.total;
   acc += n; w0 = true;
  });
- return { days, pending, weeks };
+ weeks.forEach(w => { w.perDay = w.q ? Math.ceil(w.q / w.nd) : 0; w.heavy = w.perDay > PLAN_MAX_DAILY; });
+ const q = weeks.reduce((t, w) => t + w.q, 0);
+ return { days, pending, weeks, q, perDay: studyDays ? Math.ceil(q / studyDays) : 0, heavy: weeks.some(w => w.heavy) };
 }
 
 let plToastQueue = [];
@@ -428,7 +439,8 @@ function renderPlanner() {
  const unit = cfg.id === 'aso' ? 'tema' : 'módulo';
 
  const chip = r => `<button type="button" class="pl-chip" onclick="plPractice(${escapeHtml(JSON.stringify(r.module))})" title="Practicar este ${unit}"><b>${reviewModuleTag(r.module)}</b><em>${escapeHtml(r.name)}</em>${r.pct !== null ? `<span class="home-plan-pill ${r.pct >= PLAN_AUTO_PCT ? 'is-ok' : 'is-warn'}">${formatPctEs(r.pct)}</span>` : ''}</button>`;
- let weeksHtml;
+ let weeksHtml, loadHtml = '';
+ if (d > 0 && sch.pending.length) loadHtml = `<p class="pl-note" style="margin:0 0 8px">📊 ${sch.q} preguntas en ${d} día${d === 1 ? '' : 's'}: ≈${sch.perDay} al día.${sch.heavy ? ` ⚠️ Son muchas (más de ${PLAN_MAX_DAILY} al día): empieza por los temas con fallos, que van primero, y deja el resto para los simulacros.` : ''}</p>`;
  if (d === null) weeksHtml = `<p class="pl-note">Pon arriba la fecha del examen y te repartiré por semanas los ${sch.pending.length} ${unit}s que te quedan por estudiar.</p>`;
  else if (d <= 0) weeksHtml = `<p class="pl-note">${d === 0 ? 'Hoy toca examen: repasa tus fallos y las chuletas, sin empezar temas nuevos.' : 'Si tienes otra convocatoria, cambia la fecha y se rehace el plan.'}</p>`;
  else if (!sch.pending.length) weeksHtml = `<p class="pl-note">🎉 Tienes todos los ${unit}s marcados como estudiados. Hasta el examen toca repasar: simulacros y tus fallos.</p>
@@ -438,11 +450,13 @@ function renderPlanner() {
    const body = w.topics.length
     ? `<div class="pl-chips">${w.topics.map(chip).join('')}</div>`
     : `<div class="pl-chips"><button type="button" class="pl-chip is-review" onclick="plReview()">🔁 Repaso general y simulacros</button></div>`;
-   return `<div class="pl-week ${w.i === 0 ? 'is-now' : ''}">
-    <div class="pl-week-h"><b>Semana ${w.i + 1}${w.i === 0 ? '<span class="pl-week-now">Ahora</span>' : ''}</b><span>${escapeHtml(range)}${w.q ? ` · ${w.q} preg.` : ''}</span></div>
+   return `<div class="pl-week ${w.i === 0 ? 'is-now' : ''} ${w.heavy ? 'is-late' : ''}">
+    <div class="pl-week-h"><b>Semana ${w.i + 1}${w.i === 0 ? '<span class="pl-week-now">Ahora</span>' : ''}</b><span>${escapeHtml(range)}</span></div>
+    ${w.q ? `<p class="pl-note" style="margin:0 0 6px">${w.q} preg. · <b>≈${w.perDay} al día</b></p>` : ''}
     ${body}
+    ${w.heavy ? `<p class="pl-note" style="margin-top:6px">⚠️ Más de ${PLAN_MAX_DAILY} preguntas al día: empieza por los primeros temas (los de más fallos).</p>` : ''}
    </div>`;
-  }).join('') + `<p class="pl-note">Los temas con más fallos o sin ver van primero, y las semanas se reparten por número de preguntas. El plan se reajusta solo: lo que marques como estudiado sale del reparto y lo que no te dé tiempo pasa a las semanas siguientes.</p>`;
+  }).join('') + `<p class="pl-note">Los temas con más fallos o sin ver van primero, y los bloques de días se reparten por número de preguntas. El plan se reajusta solo: lo que marques como estudiado sale del reparto y lo que no te dé tiempo pasa a las semanas siguientes.</p>`;
 
  const topicsHtml = mods.length ? mods.map(r => {
   const on = plIsStudied(pl, r.module);
@@ -479,7 +493,7 @@ function renderPlanner() {
   </section>
   <section class="pl-sec">
    <h4>🗂️ Plan por semanas <small>${sch.pending.length} pendiente${sch.pending.length === 1 ? '' : 's'}</small></h4>
-   ${weeksHtml}
+   ${loadHtml}${weeksHtml}
   </section>
   <section class="pl-sec">
    <h4>✅ ${unit === 'tema' ? 'Temas' : 'Módulos'} estudiados <small>${done}/${mods.length}</small></h4>
@@ -512,7 +526,7 @@ function plannerHomeCardHtml() {
   title = d === 0 ? '¡Hoy es el examen! 💪' : `Examen el ${plFmt(plParse(pl.examDate))}`;
   const wk = sch.weeks[0];
   sub = `${done}/${total} estudiados` + (d === 0 ? ' · ¡Mucha suerte!'
-   : (wk && wk.topics.length ? ` · Esta semana: ${wk.topics.map(r => reviewModuleTag(r.module)).join(', ')}` : ' · Toca repasar con simulacros'));
+   : (wk && wk.topics.length ? ` · Esta semana: ${wk.topics.slice(0, 4).map(r => reviewModuleTag(r.module)).join(', ')}${wk.topics.length > 4 ? ` (+${wk.topics.length - 4})` : ''} · ${wk.heavy ? '⚠️ ' : ''}≈${wk.perDay} preg./día` : ' · Toca repasar con simulacros'));
  }
  return `<button type="button" class="home-sched" onclick="appHomeGo('planner')">
    ${daysBox}
