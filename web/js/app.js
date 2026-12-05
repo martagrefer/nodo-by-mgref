@@ -94,7 +94,7 @@ function renderAppHome() {
   : plan.length
   ? `<div class="home-plan-list">${plan.map(m => {
      const pctChip = m.pct !== null
-      ? `<span class="home-plan-pill ${m.pct >= goal ? 'is-ok' : 'is-warn'}">${formatPctEs(m.pct)}</span>`
+      ? `<span class="home-plan-pill ${m.pct >= goal ? 'is-ok' : 'is-warn'}" title="Acierto del tema según tu último intento en cada pregunta">${formatPctEs(m.pct)}</span>`
       : '<span class="home-plan-pill">Sin evaluar</span>';
      const extraChip = m.fails > 0
       ? `<span class="home-plan-pill is-fail">${m.fails} fallo${m.fails > 1 ? 's' : ''}</span>`
@@ -132,6 +132,7 @@ function renderAppHome() {
    <div class="home-big">
     <span class="home-big-n">${formatPctEs(summ.pct)}</span>
     <span class="home-big-goal ${goalMet ? 'is-met' : ''}">Meta ${goal}% · ${escapeHtml(goalStatus)}</span>
+    <span class="home-big-sub" style="flex-basis:100%;font-size:.78rem;opacity:.7;margin-top:-2px">Acierto de todos tus intentos</span>
    </div>
    <div class="home-goal-bar" role="progressbar" aria-valuenow="${Math.round(pctNum)}" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso hacia tu meta del ${goal}%">
     <span class="home-goal-fill ${goalMet ? 'is-met' : ''}" style="width:${pctNum}%"></span>
@@ -160,7 +161,7 @@ function renderAppHome() {
   <div class="home-plan">
    <div class="home-plan-head">
     <span>Plan de repaso de hoy</span>
-    ${plan.length ? '<span class="home-plan-hint">Toca un tema para repasarlo</span>' : ''}
+    ${plan.length ? '<span class="home-plan-hint">Toca un tema para repasarlo · % según tu último intento</span>' : ''}
    </div>
    ${planBodyHtml}
   </div>
