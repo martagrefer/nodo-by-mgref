@@ -415,13 +415,20 @@ async function importSubjectPack(event) {
 async function packBoot() {
  let rows;
  try { rows = await packGetAllSubjects(); } catch (e) { return; }
- let added = false;
+ let added = false, legacy = 0;
  for (const r of rows || []) {
+  // Paquetes antiguos importados con un id base (aso, redes, sad): ya no pisan la asignatura de prueba.
+  // Se retiran para que vuelva la de prueba; el contenido sigue en el paquete *_privado equivalente.
+  if (NODO_BASE_SUBJECTS.includes(r.subjectId)) {
+   try { await packDeleteFromDb(r.subjectId); packForgetSeeded(r.subjectId); await packRemoveSeededNotes(r.subjectId); legacy++; } catch (e) { /* se reintenta al abrir */ }
+   continue;
+  }
   const cur = SUBJECTS_DB[r.subjectId];
   const okRow = r.subject && Array.isArray(r.subject.questions) && r.subject.questions.length;
-  if (okRow && (!cur || (NODO_BASE_SUBJECTS.includes(r.subjectId) && !cur.pack))) { packInstall(r.subjectId, r.subject); added = true; }
+  if (okRow && !cur) { packInstall(r.subjectId, r.subject); added = true; }
   if (SUBJECTS_DB[r.subjectId] && SUBJECTS_DB[r.subjectId].pack) { try { await packResolveExhibits(r.subjectId); } catch (e) { /* sin imágenes */ } }
  }
+ if (legacy && typeof showToast === 'function') showToast('Las asignaturas de prueba vuelven a ser las de Nodo; tus paquetes importados siguen aparte (*_privado).', 6000);
  if (added) {
   sbSyncSelects();
   if (typeof renderCustomHeaderDropdowns === 'function') renderCustomHeaderDropdowns();
