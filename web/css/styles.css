@@ -1236,6 +1236,13 @@ html.dark #app-home .home-chip{border-color:var(--pN-700)}
 #app-home .home-chip.is-open{border-color:var(--pA-600)}
 #app-home .home-chip .ni-subj{color:var(--pA-600)}
 html.dark #app-home .home-chip .ni-subj{color:var(--pA-400)}
+/* Fila de cabecera de Inicio a todo el ancho: los botones crecen hasta llenar la fila (el de la asignatura, el doble) */
+#app-home .home-chips-fill{flex-wrap:nowrap}
+#app-home .home-chips-fill .home-chip{flex:1 0 auto;justify-content:center;white-space:nowrap}
+#app-home .home-chips-fill .home-chip-subj{flex:2 1 auto;min-width:0}
+#app-home .home-chip-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Móvil: «Asignaturas» y «Cambiar usuario» en una fila y la asignatura debajo, a todo el ancho */
+@media (max-width:480px){#app-home .home-chips-fill{flex-wrap:wrap}#app-home .home-chips-fill .home-chip-subj{order:3;flex-basis:100%}}
 #app-home .home-picker{background:var(--pN-50);border:1px solid var(--pN-200);border-radius:12px;padding:4px}
 html.dark #app-home .home-picker{background:var(--pN-900);border-color:var(--pN-800)}
 #app-home .home-pick{color:inherit;border-radius:8px}

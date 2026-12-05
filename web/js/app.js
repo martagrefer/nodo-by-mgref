@@ -41,6 +41,15 @@ function computeHomeStreak(studyDays) {
  return { studiedToday, streak };
 }
 
+// Nombre completo para el botón de asignatura de Inicio: shortName viene recortado a 28 caracteres
+// en las asignaturas propias; si fullName lo continúa, se usa entero y el CSS solo lo corta si no cabe.
+function nodoSubjectChipName(cfg) {
+ const s = String(cfg.shortName || '');
+ if (!s.endsWith('…')) return s;
+ const f = String(cfg.fullName || '').replace(/ \(desde tus apuntes\)$/, '');
+ return f.startsWith(s.slice(0, -1)) ? f : s;
+}
+
 function renderAppHome() {
  const box = document.getElementById('app-home-body');
  if (!box) return;
@@ -114,9 +123,9 @@ function renderAppHome() {
   </div>
   <div class="home-hero">
    <div class="home-hello">${hello}, ${escapeHtml(up.userName)}</div>
-   <div class="home-chips">
+   <div class="home-chips home-chips-fill">
     <button type="button" class="home-chip" onclick="showSubjectsHome()" aria-label="Volver al selector de asignaturas">${ni('arrowL')} Asignaturas</button>
-    <button type="button" class="home-chip ${appHomePicker === 'subject' ? 'is-open' : ''}" onclick="appHomeGo('subject')" aria-expanded="${appHomePicker === 'subject'}">${niSubj(cfg.icon)} ${escapeHtml(cfg.shortName)} ${appHomePicker === 'subject' ? '▴' : '▾'}</button>
+    <button type="button" class="home-chip home-chip-subj ${appHomePicker === 'subject' ? 'is-open' : ''}" onclick="appHomeGo('subject')" aria-expanded="${appHomePicker === 'subject'}" title="${escapeHtml(nodoSubjectChipName(cfg))}">${niSubj(cfg.icon)} <span class="home-chip-txt">${escapeHtml(nodoSubjectChipName(cfg))}</span> ${appHomePicker === 'subject' ? '▴' : '▾'}</button>
     <button type="button" class="home-chip ${appHomePicker === 'user' ? 'is-open' : ''}" onclick="appHomeGo('user')" aria-expanded="${appHomePicker === 'user'}">${ni('user')} Cambiar usuario ${appHomePicker === 'user' ? '▴' : '▾'}</button>
    </div>
    ${appHomePickerHtml()}
