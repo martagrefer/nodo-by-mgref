@@ -18,7 +18,7 @@ function renderUserProfileModal() {
  const cfg = getCurrentSubjectConfig();
  const sp = getSubjProfile();
  const name = up.userName || 'Estudiante';
- const goal = up.targetScore || 75;
+ const goal = getSubjectGoal(null, up);
  const maxMod = sp.studiedMaxModule || cfg.defaultMaxModule;
  const activeQuestions = getActiveBankQuestions();
  const activeTotal = activeQuestions.length;

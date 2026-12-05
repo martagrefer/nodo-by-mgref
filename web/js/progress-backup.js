@@ -13,7 +13,7 @@
 // ============================================================================
 const PROGRESS_SCHEMA = 'nodo-progress';
 const PROGRESS_SCHEMA_VERSION = 1;
-const PROGRESS_FIELDS = ['questionStats', 'trapQuestions', 'attemptsHistory', 'planner'];
+const PROGRESS_FIELDS = ['questionStats', 'trapQuestions', 'attemptsHistory', 'planner', 'goal'];
 const PROGRESS_PENDING_MAX = 40;
 
 function progressIsObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
@@ -211,6 +211,8 @@ function applySubjectProgress(acc, sid, data) {
  // Planificador: si la copia no lo trae se conserva el actual
  if (progressIsObj(data.planner)) next.planner = r.subject.planner;
  else if (data.planner !== undefined) delete next.planner;
+ // Nota objetivo de la asignatura: si la copia no la trae se conserva la actual
+ if (data.goal != null && r.subject.goal != null) next.goal = r.subject.goal;
  delete next.sessions;
  acc.subjects[sid] = next;
  if (data.sessions) acc.sessions[sid] = r.session;

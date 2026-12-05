@@ -816,7 +816,7 @@ function renderEvolutionChart() {
  if (!wrap) return;
  const up = getUserProfile();
  const sp = getSubjProfile();
- const goal = up.targetScore || 75;
+ const goal = getSubjectGoal(null, up);
  const data = (sp.attemptsHistory || [])
   .filter(a => a && typeof a.mode === 'string' && a.mode.includes('Simulacro') && typeof a.pct === 'number')
   .slice()

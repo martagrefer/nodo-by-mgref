@@ -243,7 +243,7 @@ function renderModuleStatsGrid() {
  const grid = document.getElementById('module-stats-grid');
  grid.innerHTML = '';
 
- const goal = up.targetScore || 75;
+ const goal = getSubjectGoal(null, up);
 
  allStats.forEach(item => {
  const hasData = item.evaluated > 0;

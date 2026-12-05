@@ -201,7 +201,7 @@ function renderExamResults() {
  const st = getState();
  const isExam = st.mode === 'exam';
  const summary = computeSessionEvaluationSummary(isExam);
- const goal = up.targetScore || 75;
+ const goal = getSubjectGoal(null, up);
  const passed = summary.pct >= goal;
 
  document.getElementById('res-mode-tag').textContent = isExam

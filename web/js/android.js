@@ -66,7 +66,7 @@ function apkPlanSummary() {
  try {
   const up = getUserProfile();
   const cfg = getCurrentSubjectConfig();
-  const plan = computeTodayPlan(computeModuleReview(), up.targetScore || 75);
+  const plan = computeTodayPlan(computeModuleReview(), getSubjectGoal(null, up));
   if (!plan.length) return `${up.userName}: ¡todo al día en ${cfg.shortName}! Un simulacro rápido para mantenerlo 💪`;
   return `${up.userName} · Hoy toca: ` + plan.map(m => `${reviewModuleTag(m.module)} ${m.name}${m.fails ? ` (${m.fails} fallo${m.fails > 1 ? 's' : ''})` : ''}`).join(' y ');
  } catch (e) { return 'Repasa unos minutos tu plan de hoy en Nodo'; }

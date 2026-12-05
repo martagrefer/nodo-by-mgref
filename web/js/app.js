@@ -57,7 +57,7 @@ function renderAppHome() {
  const cfg = getCurrentSubjectConfig();
  const st = getState();
  const sp = getSubjProfile();
- const goal = Math.max(10, Math.min(100, Number(up.targetScore) || 75));
+ const goal = getSubjectGoal(null, up);
  const mods = computeModuleReview();
  const plan = computeTodayPlan(mods, goal);
  const fails = getRecentFails(50).length;
