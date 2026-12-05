@@ -384,6 +384,7 @@
  <div id="feedback-box" role="status" aria-live="polite" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border transition-all">
  <div class="flex items-center gap-2 font-bold text-sm mb-1.5" id="feedback-title"></div>
  <p class="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300 font-normal" id="feedback-exp"></p>
+ <button type="button" id="feedback-ref-btn" class="hidden mt-3 px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 text-white hover:bg-cyan-700">📚 Ver en mis apuntes</button>
  </div>
  </div>
 
@@ -1199,6 +1200,20 @@
   <div class="nt-body">
    <aside id="nt-list" class="nt-list"></aside>
    <section id="nt-reader" class="nt-reader"></section>
+  </div>
+ </div>
+</div>
+<div id="pdf-view-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pdf-view-title">
+ <div class="pdfv-panel">
+  <div class="pdfv-head">
+   <b id="pdf-view-title" class="pdfv-title"></b>
+   <button type="button" class="nt-close" onclick="notesPdfClose()" aria-label="Cerrar visor">✕</button>
+  </div>
+  <div id="pdf-view-body" class="pdfv-body"><canvas id="pdf-view-canvas"></canvas></div>
+  <div class="pdfv-foot">
+   <button type="button" id="pdf-view-prev" class="nt-btn" onclick="notesPdfStep(-1)">← Anterior</button>
+   <span id="pdf-view-pg"></span>
+   <button type="button" id="pdf-view-next" class="nt-btn" onclick="notesPdfStep(1)">Siguiente →</button>
   </div>
  </div>
 </div>

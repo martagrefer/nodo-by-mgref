@@ -16,10 +16,15 @@ function notesOwner() {
 function notesDbOpen() {
  return new Promise((resolve, reject) => {
   if (!window.indexedDB) { reject(new Error('Este dispositivo no permite guardar apuntes (sin IndexedDB).')); return; }
-  const req = indexedDB.open(NOTES_DB_NAME, 1);
+  const req = indexedDB.open(NOTES_DB_NAME, 2);
   req.onupgradeneeded = () => {
-   const store = req.result.createObjectStore('docs', { keyPath: 'id' });
-   store.createIndex('owner', 'owner', { unique: false });
+   const db = req.result;
+   if (!db.objectStoreNames.contains('docs')) {
+    const store = db.createObjectStore('docs', { keyPath: 'id' });
+    store.createIndex('owner', 'owner', { unique: false });
+   }
+   // v2: PDFs originales (para abrirlos en el visor desde «Ver en mis apuntes»)
+   if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'key' });
   };
   req.onsuccess = () => resolve(req.result);
   req.onerror = () => reject(req.error);
@@ -37,6 +42,94 @@ async function notesDbRun(mode, fn) {
   tx.onerror = () => { db.close(); reject(tx.error); };
   tx.onabort = () => { db.close(); reject(tx.error || new Error('Operación cancelada (¿sin espacio?)')); };
  });
+}
+
+// ---------- PDFs originales (store 'files') y visor interno ----------
+function notesFileKey(owner, name) { return `${owner}|${String(name).toLowerCase()}`; }
+async function notesFilesRun(mode, fn) {
+ const db = await notesDbOpen();
+ return new Promise((resolve, reject) => {
+  const tx = db.transaction('files', mode);
+  let result;
+  Promise.resolve(fn(tx.objectStore('files'))).then(r => { result = r; });
+  tx.oncomplete = () => { db.close(); resolve(result); };
+  tx.onerror = () => { db.close(); reject(tx.error); };
+  tx.onabort = () => { db.close(); reject(tx.error || new Error('Operación cancelada')); };
+ });
+}
+async function notesFilesPrune() {
+ // Borra los PDFs guardados que ya no tienen ningún apunte asociado
+ try {
+  const owner = notesOwner();
+  const keep = new Set(notesDocs.map(d => notesFileKey(owner, d.fileName)));
+  await notesFilesRun('readwrite', async store => {
+   const all = await notesReq(store.getAll());
+   all.filter(f => f.owner === owner && !keep.has(f.key)).forEach(f => store.delete(f.key));
+  });
+ } catch (e) { /* no crítico */ }
+}
+
+let pdfViewState = null;
+async function notesOpenPdfRef(archivo, pagina) {
+ const owner = notesOwner();
+ let name = String(archivo || '').trim();
+ if (!name) return;
+ if (!/\.pdf$/i.test(name)) name += '.pdf';
+ let rec = null;
+ try { rec = await notesFilesRun('readonly', store => notesReq(store.get(notesFileKey(owner, name)))); } catch (e) { rec = null; }
+ if (!rec || !rec.data) {
+  showToast(`📚 No tengo «${name}» en Mis apuntes. Impórtalo (PDF) en esta asignatura para poder abrirlo.`, 6000);
+  return;
+ }
+ try {
+  const lib = await pdfLoadJs();
+  const doc = await lib.getDocument({ data: new Uint8Array(rec.data.slice(0)), isEvalSupported: false, useSystemFonts: true }).promise;
+  if (pdfViewState && pdfViewState.doc) { try { pdfViewState.doc.destroy(); } catch (e) { /* nada */ } }
+  const n = Math.max(1, Math.min(doc.numPages, parseInt(pagina, 10) || 1));
+  pdfViewState = { doc, page: n, name: rec.fileName || name };
+  const m = document.getElementById('pdf-view-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+  document.getElementById('pdf-view-title').textContent = pdfViewState.name;
+  await notesPdfRenderPage();
+ } catch (e) {
+  showToast('⚠️ No se pudo abrir el PDF: ' + (e.message || e), 6000);
+ }
+}
+
+async function notesPdfRenderPage() {
+ const st = pdfViewState;
+ if (!st) return;
+ const token = st.token = (st.token || 0) + 1;
+ const page = await st.doc.getPage(st.page);
+ const wrap = document.getElementById('pdf-view-body');
+ const canvas = document.getElementById('pdf-view-canvas');
+ const base = page.getViewport({ scale: 1 });
+ const scale = Math.max(0.5, Math.min(3, (wrap.clientWidth - 16) / base.width)) * (window.devicePixelRatio || 1);
+ const vp = page.getViewport({ scale });
+ canvas.width = vp.width; canvas.height = vp.height;
+ canvas.style.width = (vp.width / (window.devicePixelRatio || 1)) + 'px';
+ await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+ if (token !== st.token) return;
+ document.getElementById('pdf-view-pg').textContent = `Página ${st.page} de ${st.doc.numPages}`;
+ document.getElementById('pdf-view-prev').disabled = st.page <= 1;
+ document.getElementById('pdf-view-next').disabled = st.page >= st.doc.numPages;
+ wrap.scrollTop = 0;
+}
+
+function notesPdfStep(d) {
+ const st = pdfViewState;
+ if (!st) return;
+ const n = st.page + d;
+ if (n < 1 || n > st.doc.numPages) return;
+ st.page = n;
+ notesPdfRenderPage();
+}
+
+function notesPdfClose() {
+ const m = document.getElementById('pdf-view-modal');
+ if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+ if (pdfViewState && pdfViewState.doc) { try { pdfViewState.doc.destroy(); } catch (e) { /* nada */ } }
+ pdfViewState = null;
 }
 
 function notesReq(req) {
@@ -712,6 +805,9 @@ async function notesImportFiles(fileList) {
   try {
    const parsed = await notesParseFile(f);
    skippedImages += parsed.skippedImages;
+   if (/\.pdf$/i.test(f.name) && parsed.blocks.length) {
+    try { await notesFilesRun('readwrite', async store => { store.put({ key: notesFileKey(owner, f.name), owner, fileName: f.name, data: await f.arrayBuffer() }); }); } catch (e) { /* sin visor para este PDF */ }
+   }
    if (!parsed.blocks.length) { errors.push(`${f.name}: está vacío`); continue; }
    const now = Date.now() + added.length;
    notesSplit(parsed.blocks, f.name).forEach(part => {
@@ -777,6 +873,7 @@ async function notesDelete(id) {
  await notesDbRun('readwrite', store => { store.delete(id); });
  if (notesSelectedId === id) notesSelectedId = null;
  await notesLoad(true);
+ notesFilesPrune();
  notesRender();
  updateHintNotesButton();
  if (typeof isAppHomeOpen === 'function' && isAppHomeOpen()) renderAppHome();
@@ -792,6 +889,7 @@ async function notesDeleteAll() {
  await notesDbRun('readwrite', store => { ids.forEach(id => store.delete(id)); });
  notesSelectedId = null;
  await notesLoad(true);
+ notesFilesPrune();
  notesRender();
  updateHintNotesButton();
  if (typeof isAppHomeOpen === 'function' && isAppHomeOpen()) renderAppHome();
