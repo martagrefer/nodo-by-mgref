@@ -348,10 +348,9 @@ jumpToFilteredIndex = function(idx) { hideAppHome(); _baseJumpToFilteredIndexApp
 
 // En la app el tour solo se ve si se pide (la pantalla de Inicio ya explica las opciones).
 // En la web sale solo la primera vez que se entra (se marca como visto al empezar, aunque se cierre
-// la página a medias) y arranca sobre Inicio: los primeros pasos (los que tienen `home` en TOUR_STEPS)
-// explican la propia pantalla de Inicio; al pasar a los pasos que señalan botones de las preguntas,
-// Inicio se cierra; al terminar se vuelve a Inicio, en la vista en que estaba.
-let tourFromHome = false, tourPrevHomeView = 'subjects';
+// la página a medias) y arranca sobre Inicio: la bienvenida se ve encima de Inicio y, al pasar a los
+// pasos que señalan botones de las preguntas, Inicio se cierra; al terminar se vuelve a Inicio.
+let tourFromHome = false;
 const _baseStartTourApp = startInteractiveTour;
 startInteractiveTour = function(force) {
  if (!force) {
@@ -360,24 +359,18 @@ startInteractiveTour = function(force) {
   try { localStorage.setItem(TOUR_STORAGE_KEY, 'true'); } catch (e) { /* sin almacenamiento */ }
  }
  tourFromHome = isAppHomeOpen();
- tourPrevHomeView = appHomeView;
  _baseStartTourApp(true);
 };
 const _baseRenderTourStepApp = renderTourStep;
 renderTourStep = function() {
  const step = TOUR_STEPS[currentTourStep];
- if (step && step.home) {
-  // Paso de Inicio: se muestra la vista que toca (lista de asignaturas o Inicio de la asignatura)
-  if (!isAppHomeOpen() || appHomeView !== step.home) { appHomeView = step.home; appHomePicker = null; showAppHome(); }
- } else if (isAppHomeOpen()) {
-  hideAppHome();
- }
+ if (step && step.target && isAppHomeOpen()) hideAppHome();
  _baseRenderTourStepApp();
 };
 const _baseEndTourApp = endInteractiveTour;
 endInteractiveTour = function(markSeen = true) {
  _baseEndTourApp(markSeen);
- if (tourFromHome) { tourFromHome = false; appHomeView = tourPrevHomeView; showAppHome(); }
+ if (tourFromHome) { tourFromHome = false; showAppHome(); }
 };
 
 // ---------------------------------------------------------------------------
