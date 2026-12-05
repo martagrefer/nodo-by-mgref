@@ -43,7 +43,7 @@ function computeTodayPlan(mods, goal) {
   const score = m.fails * 3 + m.traps * 2 + weak + spacing + Math.min(3, m.unseen * 0.5) + Math.min(2, pend * 0.3);
   const reasons = [];
   if (m.fails) reasons.push(`${m.fails} fallo(s) por dominar`);
-  if (m.pct !== null && m.pct < goal) reasons.push(`${formatPctEs(m.pct)} de acierto`);
+  if (m.pct !== null && m.pct < goal) reasons.push(`${formatPctEs(m.pct)} de acierto (último intento)`);
   if (m.traps) reasons.push(`${m.traps} trampa(s)`);
   if (m.lastTs && days >= 3) reasons.push(`sin repasar desde hace ${Math.floor(days)} días`);
   if (m.unseen) reasons.push(`${m.unseen} sin ver`);
@@ -264,11 +264,12 @@ function plGet() {
 }
 function plIsStudied(pl, m) { const s = pl.studied[m]; return !!(s && !s.off); }
 // v2.12: un tema se marca solo cuando TODAS sus preguntas se han acertado al menos PLAN_AUTO_HITS veces
+// y ninguna está fallada ahora (si la última vez la fallaste, no cuenta como dominada hasta volver a acertarla)
 const PLAN_AUTO_HITS = 2;
 function plMastered(r) {
  const sp = getSubjProfile();
  const qs = sp.questionStats || {};
- return (r.allIds || []).filter(id => qs[id] && (qs[id].correct || 0) >= PLAN_AUTO_HITS).length;
+ return (r.allIds || []).filter(id => qs[id] && (qs[id].correct || 0) >= PLAN_AUTO_HITS && qs[id].lastResult === 'correct').length;
 }
 function plMeetsAuto(r) { return r.total > 0 && plMastered(r) >= r.total; }
 function plSortMods(mods) { return mods.slice().sort((a, b) => String(a.module).localeCompare(String(b.module), undefined, { numeric: true })); }

@@ -150,12 +150,11 @@ updateMatchSelection = function(qId, pairIdx, value) {
 const _baseRecordQuestionEvaluation = recordQuestionEvaluation;
 recordQuestionEvaluation = function(qId, scoreOrBool) {
  _baseRecordQuestionEvaluation(qId, scoreOrBool);
- const up = getUserProfile();
  // v12.4: guardar la última respuesta como índices (válidos en ES y EN) para el panel "Qué repasar"
  try {
   const qq = getQuestionById(qId);
   const ua = getState().answers[qId];
-  const stat = up.subjects[up.activeSubject].questionStats[qId];
+  const stat = (getSubjProfile().questionStats || {})[qId];
   if (qq && stat && Array.isArray(ua)) {
    stat.lastAnswer = qq.type === 'match'
     ? ua.map(v => (v ? qq.choices.indexOf(v) : -1))
