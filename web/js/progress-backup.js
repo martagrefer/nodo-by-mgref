@@ -31,6 +31,15 @@ function progressSubjHasActivity(sp) {
   Object.keys(sp.trapQuestions || {}).length > 0 ||
   (Array.isArray(sp.customCheatSheet) && sp.customCheatSheet.length > 0));
 }
+// ¿Trae algo que restaurar la entrada de una asignatura en una copia de progreso?
+function progressBackupSubjHasData(s) {
+ if (!progressIsObj(s)) return false;
+ if (progressSubjHasActivity(s)) return true;
+ const pl = s.planner;
+ if (progressIsObj(pl) && (pl.examDate || (progressIsObj(pl.studied) && Object.keys(pl.studied).length))) return true;
+ const ss = s.sessions;
+ return progressIsObj(ss) && progressIsObj(ss.answers) && Object.keys(ss.answers).length > 0;
+}
 // Paquete *_privado ya instalado que corresponde a una clave base (o null)
 function progressPrivatePackFor(sid) {
  const c = nodoCanonSid(sid);
@@ -176,6 +185,9 @@ function parseProgressBackup(parsed) {
   if (sess) out.sessions = sess;
   subjects[tid] = out;
  });
+ // Las asignaturas que en la copia están vacías (sin estadísticas, trampas, historial, planificador ni sesión
+ // empezada) no se restauran: si no, importar una copia de otro dispositivo borraba lo estudiado aquí.
+ Object.keys(subjects).forEach(sid => { if (!progressBackupSubjHasData(subjects[sid])) delete subjects[sid]; });
  if (!Object.keys(subjects).length) return null;
  return {
   userName: typeof acc.userName === 'string' ? acc.userName.slice(0, 40) : (typeof parsed.userName === 'string' ? parsed.userName.slice(0, 40) : ''),
@@ -241,7 +253,7 @@ function restoreProgressIntoAccount(acc, data) {
 async function importProgressFromParsed(parsed) {
  await progressWaitPacks();
  const data = parseProgressBackup(parsed);
- if (!data) { showToast('✕ Error: el archivo no contiene un progreso válido de Nodo', 5000); return false; }
+ if (!data) { showToast('✕ Error: el archivo no contiene progreso de Nodo (o está vacío)', 5000); return false; }
  const up = getUserProfile();
  const known = Object.keys(data.subjects).filter(sid => SUBJECTS_DB[sid]);
  const unknown = Object.keys(data.subjects).filter(sid => !SUBJECTS_DB[sid]);

@@ -23,7 +23,7 @@ function subjectsHomeCardHtml(s, up, cur, goal) {
  const sum = computeUserSubjectSummary(up.id, s.id);
  const u = appStore.users[up.id] || {};
  const sp = u.subjects && u.subjects[s.id];
- const seen = sp && sp.questionStats ? Object.values(sp.questionStats).filter(x => x && x.attempts > 0).length : 0;
+ const seen = sp && sp.questionStats ? (s.questions || []).filter(q => { const x = sp.questionStats[q.id]; return x && x.attempts > 0; }).length : 0;
  const pct = Math.max(0, Math.min(100, Number(sum.pct) || 0));
  const sid = safeAttrId(s.id);
  const desc = s.custom ? `${s.maxAllModule} módulos · creada desde tus apuntes` : (s.demoNote || s.fullName || '');
