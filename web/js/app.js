@@ -101,13 +101,14 @@ function renderAppHome() {
       : '<span class="home-plan-pill">Sin evaluar</span>';
      const extraChip = m.fails > 0
       ? `<span class="home-plan-pill is-fail">${m.fails} fallo${m.fails > 1 ? 's' : ''}</span>`
-      : (m.unseen > 0 ? `<span class="home-plan-pill">${m.unseen} sin ver</span>` : '');
+      : (m.trapIds && m.trapIds.length ? `<span class="home-plan-pill is-fail">${m.trapIds.length} trampa${m.trapIds.length > 1 ? 's' : ''}</span>`
+       : (m.unseen > 0 ? `<span class="home-plan-pill">${m.unseen} sin ver</span>` : `<span class="home-plan-pill">por consolidar ×${PLAN_AUTO_HITS}</span>`));
      return `<button type="button" class="home-plan-item" onclick="rvPracticeModule(${escapeHtml(JSON.stringify(m.module))})">
       <span class="home-plan-main"><span class="home-plan-tag">${reviewModuleTag(m.module)}</span><span class="home-plan-name">${escapeHtml(m.name)}</span></span>
       <span class="home-plan-meta">${pctChip}${extraChip}<span class="home-plan-go" aria-hidden="true">${ni('arrowR')}</span></span>
      </button>`;
     }).join('')}</div>
-    <div class="home-plan-actions">${rvDailyState().met ? `<button type="button" class="home-btn" onclick="appHomeGo('plan')">➕ Hacer bloque extra de hoy</button>` : `<button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('plan')">${ni('play')} Empezar el plan</button>`}</div><p class="home-plan-note" style="margin:8px 0 0;font-size:.8rem;line-height:1.4;opacity:.75">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>${statusNote}`
+    <div class="home-plan-actions">${rvDailyState().met ? `<button type="button" class="home-btn" onclick="appHomeGo('plan')">➕ Hacer bloque extra de hoy</button>` : `<button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('plan')">${ni('play')} Empezar el plan</button>`}</div>${statusNote}<p class="home-plan-note" style="margin:6px 0 0;font-size:.8rem;line-height:1.4;opacity:.75">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>`
   : `<div class="home-plan-text">${doneToday.preg ? '¡Plan de hoy al día!' : '¡Todo al día! Todos tus temas están por encima de tu objetivo (' + goal + '%).'}${typeof srNextDueText === 'function' && srNextDueText() ? ' ' + escapeHtml(srNextDueText()) : ''}</div>
     <div class="home-plan-actions"><button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('quickexam')">${ni('zap')} Simulacro rápido (25 preg.)</button><button type="button" class="home-btn" onclick="appHomeGo('practice')">Hacer bloque extra</button></div>${statusNote}`;
 
