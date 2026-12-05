@@ -326,6 +326,11 @@ function importUserProfileBackup(event) {
  reader.onload = async (e) => {
  try {
  const parsed = JSON.parse(e.target.result);
+ // Respaldo de solo progreso (esquema nodo-progress): se fusiona por asignatura sin tocar notas ni chuletas
+ if (parsed && parsed.schema === 'nodo-progress' && typeof importProgressFromParsed === 'function') {
+ await importProgressFromParsed(parsed);
+ return;
+ }
  const accountObj = (parsed.userAccount && parsed.userAccount.subjects)
  ? parsed.userAccount
  : ((parsed.userProfile && parsed.userProfile.subjects) ? parsed.userProfile : null);

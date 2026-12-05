@@ -169,11 +169,88 @@ function downloadAccountBackupFile(acc, filePrefix) {
  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// Limpia el progreso de UNA asignatura (estadísticas, trampas, notas, historial, planificador y sesión)
+// contra el banco de preguntas actual. No toca el banco: solo descarta ids que no existan en él.
+// s: perfil de asignatura importado; ss: estado de sesión importado (o null).
+function sanitizeSubjectProgress(sid, s, ss) {
+ const num = (v, d = 0) => (typeof v === 'number' && isFinite(v)) ? v : d;
+ const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+ if (!isObj(s)) s = {};
+ if (!isObj(ss)) ss = null;
+ let session;
+ const valid = new Set(SUBJECTS_DB[sid].questions.map(q => String(q.id)));
+ const validNum = new Set(SUBJECTS_DB[sid].questions.map(q => q.id));
+ const base = createDefaultSubjectProfile(sid);
+
+ const stats = {};
+ if (isObj(s.questionStats)) Object.keys(s.questionStats).forEach(k => {
+  const v = s.questionStats[k];
+  if (valid.has(k) && isObj(v)) {
+   stats[k] = { ...v,
+    attempts: num(v.attempts), correct: num(v.correct), partial: num(v.partial), wrong: num(v.wrong),
+    pointsSum: num(v.pointsSum, num(v.correct)), lastScore: num(v.lastScore), hintsUsed: num(v.hintsUsed) };
+  }
+ });
+ const traps = {};
+ if (isObj(s.trapQuestions)) Object.keys(s.trapQuestions).forEach(k => { if (valid.has(k) && s.trapQuestions[k]) traps[k] = true; });
+ const notes = {};
+ if (isObj(s.questionNotes)) Object.keys(s.questionNotes).forEach(k => { if (valid.has(k) && typeof s.questionNotes[k] === 'string') notes[k] = s.questionNotes[k]; });
+
+ const seenIds = new Set();
+ const cheats = [];
+ if (Array.isArray(s.customCheatSheet)) s.customCheatSheet.forEach(it => {
+  if (!isObj(it) || typeof it.term !== 'string' || typeof it.desc !== 'string') return;
+  let id = safeAttrId(it.id);
+  if (!id || seenIds.has(id)) id = 'cs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  seenIds.add(id);
+  cheats.push({ ...it, id, term: it.term, desc: it.desc, mod: typeof it.mod === 'string' ? it.mod : 'Personal', cat: typeof it.cat === 'string' ? it.cat : 'custom' });
+ });
+
+ const hist = [];
+ if (Array.isArray(s.attemptsHistory)) s.attemptsHistory.forEach(e => {
+  if (!isObj(e)) return;
+  hist.push({ ...e,
+   mode: typeof e.mode === 'string' ? e.mode : 'Modo Práctica',
+   label: typeof e.label === 'string' ? e.label : '',
+   date: typeof e.date === 'string' ? e.date : new Date().toISOString(),
+   total: num(e.total), correct: num(e.correct), partial: num(e.partial), wrong: num(e.wrong), unanswered: num(e.unanswered),
+   pointsEarned: num(e.pointsEarned), pct: num(e.pct), durationSec: num(e.durationSec),
+   moduleSummary: Array.isArray(e.moduleSummary) ? e.moduleSummary.filter(isObj) : [] });
+ });
+
+ const subject = { ...base, ...s,
+  studiedMaxModule: getSubjectMaxModule(sid),
+  questionStats: stats, trapQuestions: traps, questionNotes: notes,
+  customCheatSheet: cheats, attemptsHistory: hist };
+ // Planificación (fecha de examen y temas estudiados)
+ if (isObj(s.planner)) {
+  const pl = { examDate: /^\d{4}-\d{2}-\d{2}$/.test(s.planner.examDate || '') ? s.planner.examDate : '', studied: {} };
+  if (isObj(s.planner.studied)) Object.keys(s.planner.studied).forEach(m => {
+   const v = s.planner.studied[m];
+   if (!isObj(v) || String(m).length > 12) return;
+   const at = typeof v.at === 'string' ? v.at : new Date().toISOString();
+   pl.studied[m] = v.off ? { off: true, at } : { at, auto: !!v.auto, ...(typeof v.pct === 'number' && isFinite(v.pct) ? { pct: v.pct } : {}) };
+  });
+  subject.planner = pl;
+ }
+
+ const baseSess = createDefaultSessionState(sid);
+ const idsOk = arr => Array.isArray(arr) && arr.every(id => validNum.has(id));
+ if (ss && (ss.mode === 'practice' || ss.mode === 'exam') && idsOk(ss.sessionIds) && idsOk(ss.filteredIds)) {
+  const merged = { ...baseSess, ...ss };
+  ['answers', 'checked', 'flagged', 'hintVisible', 'noteOpen', 'shuffledOptMaps'].forEach(k => { if (!isObj(merged[k])) merged[k] = {}; });
+  merged.currentIndex = Math.max(0, Math.min(num(merged.currentIndex), Math.max(0, merged.filteredIds.length - 1)));
+  session = merged;
+ } else {
+  session = baseSess;
+ }
+ return { subject, session };
+}
+
 function sanitizeImportedAccount(acc) {
  let src;
  try { src = JSON.parse(JSON.stringify(acc)); } catch (e) { return null; }
  if (!src || typeof src !== 'object' || !src.subjects || typeof src.subjects !== 'object') return null;
- const num = (v, d = 0) => (typeof v === 'number' && isFinite(v)) ? v : d;
  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
  const clean = {};
  if (typeof src.targetScore === 'number' && isFinite(src.targetScore)) clean.targetScore = Math.min(100, Math.max(0, src.targetScore));
@@ -183,74 +260,11 @@ function sanitizeImportedAccount(acc) {
  clean.subjects = {};
  clean.sessions = {};
  Object.keys(SUBJECTS_DB).forEach(sid => {
-  const valid = new Set(SUBJECTS_DB[sid].questions.map(q => String(q.id)));
-  const validNum = new Set(SUBJECTS_DB[sid].questions.map(q => q.id));
-  const base = createDefaultSubjectProfile(sid);
   const s = isObj(src.subjects[sid]) ? src.subjects[sid] : {};
-
-  const stats = {};
-  if (isObj(s.questionStats)) Object.keys(s.questionStats).forEach(k => {
-   const v = s.questionStats[k];
-   if (valid.has(k) && isObj(v)) {
-    stats[k] = { ...v,
-     attempts: num(v.attempts), correct: num(v.correct), partial: num(v.partial), wrong: num(v.wrong),
-     pointsSum: num(v.pointsSum, num(v.correct)), lastScore: num(v.lastScore), hintsUsed: num(v.hintsUsed) };
-   }
-  });
-  const traps = {};
-  if (isObj(s.trapQuestions)) Object.keys(s.trapQuestions).forEach(k => { if (valid.has(k) && s.trapQuestions[k]) traps[k] = true; });
-  const notes = {};
-  if (isObj(s.questionNotes)) Object.keys(s.questionNotes).forEach(k => { if (valid.has(k) && typeof s.questionNotes[k] === 'string') notes[k] = s.questionNotes[k]; });
-
-  const seenIds = new Set();
-  const cheats = [];
-  if (Array.isArray(s.customCheatSheet)) s.customCheatSheet.forEach(it => {
-   if (!isObj(it) || typeof it.term !== 'string' || typeof it.desc !== 'string') return;
-   let id = safeAttrId(it.id);
-   if (!id || seenIds.has(id)) id = 'cs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-   seenIds.add(id);
-   cheats.push({ ...it, id, term: it.term, desc: it.desc, mod: typeof it.mod === 'string' ? it.mod : 'Personal', cat: typeof it.cat === 'string' ? it.cat : 'custom' });
-  });
-
-  const hist = [];
-  if (Array.isArray(s.attemptsHistory)) s.attemptsHistory.forEach(e => {
-   if (!isObj(e)) return;
-   hist.push({ ...e,
-    mode: typeof e.mode === 'string' ? e.mode : 'Modo Práctica',
-    label: typeof e.label === 'string' ? e.label : '',
-    date: typeof e.date === 'string' ? e.date : new Date().toISOString(),
-    total: num(e.total), correct: num(e.correct), partial: num(e.partial), wrong: num(e.wrong), unanswered: num(e.unanswered),
-    pointsEarned: num(e.pointsEarned), pct: num(e.pct), durationSec: num(e.durationSec),
-    moduleSummary: Array.isArray(e.moduleSummary) ? e.moduleSummary.filter(isObj) : [] });
-  });
-
-  clean.subjects[sid] = { ...base, ...s,
-   studiedMaxModule: getSubjectMaxModule(sid),
-   questionStats: stats, trapQuestions: traps, questionNotes: notes,
-   customCheatSheet: cheats, attemptsHistory: hist };
-  // Planificación (fecha de examen y temas estudiados)
-  if (isObj(s.planner)) {
-   const pl = { examDate: /^\d{4}-\d{2}-\d{2}$/.test(s.planner.examDate || '') ? s.planner.examDate : '', studied: {} };
-   if (isObj(s.planner.studied)) Object.keys(s.planner.studied).forEach(m => {
-    const v = s.planner.studied[m];
-    if (!isObj(v) || String(m).length > 12) return;
-    const at = typeof v.at === 'string' ? v.at : new Date().toISOString();
-    pl.studied[m] = v.off ? { off: true, at } : { at, auto: !!v.auto, ...(typeof v.pct === 'number' && isFinite(v.pct) ? { pct: v.pct } : {}) };
-   });
-   clean.subjects[sid].planner = pl;
-  }
-
-  const baseSess = createDefaultSessionState(sid);
   const ss = src.sessions && isObj(src.sessions[sid]) ? src.sessions[sid] : null;
-  const idsOk = arr => Array.isArray(arr) && arr.every(id => validNum.has(id));
-  if (ss && (ss.mode === 'practice' || ss.mode === 'exam') && idsOk(ss.sessionIds) && idsOk(ss.filteredIds)) {
-   const merged = { ...baseSess, ...ss };
-   ['answers', 'checked', 'flagged', 'hintVisible', 'noteOpen', 'shuffledOptMaps'].forEach(k => { if (!isObj(merged[k])) merged[k] = {}; });
-   merged.currentIndex = Math.max(0, Math.min(num(merged.currentIndex), Math.max(0, merged.filteredIds.length - 1)));
-   clean.sessions[sid] = merged;
-  } else {
-   clean.sessions[sid] = baseSess;
-  }
+  const r = sanitizeSubjectProgress(sid, s, ss);
+  clean.subjects[sid] = r.subject;
+  clean.sessions[sid] = r.session;
  });
  return clean;
 }
@@ -582,6 +596,7 @@ function getUserProfile() {
  Object.keys(SUBJECTS_DB).forEach(sid => {
  if (!up.subjects[sid]) up.subjects[sid] = createDefaultSubjectProfile(sid);
  if (!up.sessions[sid]) up.sessions[sid] = createDefaultSessionState(sid);
+ if (up.pendingProgress && up.pendingProgress[sid] && typeof applyPendingProgressFor === 'function') applyPendingProgressFor(up, sid);
  });
  return up;
 }
