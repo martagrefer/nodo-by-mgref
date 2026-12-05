@@ -142,6 +142,7 @@ function userHasActivity(acc) {
  return Object.values(acc.subjects).some(sp => sp && (
   Object.keys(sp.questionStats || {}).length > 0 ||
   (Array.isArray(sp.attemptsHistory) && sp.attemptsHistory.length > 0) ||
+  Object.keys(sp.trapQuestions || {}).length > 0 ||
   Object.keys(sp.questionNotes || {}).length > 0 ||
   (Array.isArray(sp.customCheatSheet) && sp.customCheatSheet.length > 0)
  ));
@@ -615,16 +616,19 @@ function getCurrentSubjectConfig() {
  return SUBJECTS_DB[up.activeSubject] || SUBJECTS_DB.aso;
 }
 
+// El perfil y la sesión salen SIEMPRE de la asignatura que se está mostrando (getCurrentSubjectConfig).
+// Si activeSubject apunta a una asignatura que aún no está cargada (paquete .zip de IndexedDB) o que ya no
+// existe, se muestra ASO: sin esto se veían preguntas de ASO pero sus resultados se guardaban en la otra.
 function getSubjProfile() {
  const up = getUserProfile();
- const id = up.activeSubject;
+ const id = getCurrentSubjectConfig().id;
  if (!up.subjects[id]) up.subjects[id] = createDefaultSubjectProfile(id);
  return up.subjects[id];
 }
 
 function getState() {
  const up = getUserProfile();
- const id = up.activeSubject;
+ const id = getCurrentSubjectConfig().id;
  if (!up.sessions[id]) up.sessions[id] = createDefaultSessionState(id);
  return up.sessions[id];
 }
