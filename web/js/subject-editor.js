@@ -420,6 +420,7 @@ function seAiSectionHtml(s) {
  return `<div class="se-sec" id="se-ai">
    <h4>Preguntas con tu IA</h4>
    <p class="se-note" style="margin:0 0 10px">Prepara preguntas con la IA que uses (ChatGPT, Gemini, Claude…). Nodo te da las instrucciones, tú las pegas en tu IA y luego pegas aquí lo que te conteste. Nodo no se conecta a ninguna IA ni envía nada.</p>
+   ${seAiModsHtml(s, ai)}
    <label class="sb-check"><input type="checkbox" ${ai.notes ? 'checked' : ''} onchange="seState.ai.notes=this.checked"> Incluir en las instrucciones mis apuntes de esta asignatura (de «Mis apuntes»)</label>
    <div style="display:flex;flex-wrap:wrap;gap:8px">
     <button type="button" class="nt-btn" onclick="seAiPrompt('copy')" ${ai.busy ? 'disabled' : ''}>${ni('sparkle')} Copiar instrucciones para tu IA</button>
@@ -445,6 +446,34 @@ function seAiSectionHtml(s) {
    </div>`}
   </div>`;
 }
+// Módulos de la tanda: ai.mods = null (todos) o lista de números elegidos
+function seAiModList(s) {
+ const n = s.maxAllModule || Object.keys(s.moduleNames || {}).length || 1;
+ const out = [];
+ for (let i = 1; i <= n; i++) out.push({ n: i, name: String((s.moduleNames || {})[i] || `Módulo ${i}`).replace(/^(?:Módulo|Tema|Mód\.?)\s+\d+\s*[:.\-–]\s*/i, '') });
+ return out;
+}
+function seAiModsHtml(s, ai) {
+ const list = seAiModList(s);
+ if (list.length < 2) return '';
+ const sel = ai.mods;
+ return `<p class="se-note" style="margin:8px 0 6px"><b>Módulos de esta tanda</b>: elige 2–4 para que las instrucciones lleven tus apuntes completos y la IA no corte la respuesta.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+   <button type="button" class="nt-btn ${!sel ? 'nt-btn-primary' : ''}" onclick="seAiToggleMod(0)">Todos</button>
+   ${list.map(m => `<button type="button" class="nt-btn ${sel && sel.includes(m.n) ? 'nt-btn-primary' : ''}" title="${escapeHtml(m.name)}" onclick="seAiToggleMod(${m.n})">M${m.n}</button>`).join('')}
+  </div>`;
+}
+function seAiToggleMod(n) {
+ const ai = seState.ai;
+ if (!n) ai.mods = null;
+ else {
+  const cur = new Set(ai.mods || []);
+  cur.has(n) ? cur.delete(n) : cur.add(n);
+  ai.mods = cur.size ? [...cur].sort((a, b) => a - b) : null;
+ }
+ ai.prompt = '';
+ seRender();
+}
 function seAiScroll() { const el = document.getElementById('se-ai'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 
 async function seAiNotesText(s) {
@@ -452,8 +481,10 @@ async function seAiNotesText(s) {
  let docs = [];
  try { docs = await notesLoad(true); } catch (e) { docs = []; }
  const out = [];
+ const sel = s.__aiMods;
  docs.forEach(d => {
   const mod = d.module || 0;
+  if (sel && !sel.includes(mod)) return;
   out.push(`\n### ${mod ? `Módulo ${mod}` : 'Sin módulo'} · ${d.title || d.fileName || 'Apuntes'}`);
   sbItems(glDocBlocks(d)).forEach(it => out.push(it.heading ? `#### ${it.text}` : `${it.li ? '- ' : ''}${it.text}`));
  });
@@ -465,15 +496,16 @@ async function seAiPrompt(how) {
  if (!s || !seState.ai || seState.ai.busy) return;
  seState.ai.busy = true;
  let notes = { n: 0, text: '' };
+ const sel = seState.ai.mods && seState.ai.mods.length ? seState.ai.mods.slice() : null;
+ s.__aiMods = sel;
  try { if (seState.ai.notes) notes = await seAiNotesText(s); } catch (e) { notes = { n: 0, text: '' }; }
+ delete s.__aiMods;
  seState.ai.busy = false;
  if (!seState || !seState.ai) return;
- const nMods = s.maxAllModule || Object.keys(s.moduleNames || {}).length || 1;
- const mods = [];
- for (let n = 1; n <= nMods; n++) mods.push(`${n}: ${String((s.moduleNames || {})[n] || `Módulo ${n}`).replace(/^(?:Módulo|Tema|Mód\.?)\s+\d+\s*[:.\-–]\s*/i, '')}`);
- const MAX = 60000;
- const notesTxt = notes.text.length > MAX ? notes.text.slice(0, MAX) + '\n[…apuntes recortados…]' : notes.text;
- const have = s.questions.slice(0, 80).map(q => `- ${seStripNum(q.q).replace(/\s+/g, ' ').slice(0, 120)}`);
+ const mods = seAiModList(s).filter(m => !sel || sel.includes(m.n)).map(m => `${m.n}: ${m.name}`);
+ const notesTxt = notes.text;
+ const haveQs = s.questions.filter(q => !sel || sel.includes(parseInt(q.module, 10)));
+ const have = haveQs.map(q => `- ${seStripNum(q.q).replace(/\s+/g, ' ').trim()}`);
  const name = String(s.fullName || s.shortName).replace(/\s*\(desde tus apuntes\)$/, '');
  const prompt = [
   `Eres un profesor que prepara preguntas tipo test para estudiar la asignatura «${name}».`,
@@ -481,8 +513,8 @@ async function seAiPrompt(how) {
   'Módulos de la asignatura (usa su número en "module"):',
   ...mods,
   '',
-  notesTxt ? 'Escribe preguntas nuevas basadas SOLO en mis apuntes, que van al final. Unas 10 por módulo, salvo que te pida otra cantidad.'
-           : 'Escribe preguntas nuevas sobre el temario habitual de esta asignatura. Unas 10 por módulo, salvo que te pida otra cantidad.',
+  notesTxt ? 'Escribe preguntas nuevas basadas SOLO en mis apuntes, que van al final. Entre 25 y 30 preguntas en total repartidas entre los módulos incluidos, salvo que te pida otra cantidad.'
+           : 'Escribe preguntas nuevas sobre el temario habitual de esta asignatura. Entre 25 y 30 preguntas en total repartidas entre los módulos incluidos, salvo que te pida otra cantidad.',
   '',
   'Responde SOLO con un array JSON (sin texto antes ni después) con este formato:',
   '[',
@@ -498,8 +530,9 @@ async function seAiPrompt(how) {
   '- Reparte la posición de la respuesta correcta (que no sea siempre la misma).',
   '- Opciones incorrectas creíbles: del mismo tema y de longitud parecida a la correcta. Sin «Todas las anteriores» ni «Ninguna de las anteriores».',
   '- "exp": explica en 1 a 3 frases por qué la correcta lo es y, si puedes, por qué fallan las otras. "hint": una pista que no diga la respuesta.',
+  '- Asigna el número de "module" guiándote siempre por el listado de módulos del principio, aunque en los apuntes algún subtema aparezca bajo otro encabezado.',
   '- En español. No copies preguntas de exámenes oficiales, cursos ni libros con derechos de autor.',
-  ...(have.length ? ['', `No repitas estas preguntas, que ya tengo${s.questions.length > have.length ? ` (son ${s.questions.length}; te pongo las ${have.length} primeras)` : ''}:`, ...have] : []),
+  ...(have.length ? ['', `No repitas estas preguntas ni sus conceptos, que ya tengo${sel ? ' de esos módulos' : ''} (${have.length}):`, ...have] : []),
   ...(notesTxt ? ['', '=== MIS APUNTES ===', notesTxt] : [])
  ].join('\n');
  seState.ai.prompt = prompt;
