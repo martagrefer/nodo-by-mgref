@@ -35,7 +35,7 @@ js/  (scripts clásicos, NO módulos ES; comparten ámbito global y se cargan en
   notes.js          Mis apuntes (IndexedDB, docx/pdf)  | subject-builder.js  Asignatura desde apuntes
   home.js           Vista de inicio                    | subject-editor.js   Editor de asignatura
   glossary.js       Glosario                           | extras.js           UI extra
-  subject-pack.js   Importador de paquetes .zip (IndexedDB) | progress-backup.js  Respaldo de progreso .json (userAccount)
+  subject-pack.js   Importador de paquetes .zip (IndexedDB; puede sustituir aso/redes/sad; alias cyberops_es->sad en data.js) | progress-backup.js  Respaldo de progreso .json (userAccount)
   jszip.min.js      Librería JSZip (va antes de subject-pack.js)
 docs/               paquetes-asignatura.md (formato de los paquetes .zip)
 pdfjs/              pdf.js (rutas relativas usadas por notes.js)

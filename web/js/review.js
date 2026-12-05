@@ -603,7 +603,7 @@ function getWrongWhyItems(q, ansOverride) {
  if (!q || typeof WRONG_WHY === 'undefined') return [];
  const cfg = getCurrentSubjectConfig();
  const bank = WRONG_WHY[cfg.id === 'aso' ? 'aso' : (cfg.id === 'sad' ? 'sec' : cfg.id)] || {};
- const ww = (cfg.custom && typeof sbWrongWhy === 'function') ? sbWrongWhy(cfg, q) : (bank[String(q.id)] || {});
+ const ww = (q.whyNot && typeof q.whyNot === 'object') ? q.whyNot : ((cfg.custom && typeof sbWrongWhy === 'function') ? sbWrongWhy(cfg, q) : (bank[String(q.id)] || {}));
  const st = getState();
  const userAns = ansOverride !== undefined ? ansOverride : st.answers[q.id];
  const { qObj } = ansOverride !== undefined ? { qObj: q } : getDisplayQuestionData(q);
