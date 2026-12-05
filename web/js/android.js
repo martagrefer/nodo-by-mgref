@@ -347,13 +347,17 @@ const _baseJumpToFilteredIndexApp = jumpToFilteredIndex;
 jumpToFilteredIndex = function(idx) { hideAppHome(); _baseJumpToFilteredIndexApp(idx); };
 
 // En la app el tour solo se ve si se pide (la pantalla de Inicio ya explica las opciones).
-// En la web sigue saliendo solo la primera vez, como siempre; Inicio se cierra para no taparlo.
+// En la web sale solo la primera vez, pero nunca tapa Inicio (lo primero que se ve): se abre al
+// entrar por primera vez a las preguntas, que es donde están los botones que explica.
+let tourPendingAfterHome = false;
 const _baseStartTourApp = startInteractiveTour;
 startInteractiveTour = function(force) {
  if (!force) {
   if (IS_ANDROID_APP) return;
   try { if (localStorage.getItem(TOUR_STORAGE_KEY) === 'true') return; } catch (e) { /* sin almacenamiento */ }
+  if (isAppHomeOpen()) { tourPendingAfterHome = true; return; }
  }
+ tourPendingAfterHome = false;
  hideAppHome();
  _baseStartTourApp(true);
 };
@@ -382,6 +386,7 @@ function hideAppHome() {
  const h = document.getElementById('app-home');
  if (h) h.classList.add('hidden');
  window.scrollTo(0, 0);
+ if (tourPendingAfterHome) { tourPendingAfterHome = false; setTimeout(() => startInteractiveTour(false), 350); }
 }
 
 function appHomeGo(action) {
