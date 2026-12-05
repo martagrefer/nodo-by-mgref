@@ -678,13 +678,7 @@ renderQuestionCard = function() {
    const userPairs = Array.isArray(st.answers[qId]) ? st.answers[qId] : new Array(baseQ.pairs.length).fill('');
    const usedSet = new Set(userPairs.filter(v => v && v.trim() !== ''));
 
-   let choiceIndices = baseQ.choices.map((_, i) => i);
-   if (st.shuffleOpts) {
-    if (!st.shuffledOptMaps[baseQ.id]) {
-     st.shuffledOptMaps[baseQ.id] = shuffleArray(choiceIndices);
-    }
-    choiceIndices = st.shuffledOptMaps[baseQ.id];
-   }
+   const choiceIndices = getOptionOrder(baseQ);
 
    const rows = document.querySelectorAll('#options-container > div');
    rows.forEach((row, pIdx) => {

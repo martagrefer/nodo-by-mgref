@@ -525,7 +525,7 @@ applySessionSetup = function() {
   populateTopicSelectors();
 
   let mode = document.querySelector('input[name="setup-mode"]:checked').value;
-  const shuffleOpts = document.getElementById('setup-shuffle-opts').checked;
+  const shuffleOpts = true; // siempre se mezclan las respuestas
   const timerMins = parseInt(document.getElementById('setup-timer-mins').value, 10) || 0;
   const examPenalty = parseFloat((document.getElementById('setup-exam-penalty') && document.getElementById('setup-exam-penalty').value) || '0') || 0;
 

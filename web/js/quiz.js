@@ -561,15 +561,54 @@ function populateTopicSelectors(targetSubjId = null) {
  }
 }
 
+// Las respuestas se mezclan SIEMPRE (única, múltiple y las opciones del desplegable de relacionar).
+// El orden se guarda por pregunta en st.shuffledOptMaps (índices del orden original), así la corrección,
+// los "por qué no" y las estadísticas siguen ligados a la opción, nunca a la posición.
+// Opciones que dependen de su posición ("Todas las anteriores", "Ninguna de las anteriores", "Ambas"...)
+// se quedan al final en su orden original.
+const NODO_PIN_LAST_RE = /\b(las|los) anteriores\b|\bof the above\b|^\s*(ambas|both)\b|^\s*[a-d]\s*(\)|,)?\s*(y|and)\s*[a-d]\b/i;
+function nodoOptTexts(q) {
+ return (q.type === 'match') ? (q.choices || []) : (q.opts || []);
+}
+// Evita, si se puede, el orden original (en relacionar suele ser el de las respuestas correctas)
+// y el mismo orden que la última vez que se abrió.
+function nodoBuildOptOrder(texts, prev, extraAvoid) {
+ const idx = texts.map((_, i) => i);
+ const pinned = idx.filter(i => NODO_PIN_LAST_RE.test(String(texts[i] == null ? '' : texts[i])));
+ const free = idx.filter(i => !pinned.includes(i));
+ const avoid = [free.join(',')];
+ if (Array.isArray(prev)) avoid.push(prev.filter(i => free.includes(i)).join(','));
+ if (Array.isArray(extraAvoid)) avoid.push(extraAvoid.filter(i => free.includes(i)).join(','));
+ let order = shuffleArray(free);
+ for (let t = 0; t < 12 && free.length >= 3 && avoid.includes(order.join(',')); t++) order = shuffleArray(free);
+ return order.concat(pinned);
+}
 function getOptionOrder(q) {
  const st = getState();
- if (!st.shuffleOpts) {
- return q.opts.map((_, i) => i);
- }
- if (!st.shuffledOptMaps[q.id]) {
- st.shuffledOptMaps[q.id] = shuffleArray(q.opts.map((_, i) => i));
+ const texts = nodoOptTexts(q);
+ if (!st.shuffledOptMaps || typeof st.shuffledOptMaps !== 'object') st.shuffledOptMaps = {};
+ const cur = st.shuffledOptMaps[q.id];
+ if (!Array.isArray(cur) || cur.length !== texts.length) {
+  // En relacionar: que el desplegable no salga en el mismo orden que las respuestas correctas de la izquierda
+  const answerOrder = (q.type === 'match' && Array.isArray(q.pairs)) ? q.pairs.map(p => texts.indexOf(p.ans)).filter(i => i >= 0) : null;
+  st.shuffledOptMaps[q.id] = nodoBuildOptOrder(texts, nodoPrevOrders[q.id], answerOrder);
+  nodoPrevOrders[q.id] = st.shuffledOptMaps[q.id];
  }
  return st.shuffledOptMaps[q.id];
+}
+// Al ABRIR una pregunta (no en cada repintado) se baraja de nuevo, salvo que ya tenga algo marcado
+// o esté corregida: entonces se mantiene el orden con el que se contestó.
+let nodoLastShownQ = null;
+const nodoPrevOrders = {};
+function nodoReshuffleOnOpen(q) {
+ if (!q) return;
+ const st = getState();
+ if (nodoLastShownQ === q.id) return;
+ nodoLastShownQ = q.id;
+ const a = st.answers ? st.answers[q.id] : undefined;
+ const hasAnswer = Array.isArray(a) && a.some(v => v !== '' && v !== null && v !== undefined);
+ const corrected = (st.mode === 'practice' && st.checked && st.checked[q.id]) || (st.mode === 'exam' && st.examSubmitted);
+ if (!hasAnswer && !corrected && st.shuffledOptMaps) delete st.shuffledOptMaps[q.id];
 }
 
 function resetFilters() {
