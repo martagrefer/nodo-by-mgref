@@ -24,6 +24,17 @@
             android:targetClass="com.mgref.nodo.MainActivity" />
     </shortcut>
     <shortcut
+        android:shortcutId="fails_exam"
+        android:enabled="true"
+        android:icon="@drawable/ic_notification"
+        android:shortcutShortLabel="@string/shortcut_fails_exam_short"
+        android:shortcutLongLabel="@string/shortcut_fails_exam_long">
+        <intent
+            android:action="com.mgref.nodo.ACTION_FAILS_EXAM"
+            android:targetPackage="com.mgref.nodo"
+            android:targetClass="com.mgref.nodo.MainActivity" />
+    </shortcut>
+    <shortcut
         android:shortcutId="exam50"
         android:enabled="true"
         android:icon="@drawable/ic_notification"

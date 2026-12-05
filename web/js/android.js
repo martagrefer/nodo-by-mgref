@@ -83,18 +83,20 @@ function apkRunAction(action) {
   if (action === 'plan') rvStartPlan();
   else if (action === 'fails') {
    if (getRecentFails(10).length) rvStartRecentFails(); else showToast('No tienes fallos pendientes 👏');
-  } else if (action === 'exam50') {
+  } else if (action === 'exam50' || action === 'failsexam') {
+   const failsExam = action === 'failsexam';
+   if (failsExam && !getRecentFails(1).length) { showToast('No tienes fallos guardados para repasar 👏'); return; }
    openSetupModal();
    document.querySelector('input[name="setup-mode"][value="exam"]').checked = true;
    toggleExamOptionsUI();
-   document.getElementById('setup-count').value = '50';
+   document.getElementById('setup-count').value = failsExam ? 'hist_wrong' : '50';
    toggleCustomRangeUI();
    if (!(parseInt(document.getElementById('setup-timer-mins').value, 10) > 0)) document.getElementById('setup-timer-mins').value = '60';
    const st = getState();
    if (st.mode === 'exam' && !st.examSubmitted) { showToast('Tienes un simulacro en curso: confírmalo en "Iniciar Sesión" si quieres empezar otro.'); return; }
    applySessionSetup();
    hideAppHome();
-   showToast('📝 Simulacro de 50 preguntas iniciado');
+   showToast(failsExam ? '🎯 Simulacro de repaso de fallos iniciado' : '📝 Simulacro de 50 preguntas iniciado');
   }
  } catch (e) { console.warn('apkRunAction', e); }
 }
