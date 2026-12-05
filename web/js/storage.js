@@ -241,7 +241,7 @@ function sanitizeSubjectProgress(sid, s, ss) {
   // Cuota de hoy del plan (fecha, preguntas hechas y objetivo)
   const dl = s.planner.daily;
   if (isObj(dl) && /^\d{4}-\d{2}-\d{2}$/.test(dl.date || '') && Number.isFinite(Number(dl.done)) && Number.isFinite(Number(dl.target))) {
-   pl.daily = { date: dl.date, done: Math.max(0, Math.floor(Number(dl.done))), target: Math.max(1, Math.floor(Number(dl.target))) };
+   pl.daily = { date: dl.date, done: Math.max(0, Math.floor(Number(dl.done))), target: Math.max(1, Math.floor(Number(dl.target))), ...(typeof dl.key === 'string' && dl.key.length <= 24 ? { key: dl.key } : {}) };
   }
   subject.planner = pl;
  }
