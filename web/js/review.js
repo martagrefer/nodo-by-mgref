@@ -46,6 +46,41 @@ function plWeekTopicIds(mods) {
  } catch (e) { return []; }
 }
 
+// ¿Se ha respondido esta pregunta hoy (cualquier resultado)?
+function rvAnsweredToday(id) {
+ const s = (getSubjProfile().questionStats || {})[id];
+ return !!(s && s.lastDate && srDayNum(s.lastDate) === srTodayNum());
+}
+// Tandas del plan de hoy ya completadas hoy (sale del historial: no hace falta guardar nada más)
+function rvPlanDoneToday() {
+ const h = getSubjProfile().attemptsHistory || [];
+ const t = srTodayNum();
+ let tandas = 0, preg = 0;
+ h.forEach(a => {
+  if (a && /^Plan de hoy/.test(a.label || '') && srDayNum(a.date) === t) {
+   tandas++;
+   preg += ((a.correct || 0) + (a.partial || 0) + (a.wrong || 0)) || a.total || 0;
+  }
+ });
+ return { tandas, preg };
+}
+// Línea de estado bajo el plan: lo hecho hoy y el avance real hacia «estudiado»
+function rvTodayStatusText(mods, plan, goal) {
+ const d = rvPlanDoneToday();
+ const parts = [];
+ if (d.preg) parts.push(`Completado hoy: ${d.preg} preg. en ${d.tandas} tanda${d.tandas > 1 ? 's' : ''}` + (plan && plan.length ? ` · Siguiente bloque sugerido: ${plan.map(m => reviewModuleTag(m.module)).join(' + ')}` : ''));
+ const ok2 = mods.reduce((a, m) => a + plMastered(m), 0);
+ const tot = mods.reduce((a, m) => a + m.total, 0);
+ const good = mods.filter(m => m.pct !== null && m.pct >= goal).length;
+ if (tot && (ok2 || good)) parts.push(`Preguntas con ${PLAN_AUTO_HITS} aciertos en días distintos: ${ok2}/${tot}` + (good ? ` · ${good} tema${good > 1 ? 's' : ''} por encima del ${goal} %` : ''));
+ return parts.join('. ');
+}
+
+function rvStatusP(mods, plan, goal) {
+ const t = rvTodayStatusText(mods, plan, goal);
+ return t ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(t)}</p>` : '';
+}
+
 function computeTodayPlan(mods, goal) {
  const now = Date.now();
  const sp = getSubjProfile();
@@ -60,27 +95,32 @@ function computeTodayPlan(mods, goal) {
   const spacing = m.lastTs ? Math.min(3, Math.log2(1 + days)) : 0;
   const weak = m.pct !== null && m.pct < goal ? (goal - m.pct) / 10 : 0;
   const inWeek = weekIds.includes(String(m.module));
+  // Una fallada o trampa que ya se ha preguntado hoy no vuelve a entrar en el plan de hoy (vuelve mañana):
+  // así una parcial o una trampa no mantiene al tema en bucle el mismo día.
+  const failIdsOpen = m.failIds.filter(id => !rvAnsweredToday(id));
+  const trapIdsOpen = m.trapIds.filter(id => !rvAnsweredToday(id));
+  const fOpen = failIdsOpen.length, tOpen = trapIdsOpen.length;
   // Cuanto menos queda para el examen, más pesa empezar lo que no se ha visto y rematar los temas
   // a punto de cerrarse (los que ya tienen casi todas las preguntas con 2 aciertos y algo que tocar hoy).
   const urg = daysLeft === null ? 1.3 : 1 + Math.max(0, Math.min(14, 14 - daysLeft)) / 14;
   const missing = Math.max(0, m.total - plMastered(m));
-  const canAdvance = m.fails > 0 || m.unseen > 0 || pend > 0;
+  const canAdvance = fOpen > 0 || m.unseen > 0 || pend > 0;
   const nearClose = !(st && !st.off) && canAdvance && missing > 0 && missing <= 3;
   const closeBonus = nearClose ? (4 - missing) * 1.5 * urg : 0;
-  const score = m.fails * 3 + m.traps * 2 + weak + spacing + Math.min(3, m.unseen * 0.5) * (daysLeft !== null && daysLeft <= 7 ? urg : 1) + Math.min(2, pend * 0.3) + (inWeek ? PLAN_WEEK_BONUS : 0) + closeBonus;
+  const score = fOpen * 3 + tOpen * 2 + weak + spacing + Math.min(3, m.unseen * 0.5) * (daysLeft !== null && daysLeft <= 7 ? urg : 1) + Math.min(2, pend * 0.3) + (inWeek ? PLAN_WEEK_BONUS : 0) + closeBonus;
   const reasons = [];
   if (inWeek) reasons.push('toca esta semana');
   if (nearClose) reasons.push(missing === 1 ? 'te falta 1 pregunta para darlo por estudiado' : `te faltan ${missing} preguntas para darlo por estudiado`);
-  if (m.fails) reasons.push(`${m.fails} fallo(s) por dominar`);
+  if (fOpen) reasons.push(`${fOpen} fallo(s) por dominar`);
   if (m.pct !== null && m.pct < goal) reasons.push(`${formatPctEs(m.pct)} de acierto (último intento)`);
-  if (m.traps) reasons.push(`${m.traps} trampa(s)`);
+  if (tOpen) reasons.push(`${tOpen} trampa(s)`);
   if (m.lastTs && days >= 3) reasons.push(`sin repasar desde hace ${Math.floor(days)} días`);
   if (m.unseen) reasons.push(`${m.unseen} sin ver`);
   if (pend) reasons.push(`${pend} por consolidar hoy`);
   // Solo entra un tema con algo que repasar de verdad: el espaciado, el % bajo o el bonus de «Esta semana»
   // solos no bastan (si no, con todo dominado el plan arrancaba preguntas ya acertadas).
-  const actionable = m.fails > 0 || m.traps > 0 || m.unseen > 0 || pend > 0;
-  return { ...m, score: actionable ? score : 0, reasons, inWeek };
+  const actionable = fOpen > 0 || tOpen > 0 || m.unseen > 0 || pend > 0;
+  return { ...m, failIds: failIdsOpen, trapIds: trapIdsOpen, score: actionable ? score : 0, reasons, inWeek };
  }).filter(m => m.score > 0).sort((a, b) => b.score - a.score);
  return scored.slice(0, 2);
 }
@@ -232,8 +272,8 @@ function renderReviewPanel() {
  const plan = computeTodayPlan(mods, goal);
  const planHtml = plan.length
   ? `<ul class="space-y-1.5 my-2">${plan.map(m => `<li class="text-xs sm:text-sm"><strong class="font-mono text-indigo-700 dark:text-indigo-300">${reviewModuleTag(m.module)}</strong> ${escapeHtml(m.name)} <span class="text-slate-500 dark:text-slate-400">— ${escapeHtml(m.reasons.join(' · '))}</span></li>`).join('')}</ul>
-     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Empezar el plan de hoy</button><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>`
-  : `<p class="text-xs text-slate-600 dark:text-slate-300 my-1">🎉 No hay nada pendiente: todos los temas están por encima de tu objetivo (${goal}%).${srNextDueText(mods) ? ' ' + escapeHtml(srNextDueText(mods)) : ''}</p>`;
+     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Empezar el plan de hoy</button><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>${rvStatusP(mods, plan, goal)}`
+  : `<p class="text-xs text-slate-600 dark:text-slate-300 my-1">🎉 ${rvPlanDoneToday().preg ? '¡Plan de hoy al día!' : 'No hay nada pendiente: todos los temas están por encima de tu objetivo (' + goal + '%).'}${srNextDueText(mods) ? ' ' + escapeHtml(srNextDueText(mods)) : ''}</p>${rvStatusP(mods, plan, goal)}`;
 
  // --- Semáforo ---
  const weak = mods.filter(m => m.evaluated > 0 && (m.fails > 0 || m.pct < goal))
