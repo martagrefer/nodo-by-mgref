@@ -394,10 +394,43 @@ function plToggle(m, on) {
  plRefresh();
 }
 function plSetDate(v) {
+ // Una fecha tecleada a mano se salta el `min` del calendario: se valida aquí (hoy sí vale).
+ if (v && plParse(v) && v < getTodayDateStr()) {
+  const i = document.getElementById('pl-date-in');
+  const e = document.getElementById('pl-date-err');
+  if (i) i.setCustomValidity('Fecha pasada');
+  if (e) { e.textContent = 'Esa fecha ya pasó. Elige hoy o un día futuro.'; e.classList.remove('hidden'); }
+  return; // no se guarda; al salir del campo se restaura la fecha anterior (plDateBlur)
+ }
  const pl = plGet();
  pl.examDate = plParse(v) ? v : '';
  plRefresh();
 }
+function plDateBlur() {
+ const e = document.getElementById('pl-date-err');
+ if (e && !e.classList.contains('hidden')) renderPlanner();
+}
+// Si la app se queda abierta pasada la medianoche, el plan y «Esta semana» se recalculan
+// al cambiar el día (al volver a la app o por el reloj), no solo al reabrirla.
+let plLastDay = getTodayDateStr();
+function plCheckDayChange() {
+ const t = getTodayDateStr();
+ if (t === plLastDay) return false;
+ plLastDay = t;
+ try {
+  plAutoSync();
+  const pm = document.getElementById('planner-modal');
+  const typing = document.activeElement && document.activeElement.id === 'pl-date-in';
+  if (pm && !pm.classList.contains('hidden') && !typing) renderPlanner();
+  if (isAppHomeOpen()) renderAppHome();
+  if (document.getElementById('prof-review')) renderReviewPanel();
+ } catch (e) { /* refrescar el día nunca debe romper la app */ }
+ return true;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) plCheckDayChange(); });
+window.addEventListener('focus', plCheckDayChange);
+window.addEventListener('pageshow', plCheckDayChange);
+setInterval(plCheckDayChange, 30000);
 function plPickDate() {
  const i = document.getElementById('pl-date-in');
  if (!i) return;
@@ -485,9 +518,10 @@ function renderPlanner() {
   <section class="pl-sec">
    <h4>📅 Fecha del examen</h4>
    <div class="pl-date">
-    <input type="date" id="pl-date-in" value="${escapeHtml(pl.examDate || '')}" min="${getTodayDateStr()}" onchange="plSetDate(this.value)" aria-label="Fecha del examen"${pl.examDate ? '' : ' style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"'}>
+    <input type="date" id="pl-date-in" value="${escapeHtml(pl.examDate || '')}" min="${getTodayDateStr()}" onchange="plSetDate(this.value)" onblur="plDateBlur()" aria-label="Fecha del examen"${pl.examDate ? '' : ' style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"'}>
     ${pl.examDate ? '' : '<button type="button" class="pl-btn is-primary" onclick="plPickDate()">📅 Elegir fecha</button>'}
     <span class="pl-count">${escapeHtml(plCountText(d))}</span>
+    <span id="pl-date-err" class="pl-date-err hidden" role="alert"></span>
     ${pl.examDate ? '<button type="button" class="pl-btn" onclick="plSetDate(\'\')">Quitar fecha</button>' : ''}
    </div>
   </section>
