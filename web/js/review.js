@@ -64,18 +64,50 @@ function rvPlanDoneToday() {
  });
  return { tandas, preg };
 }
-// Línea de estado bajo el plan: lo hecho hoy y el avance real hacia «estudiado»
-function rvTodayStatusText(mods, plan, goal) {
+// Cuota diaria: preguntas del plan que tocan hoy repartidas hasta el examen (o 10 = una tanda sin fecha)
+function rvDailyTarget() {
+ try {
+  const sch = plSchedule(plGet(), computeModuleReview());
+  const wk = sch.weeks && sch.weeks[0];
+  const n = wk && wk.perDay ? wk.perDay : 10;
+  return Math.max(10, Math.min(PLAN_MAX_DAILY, n));
+ } catch (e) { return 10; }
+}
+function rvDailyState() {
  const d = rvPlanDoneToday();
- const parts = [];
- if (d.preg) parts.push(`Completado hoy: ${d.preg} preg. en ${d.tandas} tanda${d.tandas > 1 ? 's' : ''}` + (plan && plan.length ? ` · Siguiente bloque sugerido: ${plan.map(m => reviewModuleTag(m.module)).join(' + ')}` : ''));
- const ok2 = mods.reduce((a, m) => a + plMastered(m), 0);
+ const target = rvDailyTarget();
+ return { done: d.preg, tandas: d.tandas, target, met: d.preg >= target };
+}
+// Se guarda en sp.planner.daily al terminar una tanda del plan (la fuente de verdad sigue siendo el historial)
+function rvPlanDailySave() {
+ try {
+  const ds = rvDailyState();
+  plGet().daily = { date: getTodayDateStr(), done: ds.done, target: ds.target };
+  saveState();
+ } catch (e) { /* no crítico */ }
+}
+const _plBaseLogAttempt = logAttemptToHistory;
+logAttemptToHistory = function(isExamMode) {
+ const entry = _plBaseLogAttempt.apply(this, arguments);
+ try { if (entry && /^Plan de hoy/.test(entry.label || '')) rvPlanDailySave(); } catch (e) { /* no crítico */ }
+ return entry;
+};
+// Avance del plan: lo hecho hoy y el avance real hacia «estudiado»
+function rvProgressCountsText(mods, goal) {
  const tot = mods.reduce((a, m) => a + m.total, 0);
+ const seen = mods.reduce((a, m) => a + m.evaluated, 0);
+ const ok2 = mods.reduce((a, m) => a + plMastered(m), 0);
  const good = mods.filter(m => m.pct !== null && m.pct >= goal).length;
- if (tot && (ok2 || good)) parts.push(`Preguntas con ${PLAN_AUTO_HITS} aciertos en días distintos: ${ok2}/${tot}` + (good ? ` · ${good} tema${good > 1 ? 's' : ''} por encima del ${goal} %` : ''));
+ return tot ? `${seen}/${tot} preguntas vistas · ${ok2} consolidadas ×${PLAN_AUTO_HITS}` + (good ? ` · ${good} tema${good > 1 ? 's' : ''} por encima del ${goal} %` : '') : '';
+}
+function rvTodayStatusText(mods, plan, goal) {
+ const ds = rvDailyState();
+ const parts = [];
+ if (ds.done) parts.push(`Hoy: ${ds.done}/${ds.target} preg. completadas` + (ds.met ? ' · ¡Objetivo diario cumplido!' : '') + (plan && plan.length ? ` · Siguiente bloque sugerido: ${plan.map(m => reviewModuleTag(m.module)).join(' + ')}` : ''));
+ const c = rvProgressCountsText(mods, goal);
+ if (c) parts.push(c);
  return parts.join('. ');
 }
-
 function rvStatusP(mods, plan, goal) {
  const t = rvTodayStatusText(mods, plan, goal);
  return t ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(t)}</p>` : '';
@@ -272,7 +304,7 @@ function renderReviewPanel() {
  const plan = computeTodayPlan(mods, goal);
  const planHtml = plan.length
   ? `<ul class="space-y-1.5 my-2">${plan.map(m => `<li class="text-xs sm:text-sm"><strong class="font-mono text-indigo-700 dark:text-indigo-300">${reviewModuleTag(m.module)}</strong> ${escapeHtml(m.name)} <span class="text-slate-500 dark:text-slate-400">— ${escapeHtml(m.reasons.join(' · '))}</span></li>`).join('')}</ul>
-     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Empezar el plan de hoy</button><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>${rvStatusP(mods, plan, goal)}`
+     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl ${rvDailyState().met ? 'bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100' : 'bg-indigo-600 hover:bg-indigo-500 text-white'} text-xs font-bold shadow-sm transition">${rvDailyState().met ? '➕ Hacer bloque extra de hoy' : '▶ Empezar el plan de hoy'}</button><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>${rvStatusP(mods, plan, goal)}`
   : `<p class="text-xs text-slate-600 dark:text-slate-300 my-1">🎉 ${rvPlanDoneToday().preg ? '¡Plan de hoy al día!' : 'No hay nada pendiente: todos los temas están por encima de tu objetivo (' + goal + '%).'}${srNextDueText(mods) ? ' ' + escapeHtml(srNextDueText(mods)) : ''}</p>${rvStatusP(mods, plan, goal)}`;
 
  // --- Semáforo ---
@@ -635,6 +667,8 @@ function renderPlanner() {
    <h4>✅ ${unit === 'tema' ? 'Temas' : 'Módulos'} estudiados <small>${done}/${mods.length}</small></h4>
    <div class="pl-bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${mods.length}"><span style="width:${mods.length ? (done / mods.length * 100) : 0}%"></span></div>
    <p class="pl-note" style="margin:4px 0 10px">Márcalos a mano o deja que se marquen solos: cuando en prácticas y simulacros has acertado <b>todas</b> las preguntas de un ${unit} ${PLAN_AUTO_HITS} veces seguidas. La etiqueta muestra cuántas llevas (p. ej. 5/8 ×2; debajo, +2 ×1 son las acertadas solo una vez). El plan de hoy te las vuelve a preguntar en días distintos (la fallada, ese mismo día; tras el primer acierto, al día siguiente) hasta que lleven ${PLAN_AUTO_HITS} aciertos seguidos; si fallas una, empieza de cero.</p>
+   <p class="pl-note" style="margin:0 0 10px"><b>Marcar / desmarcar:</b> marcar a mano un ${unit} lo da por estudiado y el plan de hoy solo le pide fallos y preguntas nuevas. Desmarcarlo lo devuelve al plan completo y no se vuelve a marcar solo hasta que respondas preguntas suyas nuevas. Lo que acabas de responder no vuelve en la siguiente tanda del mismo día: las falladas vuelven mañana y las acertadas, cuando les toque su repaso.</p>
+   <p class="pl-note" style="margin:0 0 10px"><b>Progreso:</b> ${escapeHtml(rvProgressCountsText(mods, getUserProfile().targetScore || 75))}</p>
    <div class="pl-topics">${topicsHtml}</div>
   </section>`;
  restoreScroll();
@@ -648,11 +682,13 @@ function plannerHomeCardHtml() {
  const done = mods.filter(r => plIsStudied(pl, r.module)).length;
  const sch = plSchedule(pl, mods);
  const d = sch.days;
+ const ds0 = rvDailyState();
  let daysBox, title, sub;
  if (d === null) {
   daysBox = `<span class="home-sched-days is-none" aria-hidden="true">${ni('calendar')}</span>`;
   title = 'Planifica tu examen';
   sub = `Pon la fecha y te reparto los temas por semanas · ${done}/${total} estudiados`;
+  if (ds0.done) sub += ` · Hoy ${ds0.done}/${ds0.target}${ds0.met ? ' ✓' : ''}`;
  } else if (d < 0) {
   daysBox = `<span class="home-sched-days is-none" aria-hidden="true">${ni('flag')}</span>`;
   title = 'Examen pasado';
@@ -663,6 +699,7 @@ function plannerHomeCardHtml() {
   const wk = sch.weeks[0];
   sub = `${done}/${total} estudiados` + (d === 0 ? ' · ¡Mucha suerte!'
    : (wk && wk.topics.length ? ` · Esta semana: ${wk.topics.slice(0, 4).map(r => reviewModuleTag(r.module)).join(', ')}${wk.topics.length > 4 ? ` (+${wk.topics.length - 4})` : ''} · ${wk.heavy ? '⚠️ ' : ''}≈${wk.perDay} preg./día` : ' · Toca repasar con simulacros'));
+  if (ds0.done && d > 0) sub += ` · Hoy ${ds0.done}/${ds0.target}${ds0.met ? ' ✓' : ''}`;
  }
  return `<button type="button" class="home-sched" onclick="appHomeGo('planner')">
    ${daysBox}

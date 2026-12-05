@@ -107,7 +107,7 @@ function renderAppHome() {
       <span class="home-plan-meta">${pctChip}${extraChip}<span class="home-plan-go" aria-hidden="true">${ni('arrowR')}</span></span>
      </button>`;
     }).join('')}</div>
-    <div class="home-plan-actions"><button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('plan')">${ni('play')} Empezar el plan</button></div><p class="home-plan-note" style="margin:8px 0 0;font-size:.8rem;line-height:1.4;opacity:.75">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>${statusNote}`
+    <div class="home-plan-actions">${rvDailyState().met ? `<button type="button" class="home-btn" onclick="appHomeGo('plan')">➕ Hacer bloque extra de hoy</button>` : `<button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('plan')">${ni('play')} Empezar el plan</button>`}</div><p class="home-plan-note" style="margin:8px 0 0;font-size:.8rem;line-height:1.4;opacity:.75">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>${statusNote}`
   : `<div class="home-plan-text">${doneToday.preg ? '¡Plan de hoy al día!' : '¡Todo al día! Todos tus temas están por encima de tu objetivo (' + goal + '%).'}${typeof srNextDueText === 'function' && srNextDueText() ? ' ' + escapeHtml(srNextDueText()) : ''}</div>
     <div class="home-plan-actions"><button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('quickexam')">${ni('zap')} Simulacro rápido (25 preg.)</button><button type="button" class="home-btn" onclick="appHomeGo('practice')">Hacer bloque extra</button></div>${statusNote}`;
 
