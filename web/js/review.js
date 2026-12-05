@@ -61,7 +61,10 @@ function computeTodayPlan(mods, goal) {
   if (m.lastTs && days >= 3) reasons.push(`sin repasar desde hace ${Math.floor(days)} días`);
   if (m.unseen) reasons.push(`${m.unseen} sin ver`);
   if (pend) reasons.push(`${pend} por consolidar`);
-  return { ...m, score, reasons, inWeek };
+  // Solo entra un tema con algo que repasar de verdad: el espaciado, el % bajo o el bonus de «Esta semana»
+  // solos no bastan (si no, con todo dominado el plan arrancaba preguntas ya acertadas).
+  const actionable = m.fails > 0 || m.traps > 0 || m.unseen > 0 || pend > 0;
+  return { ...m, score: actionable ? score : 0, reasons, inWeek };
  }).filter(m => m.score > 0).sort((a, b) => b.score - a.score);
  return scored.slice(0, 2);
 }
