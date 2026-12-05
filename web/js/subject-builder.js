@@ -1098,12 +1098,20 @@ function sbSyncSelects() {
   const sel = id && document.getElementById(id);
   if (!sel) return;
   sel.querySelectorAll('option[data-custom]').forEach(o => { if (!SUBJECTS_DB[o.value]) o.remove(); });
-  Object.values(SUBJECTS_DB).filter(s => s.custom).forEach(s => {
-   if (sel.querySelector(`option[value="${s.id}"]`)) return;
+  // Asignaturas propias y paquetes .zip (custom o pack): se crean o se actualiza su nombre si se reimportan
+  Object.values(SUBJECTS_DB).filter(s => s.custom || s.pack).forEach(s => {
+   const label = `${s.icon} ${s.shortName}`;
+   const ex = sel.querySelector(`option[value="${s.id}"]`);
+   if (ex) { if (ex.dataset.custom) ex.textContent = label; return; }
    const o = document.createElement('option');
-   o.value = s.id; o.dataset.custom = '1'; o.textContent = `${s.icon} ${s.shortName}`;
+   o.value = s.id; o.dataset.custom = '1'; o.textContent = label;
    sel.appendChild(o);
   });
+  // «Ocultar asignaturas de prueba»: se ocultan las integradas en estos desplegables
+  const hide = typeof nodoHideDemoOn === 'function' && nodoHideDemoOn();
+  sel.querySelectorAll('option').forEach(o => { const s = SUBJECTS_DB[o.value]; const demo = !o.dataset.custom && typeof nodoIsDemoSubject === 'function' && nodoIsDemoSubject(s); o.hidden = hide && demo; o.disabled = hide && demo; });
+  const cur = sel.selectedOptions[0];
+  if (cur && cur.disabled) { const ok = Array.from(sel.options).find(o => !o.disabled); if (ok) sel.value = ok.value; }
  });
 }
 function sbInit() { sbEnsureStyles(); sbSyncSelects(); }
