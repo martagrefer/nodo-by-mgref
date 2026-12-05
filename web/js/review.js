@@ -30,25 +30,38 @@ function reviewModuleTag(m) {
  return (getCurrentSubjectConfig().id === 'aso' ? 'T' : 'M') + m;
 }
 
+// Con fecha de examen, los temas sin estudiar de «Esta semana» (planificador) puntúan más que el resto
+const PLAN_WEEK_BONUS = 4;
+function plWeekTopicIds(mods) {
+ try {
+  const pl = plGet();
+  const sch = plSchedule(pl, plSortMods(mods));
+  return sch.weeks.length ? sch.weeks[0].topics.map(r => String(r.module)) : [];
+ } catch (e) { return []; }
+}
+
 function computeTodayPlan(mods, goal) {
  const now = Date.now();
  const sp = getSubjProfile();
  const studied = (sp.planner && sp.planner.studied) || {};
+ const weekIds = plWeekTopicIds(mods);
  const scored = mods.map(m => {
   const st = studied[m.module];
   const pend = st && !st.off ? 0 : (m.pendingIds || []).length;
   const days = m.lastTs ? (now - m.lastTs) / 86400000 : 0;
   const spacing = m.lastTs ? Math.min(3, Math.log2(1 + days)) : 0;
   const weak = m.pct !== null && m.pct < goal ? (goal - m.pct) / 10 : 0;
-  const score = m.fails * 3 + m.traps * 2 + weak + spacing + Math.min(3, m.unseen * 0.5) + Math.min(2, pend * 0.3);
+  const inWeek = weekIds.includes(String(m.module));
+  const score = m.fails * 3 + m.traps * 2 + weak + spacing + Math.min(3, m.unseen * 0.5) + Math.min(2, pend * 0.3) + (inWeek ? PLAN_WEEK_BONUS : 0);
   const reasons = [];
+  if (inWeek) reasons.push('toca esta semana');
   if (m.fails) reasons.push(`${m.fails} fallo(s) por dominar`);
   if (m.pct !== null && m.pct < goal) reasons.push(`${formatPctEs(m.pct)} de acierto (último intento)`);
   if (m.traps) reasons.push(`${m.traps} trampa(s)`);
   if (m.lastTs && days >= 3) reasons.push(`sin repasar desde hace ${Math.floor(days)} días`);
   if (m.unseen) reasons.push(`${m.unseen} sin ver`);
   if (pend) reasons.push(`${pend} por consolidar`);
-  return { ...m, score, reasons };
+  return { ...m, score, reasons, inWeek };
  }).filter(m => m.score > 0).sort((a, b) => b.score - a.score);
  return scored.slice(0, 2);
 }
@@ -118,8 +131,10 @@ function rvStartPlan() {
 
 // Aviso bajo «Empezar el plan»: qué incluye el plan de hoy
 function rvPlanStudiedNoteText(n) {
- const k = typeof n === 'number' ? n : computeTodayPlan(computeModuleReview(), getUserProfile().targetScore || 75).length;
- return `${k === 1 ? 'Tu tema más urgente' : `Tus ${k} temas más urgentes`}. En los ya estudiados, solo fallos y preguntas nuevas.`;
+ const plan = computeTodayPlan(computeModuleReview(), getUserProfile().targetScore || 75);
+ const k = typeof n === 'number' ? n : plan.length;
+ const head = plan.some(m => m.inWeek) ? 'Prioriza los temas de esta semana y tus fallos más pesados' : (k === 1 ? 'Tu tema más urgente' : `Tus ${k} temas más urgentes`);
+ return `${head}. En los ya estudiados, solo fallos y preguntas nuevas.`;
 }
 
 function getRecentFails(limit = 10) {
