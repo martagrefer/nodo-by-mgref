@@ -212,6 +212,7 @@ function seRender() {
     <input class="se-in" type="search" placeholder="Buscar en las preguntas…" value="${escapeHtml(seState.search)}" oninput="seState.search=this.value; seRenderList();" aria-label="Buscar preguntas">
    </div>
    ${s.questions.some(q => q.fromNotesAt) ? `<div class="se-tools" style="margin:8px 0">
+    <button type="button" class="nt-btn" onclick="seCleanGenerated('dup')">🧹 Quitar duplicadas (${seDuplicateGenerated(s).length})</button>
     <button type="button" class="nt-btn" onclick="seCleanGenerated('cut')">🧹 Quitar generadas cortadas (${s.questions.filter(q => q.fromNotesAt && sbQuestionLooksCut(q)).length})</button>
     <button type="button" class="nt-btn nt-btn-danger" onclick="seCleanGenerated('all')">🗑️ Quitar todas las generadas (${s.questions.filter(q => q.fromNotesAt).length})</button>
    </div>` : ''}
@@ -900,14 +901,28 @@ function seResetQuestionProgress(sid, ids, removed) {
 // Origen de una pregunta: banco original, importada con IA o generada desde «Mis apuntes»
 function seOrigin(q) { return q.fromNotesAt ? 'notes' : q.fromAiAt ? 'ai' : 'orig'; }
 
+// Generadas desde apuntes que repiten otra pregunta (mismo enunciado) ya presente antes en el banco; se conserva la primera
+function seDuplicateGenerated(s) {
+ const key = q => {
+  const t = sbNorm(seStripNum(q.q));
+  return q.type === 'single' || !q.type ? t : t + '|' + sbNorm(String(q.exp || '')).slice(0, 120);
+ };
+ const seen = new Set(), dups = [];
+ (s.questions || []).forEach(q => {
+  const k = key(q);
+  if (seen.has(k)) { if (q.fromNotesAt) dups.push(q); } else seen.add(k);
+ });
+ return dups;
+}
+
 // Quita en bloque las preguntas generadas desde apuntes (solo esas: nunca el banco original ni las de IA)
 async function seCleanGenerated(mode) {
  const s = seSubject();
  if (!s) return;
- const gone = s.questions.filter(q => q.fromNotesAt && (mode === 'all' || sbQuestionLooksCut(q)));
+ const gone = mode === 'dup' ? seDuplicateGenerated(s) : s.questions.filter(q => q.fromNotesAt && (mode === 'all' || sbQuestionLooksCut(q)));
  if (!gone.length) { showToast('No hay preguntas que quitar'); return; }
  if (gone.length >= s.questions.length) { showToast('⚠️ La asignatura tiene que conservar al menos una pregunta.', 5000); return; }
- const ok = await showConfirmDialog({ title: mode === 'all' ? `¿Quitar las ${gone.length} preguntas generadas desde apuntes?` : `¿Quitar ${gone.length} pregunta${gone.length === 1 ? '' : 's'} cortada${gone.length === 1 ? '' : 's'}?`,
+ const ok = await showConfirmDialog({ title: mode === 'all' ? `¿Quitar las ${gone.length} preguntas generadas desde apuntes?` : mode === 'dup' ? `¿Quitar ${gone.length} pregunta${gone.length === 1 ? '' : 's'} duplicada${gone.length === 1 ? '' : 's'}? Se conserva la primera de cada una.` : `¿Quitar ${gone.length} pregunta${gone.length === 1 ? '' : 's'} cortada${gone.length === 1 ? '' : 's'}?`,
   message: `Se quitan de la asignatura junto con su progreso, sus notas y sus marcas. Tu banco original y las preguntas importadas con IA no se tocan. No se puede deshacer.`, confirmText: 'Quitar' });
  if (!ok) return;
  const ids = new Set(gone.map(q => q.id));
