@@ -35,8 +35,11 @@ Nodo trae tres asignaturas **de prueba** para que se vea cómo queda una asignat
 - Actualizaciones desde la propia app (lee la última Release de este repositorio).
 - **Nueva asignatura desde tus apuntes:** sube uno o varios `.docx` o `.pdf` y Nodo crea la asignatura con sus módulos
   (según los títulos del documento), los apuntes de cada módulo, chuletas y preguntas generadas sin conexión
-  (definiciones, siglas, emparejar y selección múltiple). Todo se queda en el dispositivo y se puede eliminar desde Inicio.
+  (definiciones, siglas, listas «¿Cuál NO…?», ventajas e inconvenientes, datos con números, emparejar y selección múltiple).
+  Todo se queda en el dispositivo y se puede eliminar desde Inicio. Con «Ver un ejemplo» se ve cómo se crea una asignatura con unos apuntes de muestra, sin guardar nada.
   Se puede editar (nombre, icono, módulos y cada pregunta) y marcar preguntas «🔧 Para editar» mientras estudias.
+- **Preguntas con tu IA** (Ajustes de la asignatura): Nodo prepara las instrucciones para la IA que uses (asignatura, módulos, formato JSON y,
+  si quieres, tus apuntes); pegas su respuesta o el archivo y Nodo revisa las preguntas antes de añadirlas. Nodo no se conecta a ninguna IA.
 - La lectura de PDF usa [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0, licencia en `app/src/main/assets/pdfjs/LICENSE.txt`).
 
 ## Descargar

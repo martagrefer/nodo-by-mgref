@@ -2172,6 +2172,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
  <div class="p-4 rounded-2xl bg-gradient-to-r from-cyan-500/10 to-indigo-500/10 border border-cyan-500/30">
  <p class="font-semibold text-slate-900 dark:text-white mb-1">👋 ¡Bienvenido/a a Nodo, tu app para estudiar cualquier asignatura con tus propios apuntes!</p>
  <p class="text-xs text-slate-600 dark:text-slate-300">Esta herramienta funciona 100% en tu navegador sin necesidad de conexión ni servidores externos. Todo tu progreso se guarda automáticamente en local en tu dispositivo.</p>
+ <button type="button" onclick="sbStartDemo(false)" class="mt-2 px-3 py-1.5 rounded-xl text-xs font-bold border border-cyan-500/50 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/10 transition">Ver cómo se crea una asignatura (1 minuto)</button>
  </div>
 
  <!-- v2.10: Planificación y paletas -->
@@ -2298,6 +2299,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
  </div>
  <h4 id="tour-title" class="text-base font-extrabold text-slate-900 dark:text-white mb-1.5"></h4>
  <p id="tour-desc" class="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300 mb-4"></p>
+ <button id="tour-demo-btn" type="button" onclick="sbStartDemo(true)" class="hidden w-full mb-4 px-3.5 py-2 rounded-xl text-xs font-bold border border-cyan-500/50 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/10 transition">Ver cómo se crea una asignatura (1 minuto)</button>
  <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
  <button id="tour-btn-prev" onclick="prevTourStep()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition">
  ← Anterior
@@ -5837,6 +5839,8 @@ function renderTourStep() {
  document.getElementById('tour-step-badge').textContent = `Paso ${currentTourStep + 1} de ${TOUR_STEPS.length}`;
  document.getElementById('tour-title').textContent = step.title;
  document.getElementById('tour-desc').textContent = step.desc;
+ const demoBtn = document.getElementById('tour-demo-btn');
+ if (demoBtn) demoBtn.classList.toggle('hidden', currentTourStep !== 0);
 
  const prevBtn = document.getElementById('tour-btn-prev');
  const nextBtn = document.getElementById('tour-btn-next');
@@ -9661,6 +9665,7 @@ function sbExtractDefs(items, modNum) {
   if (/^(en|para|por|con|si|cuando|como|seg[uú]n|aunque|pero|porque|es|son|esto|esta|este|eso|aqu[ií]|as[ií]|antes|despu[eé]s|ahora|tambi[eé]n|adem[aá]s)\b/i.test(term)) continue;
   if (/\s(es|son|era|eran|tiene|tienen)\s/i.test(` ${term} `)) continue;
   if (words <= 3 && /^(tipos?|ejemplos?|usos?|caracteristicas?|ventajas?|desventajas?|funcion(es)?|partes|niveles|pasos|herramientas)\b/.test(nt)) continue;
+  if (words <= 7 && /^(?:principales\s+)?(tipos|ventajas|desventajas|inconvenientes|elementos|partes|clases|niveles|pasos|fases)\s+(de|del|que)\b/.test(nt)) continue;
   if (desc.length < 25 || desc.split(/\s+/).length < 4) continue;
   defs.push({ term, desc, norm: nt, module: modNum, topic });
  }
@@ -9744,6 +9749,120 @@ function sbAnalyze(files) {
  return { modules, intro, defs, acrs, questions };
 }
 
+// Listas de los apuntes: «Tipos de RAID:» + viñetas, o «Tipos de RAID: RAID 0, RAID 1 y RAID 5.»
+function sbListItemText(t) {
+ t = sbStripLead(String(t || '')).replace(/\s+/g, ' ').trim();
+ const m = t.match(/^([^:]{2,60}):\s+\S/);
+ if (m) t = m[1];
+ return t.replace(/[.;,]+$/, '').trim();
+}
+function sbListOk(items) {
+ if (items.length < 3 || items.length > 8) return false;
+ const bal = x => (x.match(/\(/g) || []).length === (x.match(/\)/g) || []).length;
+ if (!items.every(bal)) return false;
+ // Etiquetas sueltas («Uso», «Características»…) no son una lista de cosas
+ if (items.filter(x => SB_GENERIC.has(sbNorm(x)) || (typeof glTermQuality === 'function' && glTermQuality(x) === 'label' && x.split(/\s+/).length === 1)).length >= 2) return false;
+ if (!items.every(x => x.length >= 2 && x.length <= 60 && x.split(/\s+/).length <= 7 && /[A-Za-zÁÉÍÓÚÑáéíóúñ0-9]/.test(x))) return false;
+ return new Set(items.map(sbNorm)).size === items.length;
+}
+function sbExtractLists(items, modNum) {
+ const lists = [];
+ let topic = '';
+ for (let i = 0; i < items.length; i++) {
+  const it = items[i];
+  if (it.heading) { topic = sbNiceCase(sbStripNum(it.text) || it.text); continue; }
+  const text = sbStripLead(it.text).replace(/\s+/g, ' ').trim();
+  // Cabecera acabada en «:» y sus viñetas
+  if (/^[^:]{3,80}:$/.test(text)) {
+   const kids = [];
+   let lvl = null;
+   for (let j = i + 1; j < items.length; j++) {
+    const n = items[j];
+    if (n.heading || !n.li) break;
+    if (it.li && n.level <= it.level) break;
+    if (lvl === null) lvl = n.level;
+    if (n.level < lvl) break;
+    if (n.level === lvl) kids.push(n.text);
+   }
+   // Si casi todas las viñetas son «Etiqueta: explicación», son apartados de un concepto, no una lista
+   const nDef = kids.filter(k => /^[^:]{2,60}:\s+\S/.test(sbStripLead(k))).length;
+   if (nDef && nDef >= kids.length / 2) continue;
+   for (let k = 0; k < kids.length; k++) kids[k] = sbListItemText(kids[k]);
+   if (sbListOk(kids)) lists.push({ label: text.slice(0, -1).trim(), items: kids, module: modNum, topic });
+   continue;
+  }
+  // En línea: «Etiqueta: a, b, c y d.»
+  const m = text.match(/^([^:]{3,60}):\s+(.+?)\.?$/);
+  if (m && /,/.test(m[2])) {
+   // Comas fuera de paréntesis
+   let depth = 0, cur = '';
+   const raw = [];
+   for (const ch of m[2]) { if (ch === '(') depth++; if (ch === ')') depth = Math.max(0, depth - 1); if (ch === ',' && !depth) { raw.push(cur); cur = ''; } else cur += ch; }
+   raw.push(cur);
+   const last = raw.pop() || '';
+   const parts = [...raw, ...last.split(/\s+(?:y|e|o|u)\s+(?![^(]*\))/)].map(x => x.replace(/[.;]+$/, '').trim()).filter(Boolean);
+   const wc = parts.map(x => x.split(/\s+/).length);
+   const listy = /^(?:principales\s+)?(tipos|ejemplos|clases|elementos|partes|componentes|generaciones|niveles|fases|formatos|modos|versiones|categor[ií]as|familias)\b/i.test(m[1].trim());
+   if (sbListOk(parts) && parts.every(x => x.length <= 40) && Math.max(...wc) <= 5 && (listy || (Math.max(...wc) <= 4 && wc.reduce((s, n) => s + n, 0) / wc.length <= 2.5))) lists.push({ label: m[1].trim(), items: parts, module: modNum, topic });
+  }
+ }
+ return lists;
+}
+
+// Datos con números y unidades («entre 21 y 23 °C», «al menos 2 discos», «el 40 %»)
+const SB_UNIT_RE = '°C|ºC|%|TB|GB|MB|KB|GHz|MHz|kHz|Hz|kVA|VA|kW|W|V|mm|cm|ms|bits?|bytes?|años|meses|días|horas|minutos|segundos|discos|puertos|núcleos|metros';
+function sbNumParse(s) { s = String(s); return parseFloat(/^\d{1,3}(?:\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s.replace(',', '.')); }
+function sbNumFmt(n) { const r = Math.round(n * 100) / 100; return Number.isInteger(r) && r >= 10000 ? String(r).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : r.toString().replace('.', ','); }
+function sbExtractFacts(items, modNum) {
+ const facts = [];
+ let topic = '';
+ const re = new RegExp('(\\d+(?:[.,]\\d+)?)(?:\\s*(y|a|-|–)\\s*(\\d+(?:[.,]\\d+)?))?\\s*(' + SB_UNIT_RE + ')(?![A-Za-zÁÉÍÓÚÑáéíóúñ0-9])');
+ items.forEach(it => {
+  if (it.heading) { topic = sbNiceCase(sbStripNum(it.text) || it.text); return; }
+  const txt = sbStripLead(it.text).replace(/\s+/g, ' ').trim();
+  txt.split(/(?<=[.;])\s+(?=[A-ZÁÉÍÓÚÑ¿])/).forEach(sent => {
+   sent = sent.trim();
+   if (sent.length < 30 || sent.length > 230) return;
+   const m = sent.match(re);
+   if (!m) return;
+   if (/^\d/.test(sent.slice(m.index - 1, m.index))) return;
+   const n1 = sbNumParse(m[1]), n2 = m[3] ? sbNumParse(m[3]) : null;
+   if (!isFinite(n1) || (m[3] && !isFinite(n2))) return;
+   const unit = m[4] === 'ºC' ? '°C' : m[4];
+   const sep = m[2] ? ` ${m[2] === 'y' ? 'y' : m[2] === 'a' ? 'a' : '-'} ` : '';
+   const value = m[3] ? `${sbNumFmt(n1)}${sep}${sbNumFmt(n2)} ${unit}` : `${sbNumFmt(n1)} ${unit}`;
+   const blanked = sent.slice(0, m.index) + '____' + sent.slice(m.index + m[0].length);
+   if (!/[A-Za-zÁÉÍÓÚÑáéíóúñ]{4}/.test(blanked.replace('____', ''))) return;
+   // Si el mismo número sigue en la frase, el hueco se adivina sin estudiar
+   const rest = (blanked.match(/\d+(?:[.,]\d+)*/g) || []).map(sbNumParse);
+   if (rest.includes(n1) || (n2 !== null && rest.includes(n2))) return;
+   facts.push({ sent, blanked, value, n1, n2, sep, unit, module: modNum, topic });
+  });
+ });
+ return facts;
+}
+function sbFactDistractors(f, pool) {
+ const out = [];
+ const seen = new Set([sbNorm(f.value)]);
+ const inSent = new Set((f.blanked.match(/\d+(?:[.,]\d+)*/g) || []).map(sbNumParse));
+ const push = v => { const k = sbNorm(v); const n = parseFloat(String(v).replace(',', '.')); if (!seen.has(k) && !inSent.has(n)) { seen.add(k); out.push(v); } };
+ // Otros valores de la misma unidad y la misma forma (rango o número) en tus apuntes
+ sbShuffle(pool.filter(x => x !== f && x.unit === f.unit && (x.n2 === null) === (f.n2 === null))).forEach(x => push(x.value));
+ // Variaciones del propio valor
+ const step = n => n >= 100 ? Math.round(n / 4) : n >= 20 ? 5 : n >= 6 ? 2 : 1;
+ const ok = n => n > 0 && (f.unit !== '%' || n <= 100) && !(n === 1 && /[a-zñ]s$/.test(f.unit));
+ const one = n => `${sbNumFmt(n)} ${f.unit}`;
+ const two = (a, b) => `${sbNumFmt(a)}${f.sep || ' y '}${sbNumFmt(b)} ${f.unit}`;
+ const pow2 = /^(bits?|bytes?|TB|GB|MB|KB)$/.test(f.unit);
+ const cands = f.n2 === null && pow2
+  ? [f.n1 * 2, f.n1 / 2, f.n1 * 4, f.n1 / 4, f.n1 * 8].filter(n => n >= 1 && Number.isInteger(n) && ok(n)).map(one)
+  : f.n2 === null
+  ? [f.n1 * 2, f.n1 / 2, f.n1 + step(f.n1), f.n1 - step(f.n1), f.n1 * 4, f.n1 + 3 * step(f.n1)].filter(n => ok(n) && (Number.isInteger(f.n1) ? Number.isInteger(n) : true)).map(one)
+  : [[f.n1 - step(f.n1), f.n2 - step(f.n2)], [f.n1 + step(f.n1), f.n2 + step(f.n2)], [f.n1 - step(f.n1), f.n2 + step(f.n2)], [f.n1 + 2 * step(f.n1), f.n2 + 2 * step(f.n2)]].filter(([a, b]) => ok(a) && ok(b) && a < b).map(([a, b]) => two(a, b));
+ sbShuffle(cands).forEach(push);
+ return out.slice(0, 3);
+}
+
 // ---------- generación de preguntas ----------
 function sbBuildQuestions(modules, defs, acrs) {
  const qs = [];
@@ -9762,15 +9881,18 @@ function sbBuildQuestions(modules, defs, acrs) {
   }
   return out;
  };
+ // Primero los de longitud parecida (para que la correcta no se note por ser la más larga o la más corta)
+ const byLen = (arr, target) => sbShuffle(arr).map(v => ({ v, r: Math.abs(Math.log((String(v).length + 4) / (target + 4))) }))
+  .sort((a, b) => Math.round(a.r * 3) - Math.round(b.r * 3)).map(x => x.v);
  const termPool = d => {
-  const same = sbShuffle(defs.filter(x => x.module === d.module && x !== d).map(x => x.term));
-  const near = sbShuffle(defs.filter(x => Math.abs(x.module - d.module) <= 2 && x.module !== d.module).map(x => x.term));
+  const same = byLen(defs.filter(x => x.module === d.module && x !== d).map(x => x.term), d.term.length);
+  const near = byLen(defs.filter(x => Math.abs(x.module - d.module) <= 2 && x.module !== d.module).map(x => x.term), d.term.length);
   return [...same, ...near, ...sbShuffle(allTerms)];
  };
  const descPool = d => {
-  const same = sbShuffle(defs.filter(x => x.module === d.module && x !== d));
-  const rest = sbShuffle(defs.filter(x => x.module !== d.module));
-  return [...same, ...rest].map(x => sbShort(sbMask(x.desc, x.term), 160));
+  const L = sbShort(sbMask(d.desc, d.term), 160).length;
+  const mk = arr => arr.map(x => sbShort(sbMask(x.desc, x.term), 160));
+  return [...byLen(mk(defs.filter(x => x.module === d.module && x !== d)), L), ...byLen(mk(defs.filter(x => x.module !== d.module)), L)];
  };
 
  // 1) Definición → concepto y concepto → definición (alternando)
@@ -9825,6 +9947,70 @@ function sbBuildQuestions(modules, defs, acrs) {
      exp: two.map(d => `• ${d.term}: ${sbShort(d.desc, 200)}`).join('\n'), hint: `${hintOf(m.n, '')}.` });
    }
   }
+ });
+
+ // 5) Listas: «¿Cuál NO aparece en…?» y ventajas / inconvenientes
+ const lists = [], facts = [];
+ modules.forEach(m => { if (m.items) { lists.push(...sbExtractLists(m.items, m.n)); facts.push(...sbExtractFacts(m.items, m.n)); } });
+ const VENT = /^(?:principales\s+)?ventajas\b/i, INCONV = /^(?:principales\s+)?(?:inconvenientes|desventajas)\b/i;
+ const usedPair = new Set();
+ const ofWhat = (l, re) => {
+  const rest = l.label.replace(re, '').trim();
+  if (/^(?:de|del|de la|de los|de las)\s+\S/i.test(rest)) return rest;
+  return l.topic ? `de «${l.topic}»` : `de lo que se explica en «${modName(l.module)}»`;
+ };
+ lists.forEach((l, li) => {
+  const isV = VENT.test(l.label), isI = INCONV.test(l.label);
+  if (isV || isI) {
+   // Busca su pareja (ventajas ↔ inconvenientes) en el mismo módulo y apartado
+   const pair = lists.find((o, oi) => oi !== li && o.module === l.module && (o.topic === l.topic) && (isV ? INCONV : VENT).test(o.label));
+   if (pair && !usedPair.has(li)) {
+    usedPair.add(li);
+    const kind = isV ? 'ventaja' : 'desventaja';
+    const right = sbShuffle(l.items)[0];
+    const others = sbShuffle(pair.items).slice(0, 3);
+    if (others.length === 3) {
+     qs.push({ type: 'single', q: `Según tus apuntes, ¿cuál de estas es una ${kind} ${ofWhat(l, isV ? VENT : INCONV)}?`,
+      opts: [right, ...others], ans: [0], module: l.module, topic: l.topic || modName(l.module),
+      exp: `${l.label}: ${l.items.join('; ')}.\n${pair.label}: ${pair.items.join('; ')}.`, hint: `${hintOf(l.module, l.topic)}: busca «${l.label}».` });
+    }
+    return;
+   }
+  }
+  // Un intruso: elemento de otra lista (mejor del mismo módulo y de longitud parecida) o, si no hay, un concepto de otro módulo
+  const inList = new Set(l.items.map(sbNorm));
+  const labelN = sbNorm(l.label);
+  const avgLen = l.items.reduce((s, x) => s + x.length, 0) / l.items.length;
+  const foreign = x => { const k = sbNorm(x); return k && !inList.has(k) && !labelN.includes(k) && ![...inList].some(y => y.includes(k) || k.includes(y)); };
+  const fromLists = o => byLen(o.flatMap(x => x.items).filter(foreign), avgLen);
+  const plain = o => o !== l && !(VENT.test(o.label) || INCONV.test(o.label));
+  const pool = [
+   ...fromLists(lists.filter(o => plain(o) && o.module === l.module)),
+   ...byLen([...lists.filter(o => plain(o) && o.module !== l.module).flatMap(x => x.items).filter(foreign),
+             ...defs.filter(d => d.module !== l.module && d.term.split(/\s+/).length <= 5).map(d => d.term).filter(foreign)], avgLen)
+  ];
+  const intruder = pool[0];
+  if (!intruder) return;
+  const three = sbShuffle(l.items).slice(0, 3);
+  qs.push({ type: 'single', q: `En tus apuntes de «${l.topic || modName(l.module)}», ¿cuál de estas opciones NO aparece en «${l.label}»?`,
+   opts: [intruder, ...three], ans: [0], module: l.module, topic: l.topic || modName(l.module),
+   exp: `${l.label}: ${l.items.join('; ')}. «${intruder}» no está en esa lista.`, hint: `${hintOf(l.module, l.topic)}: repasa «${l.label}».` });
+ });
+
+ // 6) Completar datos con números (máximo 6 por módulo)
+ const perModFact = {};
+ const seenFact = new Set();
+ facts.forEach(f => {
+  if ((perModFact[f.module] || 0) >= 6) return;
+  const k = sbNorm(f.blanked);
+  if (seenFact.has(k)) return;
+  const others = sbFactDistractors(f, facts);
+  if (others.length < 3) return;
+  seenFact.add(k);
+  perModFact[f.module] = (perModFact[f.module] || 0) + 1;
+  qs.push({ type: 'single', q: `Completa según tus apuntes de «${f.topic || modName(f.module)}»:\n«${f.blanked}»`,
+   opts: [f.value, ...others], ans: [0], module: f.module, topic: f.topic || modName(f.module),
+   exp: f.sent, hint: `${hintOf(f.module, f.topic)}: busca el dato en tus apuntes.` });
  });
 
  // Orden por módulo y numeración
@@ -9907,10 +10093,16 @@ function sbWrongWhy(subject, q) {
   return out;
  }
  const right = new Set(q.ans || []);
+ const rightTxt = (q.opts || []).filter((_, i) => right.has(i)).join(', ');
+ const body = qText.replace(/^\d+\.\s*/, '');
+ const kindV = (body.match(/es una (ventaja|desventaja)\b/) || [])[1];
  (q.opts || []).forEach((opt, i) => {
   if (right.has(i)) return;
   let why = '';
-  if (q.topic === 'Siglas') {
+  if (/^Completa según/.test(body)) why = `En tus apuntes el dato es «${rightTxt}»: ${sbShort(String(q.exp || ''), 220)}`;
+  else if (/NO aparece en/.test(body)) why = `«${opt}» sí aparece en esa lista de tus apuntes.`;
+  else if (kindV) why = `«${opt}» es ${kindV === 'ventaja' ? 'un inconveniente' : 'una ventaja'} según tus apuntes, no una ${kindV}.`;
+  else if (q.topic === 'Siglas') {
    const acr = ix.acrByExp[sbNorm(opt)];
    if (acr) why = `«${opt}» es lo que significan las siglas ${acr}, no las que te preguntan.`;
   } else if (q.type === 'multi') {
@@ -10016,6 +10208,18 @@ function sbEnsureStyles() {
   .sb-sample li.ok { color: #10b981; font-weight: 700; }
   .sb-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 14px; position: sticky; bottom: -24px; padding: 12px 0 14px; background: #fff; box-shadow: 0 -10px 14px -6px rgba(0,0,0,.12); }
   .dark .sb-actions { background: #0b1222; box-shadow: 0 -10px 14px -6px rgba(0,0,0,.6); }
+  .sb-demo { margin-top: 6px; }
+  .sb-demo-top { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .sb-demo-tag { font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(245,158,11,.16); color: #d97706; }
+  .sb-demo-dots { display: flex; gap: 6px; margin-bottom: 14px; }
+  .sb-demo-dots span { flex: 1; height: 4px; border-radius: 4px; background: rgba(var(--pN-500r, 100, 116, 139),.25); }
+  .sb-demo-dots span.is-done { background: rgba(var(--pA-500r, 6, 182, 212),.5); }
+  .sb-demo-dots span.is-on { background: var(--pA-500, #06b6d4); }
+  .sb-demo-file { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(var(--pN-500r, 100, 116, 139),.35); margin: 4px 0 10px; font-size: .86rem; }
+  .sb-demo-doc { max-height: 260px; overflow-y: auto; border: 1px dashed rgba(var(--pN-500r, 100, 116, 139),.4); border-radius: 12px; padding: 10px 14px; font-size: .8rem; margin-bottom: 10px; }
+  .sb-demo-doc h5 { font-weight: 800; margin: 10px 0 4px; font-size: .9rem; } .sb-demo-doc h5:first-child { margin-top: 0; }
+  .sb-demo-doc p { margin: 4px 0; } .sb-demo-doc ul { list-style: disc; margin: 4px 0 4px 18px; }
+  .sb-body:has(> .sb-demo) { display: flex; flex-direction: column; } .sb-demo + .sb-actions { margin-top: auto; }
   .sb-check { display: flex; align-items: center; gap: 8px; font-size: .86rem; margin-bottom: 8px; }
   .home-builder { position: relative; }
   .home-builder .home-builder-badge { position: absolute; top: 10px; right: 12px; font-size: .62rem; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; background: rgba(168,85,247,.18); color: #c084fc; }
@@ -10048,17 +10252,163 @@ function toggleSubjectBuilder(show) {
  const m = document.getElementById('sb-modal');
  if (show) {
   if (!sbBusy) sbDraft = null;
+  sbDemo = null;
   sbRender();
   m.classList.remove('hidden'); m.classList.add('flex');
  } else {
   m.classList.add('hidden'); m.classList.remove('flex');
+  sbDemo = null;
  }
 }
 function isSubjectBuilderOpen() { const m = document.getElementById('sb-modal'); return !!(m && !m.classList.contains('hidden')); }
 
+// ---------- demostración: «así se crea una asignatura» (no guarda nada) ----------
+// Apuntes de ejemplo redactados para Nodo (contenido propio)
+const SB_DEMO_FILE = 'ASO - Tema 1 (ejemplo).docx';
+function sbDemoBlocks() {
+ const h = t => ({ heading: 1, text: t, html: escapeHtml(t) });
+ const p = t => ({ html: `<p>${escapeHtml(t)}</p>` });
+ const ul = (items, lvl = 0) => ({ html: '<ul>' + items.map(t => `<li class="nt-l${lvl}">${escapeHtml(t)}</li>`).join('') + '</ul>' });
+ return [
+  h('El centro de proceso de datos (CPD)'),
+  p('Un CPD (Centro de Proceso de Datos) es la sala donde una organización concentra sus servidores, el almacenamiento y los equipos de red.'),
+  ul(['Rack: armario normalizado de 19 pulgadas en el que se atornillan servidores, switches y paneles de parcheo.',
+      'Pasillo frío: pasillo por el que llega el aire refrigerado a la parte delantera de los equipos.',
+      'Pasillo caliente: pasillo al que los equipos expulsan el aire caliente para que vuelva a la climatización.',
+      'Suelo técnico: suelo elevado que deja espacio debajo para el cableado y para que circule el aire.']),
+  p('Las regletas de los racks se llaman PDU (Power Distribution Unit) y reparten la corriente a cada equipo.'),
+  p('En la sala se recomienda una temperatura de entre 21 y 23 °C, con pasillos fríos y calientes.'),
+  p('La humedad relativa de la sala conviene mantenerla entre 40 y 60 %.'),
+  p('Elementos de seguridad física del CPD:'),
+  ul(['Control de acceso con tarjeta', 'Cámaras de vigilancia', 'Detección y extinción de incendios', 'Puertas ignífugas']),
+  h('Sistemas RAID'),
+  p('RAID (Redundant Array of Independent Disks) combina varios discos para ganar rendimiento, capacidad o tolerancia a fallos.'),
+  ul(['RAID 0: reparte los datos entre los discos para ganar velocidad, pero si falla uno se pierde todo.',
+      'RAID 1: copia los mismos datos en dos discos (espejo), así que aguanta que falle uno de ellos.',
+      'RAID 5: reparte datos y paridad entre los discos y sigue funcionando aunque falle un disco.',
+      'RAID 10: combina espejo y reparto, por lo que es rápido y tolera fallos, aunque necesita más discos.']),
+  p('RAID 5 necesita como mínimo 3 discos para poder calcular la paridad.'),
+  p('RAID 1 necesita como mínimo 2 discos y solo aprovecha la mitad de la capacidad total.'),
+  p('Ventajas del RAID 5:'),
+  ul(['Aprovecha bien la capacidad', 'Tolera el fallo de un disco', 'Lee los datos rápido']),
+  p('Inconvenientes del RAID 5:'),
+  ul(['Escribe más lento por la paridad', 'La reconstrucción tarda mucho', 'No aguanta dos discos rotos']),
+  h('SAI y alimentación eléctrica'),
+  p('Un SAI (Sistema de Alimentación Ininterrumpida) mantiene los equipos encendidos durante un corte de luz y los protege de los picos de tensión.'),
+  ul(['SAI offline: alimenta los equipos desde la red y solo pasa a la batería cuando detecta un corte.',
+      'SAI interactivo: además corrige las subidas y bajadas pequeñas de tensión sin gastar batería.',
+      'SAI online: los equipos se alimentan siempre desde el inversor, así que no notan ningún salto en un corte.',
+      'Autonomía: tiempo que el SAI puede mantener la carga con la batería, normalmente unos minutos.']),
+  p('Tipos de SAI: offline, interactivo y online.'),
+  p('La tensión de la red eléctrica doméstica en España es de 230 V.'),
+  p('Conviene dimensionar el SAI con un margen del 25 % sobre el consumo real de los equipos.')
+ ];
+}
+let sbDemo = null; // { step, analysis, blocks, fromTour }
+const SB_DEMO_STEPS = ['Tus apuntes', 'Módulos', 'Vista previa', 'Preguntas', 'Glosario', 'Y ahora, tú'];
+function sbStartDemo(fromTour) {
+ const blocks = sbDemoBlocks();
+ let analysis;
+ try { analysis = sbAnalyze([{ name: SB_DEMO_FILE, blocks }]); }
+ catch (e) { showToast('⚠️ No pude preparar el ejemplo: ' + (e.message || e), 5000); return; }
+ sbDraft = null;
+ sbDemo = { step: 0, analysis, blocks, fromTour: !!fromTour };
+ if (fromTour && typeof endInteractiveTour === 'function') endInteractiveTour(false);
+ sbEnsureModal();
+ sbRender();
+ const m = document.getElementById('sb-modal');
+ m.classList.remove('hidden'); m.classList.add('flex');
+}
+function sbDemoGo(d) {
+ if (!sbDemo) return;
+ sbDemo.step = Math.max(0, Math.min(SB_DEMO_STEPS.length - 1, sbDemo.step + d));
+ sbRender();
+ const b = document.getElementById('sb-body'); if (b) b.scrollTop = 0;
+}
+function sbDemoExit(toTour) {
+ const back = sbDemo && sbDemo.fromTour;
+ sbDemo = null;
+ if (toTour === 'pick') { sbRender(); return; }
+ toggleSubjectBuilder(false);
+ if (back && toTour && typeof startInteractiveTour === 'function') { startInteractiveTour(true); if (typeof nextTourStep === 'function') nextTourStep(); }
+}
+function sbDemoRender(body) {
+ const d = sbDemo, a = d.analysis, st = d.step, N = SB_DEMO_STEPS.length;
+ const perMod = {};
+ a.questions.forEach(q => { perMod[q.module] = (perMod[q.module] || 0) + 1; });
+ const sampleHtml = q => `<div class="sb-sample"><b>${escapeHtml(q.q.replace(/^\d+\.\s*/, ''))}</b><ol>${q.opts.map((o, i) => `<li class="${q.ans.includes(i) ? 'ok' : ''}">${escapeHtml(o)}</li>`).join('')}</ol><div class="sb-muted" style="margin-top:6px">Mód. ${q.module} · ${escapeHtml(sbSampleKind(q))}</div></div>`;
+ let inner = '';
+ if (st === 0) {
+  inner = `<h4>1. Eliges tus apuntes</h4>
+   <p>En una asignatura de verdad, aquí eliges tus archivos .docx o .pdf. Para el ejemplo usamos unos apuntes cortos de <b>Administración de Sistemas Operativos</b>:</p>
+   <div class="sb-demo-file">${ni('note')} <b>${escapeHtml(SB_DEMO_FILE)}</b> <span class="sb-muted">· ${d.blocks.filter(b => b.heading).length} títulos</span></div>
+   <div class="sb-demo-doc">${d.blocks.map(b => b.heading ? `<h5>${b.html}</h5>` : b.html).join('')}</div>
+   <p class="sb-muted">Fíjate en cómo están escritos: títulos para los temas, «Concepto: explicación», siglas con su significado entre paréntesis, listas y datos con números.</p>`;
+ } else if (st === 1) {
+  inner = `<h4>2. Los títulos se convierten en módulos</h4>
+   <p>Nodo usa los títulos del documento (Título 1, Título 2…) como módulos. Aquí salen ${a.modules.length}:</p>
+   <div class="sb-mods">${a.modules.map(m => `<div class="sb-mod"><span class="sb-mod-n">M${m.n}</span><span class="sb-mod-name">${escapeHtml(m.name)}</span><span class="sb-mod-q">${perMod[m.n] || 0} preg.</span></div>`).join('')}</div>
+   <p class="sb-muted">Los apuntes de cada módulo se guardan también en «Mis apuntes», con su índice.</p>`;
+ } else if (st === 2) {
+  inner = `<h4>3. Vista previa antes de crearla</h4>
+   <p>Antes de crear nada ves lo que ha encontrado Nodo, sin internet:</p>
+   <div class="sb-stats">
+    <div class="sb-stat"><b>${a.modules.length}</b><span>módulos</span></div>
+    <div class="sb-stat"><b>${a.questions.length}</b><span>preguntas</span></div>
+    <div class="sb-stat"><b>${a.defs.length}</b><span>definiciones</span></div>
+    <div class="sb-stat"><b>${a.acrs.length}</b><span>siglas</span></div>
+   </div>
+   <p>Puedes cambiarle el nombre y el icono, y decidir si guardas los apuntes en «Mis apuntes».</p>`;
+ } else if (st === 3) {
+  inner = `<h4>4. Preguntas creadas a partir de tus apuntes</h4>
+   <p>Algunas de las ${a.questions.length} preguntas que salen de estos apuntes (la correcta, en verde):</p>
+   ${sbSamples(a.questions).map(sampleHtml).join('')}
+   <p class="sb-muted">Después puedes editar cualquier pregunta o añadir las que prepares con tu IA en «Ajustes de la asignatura».</p>`;
+ } else if (st === 4) {
+  const modName = n => (a.modules[n - 1] || {}).name || `Módulo ${n}`;
+  let gl = [];
+  try { gl = glEntriesFrom(a.defs, a.acrs, modName, new Set()); } catch (e) { gl = []; }
+  inner = `<h4>5. Glosario de términos y siglas</h4>
+   <p>Con las mismas definiciones y siglas se prepara el glosario de la asignatura (${gl.length} entradas):</p>
+   <div class="sb-mods">${gl.slice(0, 12).map(e => `<div class="sb-mod"><span class="sb-mod-name"><b>${escapeHtml(e.term)}</b>${e.exp ? ` <span class="sb-muted">(${escapeHtml(e.exp)})</span>` : ''}<span class="sb-mod-unit">${escapeHtml(sbShort(String(e.def).charAt(0).toUpperCase() + String(e.def).slice(1), 140))}</span></span></div>`).join('')}</div>`;
+ } else {
+  inner = `<h4>No se ha creado nada</h4>
+   <p>Esto era solo un ejemplo: no se ha guardado ninguna asignatura, ni preguntas, ni apuntes, ni glosario.</p>
+   <p><b>Pruébalo con tus apuntes:</b> cuanto más se parezcan a este ejemplo (títulos, «Concepto: explicación», siglas, listas y datos), mejores preguntas salen.</p>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+    <label class="sb-pick" for="sb-file" onclick="sbDemo=null">${ni('note')} Elegir apuntes</label>
+    ${d.fromTour ? `<button type="button" class="nt-btn" onclick="sbDemoExit(true)">Seguir con el tour</button>` : ''}
+   </div>`;
+ }
+ body.innerHTML = `
+  <div class="sb-intro sb-demo">
+   <div class="sb-demo-top"><span class="sb-demo-tag">Ejemplo · no se guarda nada</span><span class="sb-muted">Paso ${st + 1} de ${N} · ${escapeHtml(SB_DEMO_STEPS[st])}</span></div>
+   <div class="sb-demo-dots">${SB_DEMO_STEPS.map((_, i) => `<span class="${i === st ? 'is-on' : i < st ? 'is-done' : ''}"></span>`).join('')}</div>
+   ${inner}
+  </div>
+  <div class="sb-actions">
+   <button type="button" class="nt-btn" onclick="sbDemoExit(${d.fromTour ? 'true' : "'pick'"})">${d.fromTour ? 'Salir del ejemplo' : 'Salir del ejemplo'}</button>
+   <button type="button" class="nt-btn" ${st === 0 ? 'disabled style="opacity:.45"' : ''} onclick="sbDemoGo(-1)">← Anterior</button>
+   ${st < N - 1 ? `<button type="button" class="nt-btn nt-btn-primary" onclick="sbDemoGo(1)">Siguiente →</button>` : ''}
+  </div>`;
+}
+function sbSampleKind(q) {
+ const t = String(q.q);
+ if (/NO aparece en/.test(t)) return 'de una lista de tus apuntes';
+ if (/es una (?:ventaja|desventaja)/.test(t)) return 'de ventajas e inconvenientes';
+ if (/Completa según/.test(t)) return 'de un dato con números';
+ if (/siglas/.test(t)) return 'de unas siglas';
+ return 'de una definición';
+}
+
+function sbSamples(questions) {
+ const f = re => questions.find(q => q.opts && re.test(q.q));
+ return [f(/corresponde/), f(/describe correctamente/), f(/siglas/), f(/NO aparece en/), f(/es una (?:ventaja|desventaja)/), f(/^\d+\. Completa según/)].filter(Boolean);
+}
 function sbRender() {
  const body = document.getElementById('sb-body');
  if (!body) return;
+ if (sbDemo && !sbBusy) { sbDemoRender(body); return; }
  if (sbBusy) { body.innerHTML = `<div class="sb-intro"><h4>⏳ Leyendo tus apuntes…</h4><p class="sb-muted">Buscando títulos, definiciones y siglas.</p></div>`; return; }
  if (!sbDraft) {
   body.innerHTML = `
@@ -10068,9 +10418,12 @@ function sbRender() {
     <ul>
      <li>Usa los <b>títulos</b> del documento como <b>módulos</b> (Título 1, Título 2…).</li>
      <li>Guarda los apuntes ordenados en <b>Mis apuntes</b>.</li>
-     <li>Genera preguntas tipo test con tus <b>definiciones</b> («Concepto: explicación») y tus <b>siglas</b> («SAI (Sistema de Alimentación Ininterrumpida)»).</li>
+     <li>Genera preguntas tipo test con tus <b>definiciones</b> («Concepto: explicación»), tus <b>siglas</b> («SAI (Sistema de Alimentación Ininterrumpida)»), tus <b>listas</b> («Tipos de RAID:», «Ventajas:» / «Inconvenientes:») y los <b>datos con números</b> («entre 21 y 23 °C»).</li>
     </ul>
-    <label class="sb-pick" for="sb-file">📄 Elegir apuntes (.docx o .pdf)</label>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+     <label class="sb-pick" for="sb-file">📄 Elegir apuntes (.docx o .pdf)</label>
+     <button type="button" class="nt-btn" onclick="sbStartDemo(false)">${ni('play')} Ver un ejemplo</button>
+    </div>
     <p class="nt-pdf-note"><span class="nt-beta">Beta</span> <b>PDF:</b> solo PDFs con texto seleccionable (que puedas copiar y pegar), no escaneados: Nodo no hace OCR. Con Word los títulos se detectan mejor.</p>
     <p class="nodo-legal-note"><b>Derechos de autor:</b> no importes material de Cisco con derechos de autor (temarios, presentaciones, exámenes o preguntas oficiales). Usa solo tus propios apuntes.</p>
     <p class="sb-muted" style="margin-top:14px">Antes de crearla verás cuántos módulos y preguntas salen. Todo se queda en este dispositivo.</p>
@@ -10080,7 +10433,7 @@ function sbRender() {
  const a = sbDraft.analysis;
  const perMod = {};
  a.questions.forEach(q => { perMod[q.module] = (perMod[q.module] || 0) + 1; });
- const samples = [a.questions.find(q => q.type === 'single' && /corresponde/.test(q.q)), a.questions.find(q => q.type === 'single' && /describe/.test(q.q)), a.questions.find(q => /siglas/.test(q.q))].filter(Boolean);
+ const samples = sbSamples(a.questions);
  const sampleHtml = q => `<div class="sb-sample"><b>${escapeHtml(q.q.replace(/^\d+\.\s*/, ''))}</b><ol>${q.opts.map((o, i) => `<li class="${q.ans.includes(i) ? 'ok' : ''}">${escapeHtml(o)}</li>`).join('')}</ol><div class="sb-muted" style="margin-top:6px">Mód. ${q.module} · las opciones se barajan al estudiar</div></div>`;
  body.innerHTML = `
   <div class="sb-row"><label for="sb-name">Nombre de la asignatura</label>
@@ -10105,6 +10458,7 @@ function sbRender() {
 }
 
 async function sbPickFiles(fileList) {
+ sbDemo = null;
  const files = Array.from(fileList || []).filter(f => NOTES_FILE_RE.test(f.name));
  if (!files.length) { showToast('⚠️ Elige archivos .docx de Word o .pdf'); return; }
  sbBusy = true;
@@ -10132,7 +10486,7 @@ async function sbPickFiles(fileList) {
 }
 
 async function sbCreate() {
- if (!sbDraft || sbBusy) return;
+ if (!sbDraft || sbBusy || sbDemo) return;
  const subject = sbBuildSubject(sbDraft);
  const all = sbLoadAll();
  all[subject.id] = subject;
@@ -10400,6 +10754,10 @@ function renderSubjectsHome() {
  .se-err { color: #f43f5e; font-weight: 700; font-size: .85rem; margin: 6px 0; }
  .se-note { font-size: .78rem; opacity: .65; margin-top: 4px; }
  .se-empty { padding: 18px; text-align: center; opacity: .6; font-size: .86rem; }
+ .se-ai-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(var(--pN-500r, 100, 116, 139),.35); }
+ .se-ai-prompt { min-height: 110px; font-family: ui-monospace, monospace; font-size: .72rem; margin-top: 4px; }
+ .se-ai-res { margin-top: 10px; font-size: .86rem; }
+ .se-ai-res .se-list { max-height: 260px; overflow-y: auto; }
 </style>
 <script>
 // ---------------------------------------------------------------------------
@@ -10533,6 +10891,7 @@ function seRender() {
     <button type="button" class="nt-btn" onclick="seExpand('questions')">${ni('plus')} Ampliar preguntas a partir del temario</button>
    </div>
   </div>
+  ${seAiSectionHtml(s)}
   ${!s.custom ? '' : `<details class="se-sec se-fold" ${seState.modsOpen ? 'open' : ''} ontoggle="seState.modsOpen=this.open">
    <summary><h4>Nombres de los módulos (${mods.length})</h4></summary>
    <div class="se-mods">${mods.map(n => `<div class="se-mod"><span class="sb-mod-n">M${n}</span><input class="se-in" maxlength="90" value="${escapeHtml(seState.modNames[n])}" oninput="seState.modNames[${n}]=this.value" aria-label="Nombre del módulo ${n}"></div>`).join('')}</div>
@@ -10749,6 +11108,249 @@ async function seExpand(kind) {
  if (seState) seRender();
 }
 Object.keys(SUBJECTS_DB).forEach(k => { try { beApply(k); } catch (e) { /* nada */ } });
+
+// ---------- Preguntas con tu IA (ChatGPT, Gemini, Claude…): Nodo no se conecta a ninguna IA ----------
+// 1) Nodo prepara las instrucciones (asignatura, módulos, formato JSON y reglas, y si quieres tus apuntes).
+// 2) Las pegas en tu IA. 3) Pegas aquí su respuesta (o el archivo): se revisa y se añaden las válidas.
+function seAiSectionHtml(s) {
+ const ai = seState.ai || (seState.ai = { notes: true, prompt: '', open: false, text: '', result: null, busy: false });
+ const r = ai.result;
+ const qLine = q => escapeHtml(seStripNum(q.q).slice(0, 160));
+ return `<div class="se-sec" id="se-ai">
+   <h4>Preguntas con tu IA</h4>
+   <p class="se-note" style="margin:0 0 10px">Prepara preguntas con la IA que uses (ChatGPT, Gemini, Claude…). Nodo te da las instrucciones, tú las pegas en tu IA y luego pegas aquí lo que te conteste. Nodo no se conecta a ninguna IA ni envía nada.</p>
+   <label class="sb-check"><input type="checkbox" ${ai.notes ? 'checked' : ''} onchange="seState.ai.notes=this.checked"> Incluir en las instrucciones mis apuntes de esta asignatura (de «Mis apuntes»)</label>
+   <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <button type="button" class="nt-btn" onclick="seAiPrompt('copy')" ${ai.busy ? 'disabled' : ''}>${ni('sparkle')} Copiar instrucciones para tu IA</button>
+    <button type="button" class="nt-btn" onclick="seAiPrompt('download')" ${ai.busy ? 'disabled' : ''}>${ni('download')} Descargar (.txt)</button>
+    <button type="button" class="nt-btn ${ai.open ? 'nt-btn-primary' : ''}" onclick="seState.ai.open=!seState.ai.open; seRender(); seAiScroll();">${ni('upload')} Importar preguntas</button>
+   </div>
+   ${ai.prompt ? `<p class="se-note">Si no se ha copiado solo, mantén pulsado el texto, selecciónalo todo y cópialo:</p><textarea class="se-ta se-ai-prompt" readonly onfocus="this.select()">${escapeHtml(ai.prompt)}</textarea>` : ''}
+   ${!ai.open ? '' : `<div class="se-ai-box">
+    <p class="se-note" style="margin:0 0 6px">Pega la respuesta de tu IA (el texto con las preguntas en formato JSON) o elige el archivo .json o .txt que te haya dado.</p>
+    <textarea id="se-ai-text" class="se-ta" style="min-height:120px" placeholder='[ { "type": "single", "module": 1, "q": "…", "opts": ["…","…","…","…"], "ans": [0], "exp": "…", "hint": "…" } ]' oninput="seState.ai.text=this.value">${escapeHtml(ai.text)}</textarea>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+     <label class="nt-btn" for="se-ai-file">${ni('folder')} Elegir archivo</label>
+     <input id="se-ai-file" type="file" accept=".json,.txt,application/json,text/plain" class="hidden" onchange="seAiFile(this.files[0]); this.value='';">
+     <button type="button" class="nt-btn nt-btn-primary" onclick="seAiCheck()">${ni('check')} Revisar preguntas</button>
+    </div>
+    ${r && r.error ? `<div class="se-err">${escapeHtml(r.error)}</div>` : ''}
+    ${r && !r.error ? `<div class="se-ai-res">
+      <p><b>${r.ok.length}</b> pregunta${r.ok.length === 1 ? '' : 's'} válida${r.ok.length === 1 ? '' : 's'}${r.bad.length ? ` · <b>${r.bad.length}</b> descartada${r.bad.length === 1 ? '' : 's'}` : ''}</p>
+      ${r.ok.length ? `<div class="se-list">${r.ok.slice(0, 40).map(q => `<div class="se-q"><div class="se-q-txt"><span class="se-q-meta">M${q.module} · ${seTypeLabel(q)}</span>${qLine(q)}</div></div>`).join('')}${r.ok.length > 40 ? `<div class="se-empty">… y ${r.ok.length - 40} más</div>` : ''}</div>` : ''}
+      ${r.bad.length ? `<details class="se-fold" style="margin-top:8px"><summary><h4 style="font-size:.85rem">Descartadas (${r.bad.length})</h4></summary>${r.bad.slice(0, 60).map(b => `<div class="se-note">• Nº ${b.i + 1}${b.q ? ` «${escapeHtml(String(b.q).slice(0, 80))}»` : ''}: ${escapeHtml(b.why)}</div>`).join('')}</details>` : ''}
+      ${r.ok.length ? `<div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="nt-btn nt-btn-primary" onclick="seAiAdd()">${ni('plus')} Añadir ${r.ok.length} pregunta${r.ok.length === 1 ? '' : 's'}</button></div>` : ''}
+     </div>` : ''}
+   </div>`}
+  </div>`;
+}
+function seAiScroll() { const el = document.getElementById('se-ai'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+
+async function seAiNotesText(s) {
+ if (getCurrentSubjectConfig().id !== s.id && typeof switchSubject === 'function') switchSubject(s.id);
+ let docs = [];
+ try { docs = await notesLoad(true); } catch (e) { docs = []; }
+ const out = [];
+ docs.forEach(d => {
+  const mod = d.module || 0;
+  out.push(`\n### ${mod ? `Módulo ${mod}` : 'Sin módulo'} · ${d.title || d.fileName || 'Apuntes'}`);
+  sbItems(glDocBlocks(d)).forEach(it => out.push(it.heading ? `#### ${it.text}` : `${it.li ? '- ' : ''}${it.text}`));
+ });
+ return { n: docs.length, text: out.join('\n').trim() };
+}
+
+async function seAiPrompt(how) {
+ const s = seSubject();
+ if (!s || !seState.ai || seState.ai.busy) return;
+ seState.ai.busy = true;
+ let notes = { n: 0, text: '' };
+ try { if (seState.ai.notes) notes = await seAiNotesText(s); } catch (e) { notes = { n: 0, text: '' }; }
+ seState.ai.busy = false;
+ if (!seState || !seState.ai) return;
+ const nMods = s.maxAllModule || Object.keys(s.moduleNames || {}).length || 1;
+ const mods = [];
+ for (let n = 1; n <= nMods; n++) mods.push(`${n}: ${String((s.moduleNames || {})[n] || `Módulo ${n}`).replace(/^(?:Módulo|Tema|Mód\.?)\s+\d+\s*[:.\-–]\s*/i, '')}`);
+ const MAX = 60000;
+ const notesTxt = notes.text.length > MAX ? notes.text.slice(0, MAX) + '\n[…apuntes recortados…]' : notes.text;
+ const have = s.questions.slice(0, 80).map(q => `- ${seStripNum(q.q).replace(/\s+/g, ' ').slice(0, 120)}`);
+ const name = String(s.fullName || s.shortName).replace(/\s*\(desde tus apuntes\)$/, '');
+ const prompt = [
+  `Eres un profesor que prepara preguntas tipo test para estudiar la asignatura «${name}».`,
+  '',
+  'Módulos de la asignatura (usa su número en "module"):',
+  ...mods,
+  '',
+  notesTxt ? 'Escribe preguntas nuevas basadas SOLO en mis apuntes, que van al final. Unas 10 por módulo, salvo que te pida otra cantidad.'
+           : 'Escribe preguntas nuevas sobre el temario habitual de esta asignatura. Unas 10 por módulo, salvo que te pida otra cantidad.',
+  '',
+  'Responde SOLO con un array JSON (sin texto antes ni después) con este formato:',
+  '[',
+  '  {"type": "single", "module": 1, "q": "Enunciado", "opts": ["Opción A", "Opción B", "Opción C", "Opción D"], "ans": [2], "exp": "Por qué es correcta", "hint": "Pista corta"},',
+  '  {"type": "multi", "module": 2, "q": "Enunciado (Elige dos.)", "opts": ["A", "B", "C", "D", "E"], "ans": [0, 3], "exp": "…", "hint": "…"},',
+  '  {"type": "match", "module": 1, "q": "Empareja cada descripción con su concepto.", "pairs": [{"prompt": "Descripción 1", "ans": "Concepto 1"}, {"prompt": "Descripción 2", "ans": "Concepto 2"}, {"prompt": "Descripción 3", "ans": "Concepto 3"}], "exp": "…", "hint": "…"}',
+  ']',
+  '',
+  'Reglas:',
+  '- "ans" son las posiciones de las opciones correctas empezando en 0 (la primera opción es 0).',
+  '- "single": 4 opciones y 1 correcta. "multi": de 4 a 6 opciones y 2 o 3 correctas; di en el enunciado cuántas hay que elegir.',
+  '- "match": de 3 a 6 parejas y cada concepto ("ans") distinto.',
+  '- Reparte la posición de la respuesta correcta (que no sea siempre la misma).',
+  '- Opciones incorrectas creíbles: del mismo tema y de longitud parecida a la correcta. Sin «Todas las anteriores» ni «Ninguna de las anteriores».',
+  '- "exp": explica en 1 a 3 frases por qué la correcta lo es y, si puedes, por qué fallan las otras. "hint": una pista que no diga la respuesta.',
+  '- En español. No copies preguntas de exámenes oficiales, cursos ni libros con derechos de autor.',
+  ...(have.length ? ['', `No repitas estas preguntas, que ya tengo${s.questions.length > have.length ? ` (son ${s.questions.length}; te pongo las ${have.length} primeras)` : ''}:`, ...have] : []),
+  ...(notesTxt ? ['', '=== MIS APUNTES ===', notesTxt] : [])
+ ].join('\n');
+ seState.ai.prompt = prompt;
+ if (how === 'download') {
+  const blob = new Blob([prompt + '\n'], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `instrucciones_IA_${fileSafeName(s.shortName, 'asignatura')}.txt`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  showToast('Instrucciones descargadas: pégalas en tu IA', 4000);
+ } else {
+  let ok = false;
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(prompt); ok = true; } } catch (e) { ok = false; }
+  if (!ok) {
+   try {
+    const ta = document.createElement('textarea');
+    ta.value = prompt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta);
+   } catch (e) { ok = false; }
+  }
+  showToast(ok ? `Instrucciones copiadas${seState.ai.notes ? (notes.n ? ` (con ${notes.n} apunte${notes.n === 1 ? '' : 's'})` : ' (no hay apuntes guardados)') : ''}: pégalas en tu IA` : 'No pude copiarlas solas: cópialas del cuadro de texto', 4500);
+ }
+ seState.ai.open = true;
+ seRender();
+ seAiScroll();
+}
+
+function seAiFile(file) {
+ if (!file || !seState || !seState.ai) return;
+ if (file.size > 3 * 1024 * 1024) { showToast('⚠️ El archivo es demasiado grande (máx. 3 MB)'); return; }
+ const fr = new FileReader();
+ fr.onload = () => { if (!seState || !seState.ai) return; seState.ai.text = String(fr.result || ''); seAiCheck(); };
+ fr.onerror = () => showToast('⚠️ No pude leer el archivo');
+ fr.readAsText(file);
+}
+
+// Saca el array de preguntas de la respuesta de la IA, aunque venga con texto alrededor o en ```json
+function seAiParse(text) {
+ let t = String(text || '').replace(/^﻿/, '').trim();
+ const fence = t.match(/```(?:json|JSON)?\s*([\s\S]*?)```/);
+ if (fence && /[\[{]/.test(fence[1])) t = fence[1].trim();
+ const tries = [];
+ const a = t.indexOf('['), b = t.lastIndexOf(']');
+ if (a >= 0 && b > a) tries.push(t.slice(a, b + 1));
+ tries.push(t);
+ const fix = s => s.replace(/[“”„]/g, '"').replace(/[‘’]/g, "'").replace(/,\s*([\]}])/g, '$1');
+ for (const c of tries) {
+  for (const v of [c, fix(c)]) {
+   try {
+    const j = JSON.parse(v);
+    if (Array.isArray(j)) return j;
+    if (j && Array.isArray(j.questions)) return j.questions;
+    if (j && Array.isArray(j.preguntas)) return j.preguntas;
+   } catch (e) { /* siguiente intento */ }
+  }
+ }
+ return null;
+}
+
+function seAiValidate(list, s) {
+ const nMods = s.maxAllModule || Object.keys(s.moduleNames || {}).length || 1;
+ const seen = new Set(s.questions.map(q => sbNorm(seStripNum(q.q))));
+ const str = (v, max) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\r/g, '').trim().slice(0, max) : '';
+ const ok = [], bad = [];
+ list.forEach((x, i) => {
+  const fail = why => bad.push({ i, why, q: x && typeof x === 'object' ? str(x.q || x.question || x.pregunta, 200) : '' });
+  if (!x || typeof x !== 'object') return fail('no tiene el formato de una pregunta');
+  const q = seStripNum(str(x.q || x.question || x.pregunta || x.enunciado, 1200));
+  if (q.length < 8) return fail('falta el enunciado ("q")');
+  let mod = parseInt(x.module !== undefined ? x.module : (x.modulo !== undefined ? x.modulo : x.tema), 10);
+  if (!mod && nMods === 1) mod = 1;
+  if (!(mod >= 1 && mod <= nMods)) return fail(`el módulo «${str(x.module, 20) || '(vacío)'}» no existe (hay del 1 al ${nMods})`);
+  const exp = str(x.exp || x.explanation || x.explicacion, 1500);
+  const hint = str(x.hint || x.pista, 400);
+  let type = String(x.type || x.tipo || '').toLowerCase();
+  const pairsIn = Array.isArray(x.pairs) ? x.pairs : Array.isArray(x.parejas) ? x.parejas : null;
+  if (!type) type = pairsIn ? 'match' : 'single';
+  if (/^(match|emparejar|matching)$/.test(type)) {
+   if (!pairsIn) return fail('una pregunta de emparejar necesita "pairs"');
+   const pairs = pairsIn.map(p => ({ prompt: str(p && (p.prompt || p.descripcion || p.left), 400), ans: str(p && (p.ans || p.concepto || p.right), 120) })).filter(p => p.prompt && p.ans);
+   if (pairs.length < 2 || pairs.length > 8) return fail('emparejar necesita de 2 a 8 parejas completas');
+   const choices = [...new Set([...pairs.map(p => p.ans), ...(Array.isArray(x.choices) ? x.choices.map(c => str(c, 120)).filter(Boolean) : [])])];
+   if (new Set(pairs.map(p => sbNorm(p.prompt))).size !== pairs.length) return fail('hay descripciones repetidas');
+   const k = sbNorm(q + ' ' + pairs.map(p => p.prompt).join(' '));
+   if (seen.has(k)) return fail('ya la tienes');
+   seen.add(k);
+   ok.push({ type: 'match', q, choices: choices.slice(0, 10), pairs, module: mod, exp, hint });
+   return;
+  }
+  const isMulti = /^(multi|multiple|múltiple|multiple_choice|varias)$/.test(type);
+  if (!isMulti && !/^(single|simple|unica|única|test)$/.test(type)) return fail(`tipo «${type}» desconocido (usa single, multi o match)`);
+  const opts = (Array.isArray(x.opts) ? x.opts : Array.isArray(x.options) ? x.options : Array.isArray(x.opciones) ? x.opciones : []).map(o => str(o, 400).replace(/^[A-Fa-f][).]\s+/, ''));
+  if (opts.length < 2 || opts.length > 8 || opts.some(o => !o)) return fail('necesita de 2 a 8 opciones sin huecos');
+  if (new Set(opts.map(sbNorm)).size !== opts.length) return fail('hay opciones repetidas');
+  let ansIn = x.ans !== undefined ? x.ans : (x.answer !== undefined ? x.answer : x.correcta);
+  if (!Array.isArray(ansIn)) ansIn = [ansIn];
+  const ans = [];
+  for (const v of ansIn) {
+   let k = -1;
+   if (typeof v === 'number') k = v;
+   else if (typeof v === 'string' && /^\d+$/.test(v.trim())) k = parseInt(v, 10);
+   else if (typeof v === 'string' && /^[A-Ha-h]$/.test(v.trim())) k = v.trim().toUpperCase().charCodeAt(0) - 65;
+   else if (typeof v === 'string') k = opts.findIndex(o => sbNorm(o) === sbNorm(v));
+   if (!(Number.isInteger(k) && k >= 0 && k < opts.length)) return fail('la respuesta correcta ("ans") no coincide con ninguna opción');
+   if (!ans.includes(k)) ans.push(k);
+  }
+  if (!ans.length) return fail('falta la respuesta correcta ("ans")');
+  const multi = isMulti || ans.length > 1;
+  if (!multi && ans.length !== 1) return fail('una pregunta de una respuesta necesita 1 correcta');
+  if (multi && (ans.length < 2 || ans.length >= opts.length)) return fail('una pregunta múltiple necesita al menos 2 correctas y alguna incorrecta');
+  const k = sbNorm(q);
+  if (seen.has(k)) return fail('ya la tienes (o está repetida)');
+  seen.add(k);
+  ok.push(multi ? { type: 'multi', select: ans.length, q, opts, ans: ans.sort((a, b) => a - b), module: mod, exp, hint }
+                : { type: 'single', q, opts, ans, module: mod, exp, hint });
+ });
+ return { ok, bad };
+}
+
+function seAiCheck() {
+ const s = seSubject();
+ if (!s || !seState.ai) return;
+ const el = document.getElementById('se-ai-text');
+ if (el) seState.ai.text = el.value;
+ const txt = seState.ai.text.trim();
+ if (!txt) { seState.ai.result = { error: 'Pega primero la respuesta de tu IA o elige un archivo.' }; seRender(); seAiScroll(); return; }
+ const list = seAiParse(txt);
+ if (!list) seState.ai.result = { error: 'No encuentro preguntas en formato JSON. Pide a tu IA que responda solo con el array JSON de las instrucciones.' };
+ else if (!list.length) seState.ai.result = { error: 'La lista de preguntas está vacía.' };
+ else seState.ai.result = seAiValidate(list, s);
+ seRender();
+ seAiScroll();
+}
+
+function seAiAdd() {
+ const s = seSubject();
+ const r = seState && seState.ai && seState.ai.result;
+ if (!s || !r || !r.ok || !r.ok.length) return;
+ const modName = n => String((s.moduleNames || {})[n] || `Módulo ${n}`).replace(/^Módulo\s+\d+:\s*/, '');
+ let maxId = (s.questions || []).reduce((m, q) => Math.max(m, Number(q.id) || 0), 0);
+ const now = Date.now();
+ const added = r.ok.map(q => { maxId++; return { ...q, id: maxId, q: `${maxId}. ${q.q}`, topic: modName(q.module), fromAiAt: now, ...(s.custom ? {} : { _beAdded: true }) }; });
+ const prevIds = s.questions.map(q => q.id);
+ const before = s.questions;
+ s.questions = [...s.questions, ...added];
+ if (!sePersist(s)) { s.questions = before; return; }
+ let nIn = 0;
+ try { nIn = seAddToOpenSessions(s.id, prevIds, added.map(q => q.id)); } catch (e) { nIn = 0; }
+ seState.ai = { notes: seState.ai.notes, prompt: '', open: false, text: '', result: null, busy: false };
+ seRender();
+ showToast(`✅ ${added.length} pregunta${added.length === 1 ? '' : 's'} de tu IA añadida${added.length === 1 ? '' : 's'}${nIn ? ' · ya entran en tu práctica abierta' : ''}`, 4500);
+}
 
 function seSaveSettings() {
  const s = seSubject();
@@ -11322,8 +11924,8 @@ function csNewQuestionsFor(subject, docs) {
   if (q.type !== 'single') return;
   const e = String(q.exp || '');
   const m1 = e.match(/^([^:=\n]{1,90}?)\s*[:=]/);
-  const key = m1 ? sbNorm(m1[1]) : '';
   const qt = sbNorm(String(q.q || '').replace(/^\d+\.\s*/, ''));
+  const key = /^Completa según|NO aparece en/.test(String(q.q).replace(/^\d+\.\s*/, '')) ? 'q:' + qt : (m1 ? sbNorm(m1[1]) : '');
   if (!key || have.has(key) || qText.has(qt)) return;
   have.add(key); qText.add(qt);
   out.push(q);
