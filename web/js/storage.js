@@ -16,53 +16,96 @@ const TOUR_N = {
 
 const TOUR_STEPS = [
  {
+ home: 'subjects',
  target: null,
  title: '👋 ¡Bienvenido/a a Nodo!',
  desc: 'Repaso rápido por todas las funciones: perfiles independientes, asignaturas de prueba (CyberOps Associate con ' + TOUR_N.secM + ' módulos y Administración de Sistemas Operativos con ' + TOUR_N.asoM + ' temas), media proporcional en preguntas múltiples y simulacros tipo test.'
  },
  {
+ home: 'subjects',
+ target: '#app-home-body .sh-card',
+ title: '🏠 Inicio: tus asignaturas',
+ desc: 'Esta es la pantalla de inicio. Cada tarjeta es una asignatura con tu acierto, lo dominado y lo visto. Pulsa una para entrar y estudiarla.'
+ },
+ {
+ home: 'subject',
+ target: '#app-home-body .home-big',
+ title: '📈 Tu progreso y tu meta',
+ desc: 'Dentro de una asignatura ves tu acierto, cuánto te falta para tu meta, las preguntas dominadas y vistas, y tu racha de días de estudio.'
+ },
+ {
+ home: 'subject',
+ target: '#app-home-body .home-chips',
+ title: '👤 Asignatura y usuario',
+ desc: 'Cambia de asignatura o de usuario desde aquí. Cada usuario guarda por separado su progreso, notas, trampas, chuletas e historial.'
+ },
+ {
+ home: 'subject',
+ target: '#app-home-body .home-primary-grid',
+ title: '▶️ Estudiar ahora',
+ desc: 'Practicar corrige al momento, Simulacro tiene reloj y nota final, y Mis fallos repasa lo que has fallado.'
+ },
+ {
+ home: 'subject',
+ target: '#app-home-body .home-plan',
+ title: '🗓️ Plan de repaso de hoy',
+ desc: 'Nodo te propone qué temas repasar hoy según tus fallos, trampas y preguntas sin ver. Toca uno para empezar. Con fecha de examen en el planificador, el repaso se reparte por semanas.'
+ },
+ {
+ home: 'subject',
+ target: '#app-home-body .home-grid',
+ title: '🧰 Consulta y seguimiento',
+ desc: 'Tu progreso, el % por tema, chuletas, glosario, todas las preguntas y tus apuntes.'
+ },
+ {
+ home: 'subject',
+ target: '#app-home-body .home-foot-actions',
+ title: '⚙️ Ajustes y ayuda',
+ desc: 'Ajustes de la app y de la asignatura, y la guía de ayuda. Ahora te enseño la pantalla de preguntas, donde practicas.'
+ },
+ {
  target: '#user-selector-pill',
- title: '👤 1. Perfil Independiente',
+ title: '👤 Perfil Independiente',
  desc: 'Elige tu nombre aquí antes de empezar. Cada usuario guarda por separado su progreso, notas, trampas, chuletas e historial. Pulsa el porcentaje para abrir estadísticas y copias de seguridad.'
  },
  {
  target: '#subject-selector',
- title: '📚 2. Asignaturas Completas Activas',
+ title: '📚 Asignaturas Completas Activas',
  desc: 'Cambia entre tus asignaturas. Nodo trae tres de prueba: Administración de Sistemas Operativos (' + TOUR_N.asoQ + ' preguntas), CCNA1 y CyberOps Associate (' + TOUR_N.secQ + ' preguntas), y puedes crear las tuyas con tus apuntes.'
  },
  {
  target: '#btn-setup',
- title: '⚙️ 3. Modos, Penalización ASIR y Bloques Inteligentes',
+ title: '⚙️ Modos, Penalización ASIR y Bloques Inteligentes',
  desc: 'Configura Modo Práctica (con resumen automático al acabar la tanda) o Simulacro de Examen (con temporizador y penalización opcional -0,25/-0,33/-0,50).'
  },
  {
  target: '#filter-subbar',
- title: '🔍 4. Filtros Combinables y Resumen de Tanda',
+ title: '🔍 Filtros Combinables y Resumen de Tanda',
  desc: 'Filtra por tema, tipo de pregunta, estado histórico o búsqueda. En Modo Práctica puedes pulsar "Ver resultado" en cualquier momento para obtener tu nota media exacta.'
  },
  {
  target: '#question-tools-bar',
- title: '💡 5. Pistas de Apuntes, Trampas y Notas Personales',
+ title: '💡 Pistas de Apuntes, Trampas y Notas Personales',
  desc: 'Usa Pista (H) para ver el resumen de tus apuntes, Trampa (T) para marcar preguntas engañosas, Nota (N) para tus reglas mnemotécnicas o Marcar para revisar. En tus asignaturas propias, «✏️ Editar» corrige la pregunta al momento y «🔧 Para editar» la deja apartada para corregirla luego en Editar asignatura → Banco de preguntas.'
  },
  {
  target: '#btn-cheatsheet',
- title: '📖 6. Súper Chuleta, Glosario y Buscador (Tecla G)',
+ title: '📖 Súper Chuleta, Glosario y Buscador (Tecla G)',
  desc: 'Consulta al instante siglas, conceptos, fórmulas y trampas de examen, o añade tus propias chuletas. Dentro tienes el 🔤 Glosario de términos y siglas y «🔄 Ampliar desde mis apuntes», que añade lo nuevo que encuentre en los apuntes que subas.'
  },
  {
  target: '#subject-selector',
- title: '✨ 7. Tus apuntes y tus propias asignaturas',
+ title: '✨ Tus apuntes y tus propias asignaturas',
  desc: 'Sube tus apuntes en Word o PDF (beta: solo PDFs con texto seleccionable, sin OCR) para leerlos en «Mis apuntes» o para crear una asignatura nueva con preguntas, chuletas y glosario generados a partir de ellos. Luego puedes editarla: nombre, icono, módulos y banco de preguntas.'
  },
  {
  target: '#btn-mod-stats',
- title: '📊 8. Porcentaje por Tema y Mapa',
+ title: '📊 Porcentaje por Tema y Mapa',
  desc: 'Consulta tu acierto proporcional por tema en "% Tema" y haz clic en cualquiera para practicarlo, o abre "Mapa" para saltar a cualquier pregunta.'
  },
  {
  target: '#btn-help',
- title: '❓ 9. Guía de Ayuda siempre disponible',
+ title: '❓ Guía de Ayuda siempre disponible',
  desc: 'Pulsa "Ayuda" (o la tecla ?) cuando quieras consultar la guía completa o repetir este tour.'
  }
 ];
