@@ -75,6 +75,8 @@ function glParseMd(md) {
 }
 
 function glBuiltin(sid) {
+ const pk = typeof SUBJECTS_DB === 'object' && SUBJECTS_DB[sid];
+ if (pk && Array.isArray(pk.glossary) && pk.glossary.length) return pk.glossary.map(e => ({ ...e, src: 'base' })); // glosario del paquete .zip
  if (glBuiltinCache[sid]) return glBuiltinCache[sid];
  const el = GL_BUILTIN_SRC[sid] && document.getElementById(GL_BUILTIN_SRC[sid]);
  glBuiltinCache[sid] = el ? glParseMd(el.textContent).map(e => ({ ...e, src: 'base' })) : [];
