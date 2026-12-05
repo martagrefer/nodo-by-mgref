@@ -33,6 +33,7 @@ js/  (scripts clásicos, NO módulos ES; comparten ámbito global y se cargan en
   android.js        Puente Android (apkRunAction, importBackupFromText, copias, actualizaciones)
   app.js            Selector de inicio, Object.assign(window,...) e initApp
   notes.js          Mis apuntes (IndexedDB, docx/pdf)  | subject-builder.js  Asignatura desde apuntes
+  decks.js          Mazos personalizados (importar banco .json, plantilla, exportar fallos JSON)
   home.js           Vista de inicio                    | subject-editor.js   Editor de asignatura
   glossary.js       Glosario                           | extras.js           UI extra
   subject-pack.js   Importador de paquetes .zip (IndexedDB; puede sustituir aso/redes/sad; alias cyberops_es->sad en data.js) | progress-backup.js  Respaldo de progreso .json (userAccount)
