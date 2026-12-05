@@ -323,11 +323,13 @@ function plSchedule(pl, mods) {
   weeks.push({ i, start, end, topics: [], q: 0 });
  }
  const totalQ = pending.reduce((t, r) => t + Math.max(1, r.total), 0);
- let acc = 0;
+ let acc = 0, w0 = false;
  pending.forEach(r => {
-  const w = weeks[Math.min(S - 1, Math.floor(acc * S / totalQ))];
+  const n = Math.max(1, r.total);
+  // Semana según el punto medio del tema en el total de preguntas; el primero siempre va a la 1.ª
+  const w = weeks[w0 ? Math.min(S - 1, Math.floor((acc + n / 2) * S / totalQ)) : 0];
   w.topics.push(r); w.q += r.total;
-  acc += Math.max(1, r.total);
+  acc += n; w0 = true;
  });
  return { days, pending, weeks };
 }
@@ -422,7 +424,7 @@ function renderPlanner() {
     ? `<div class="pl-chips">${w.topics.map(chip).join('')}</div>`
     : `<div class="pl-chips"><button type="button" class="pl-chip is-review" onclick="plReview()">🔁 Repaso general y simulacros</button></div>`;
    return `<div class="pl-week ${w.i === 0 ? 'is-now' : ''}">
-    <div class="pl-week-h"><b>Semana ${w.i + 1}${w.i === 0 ? '<span class="pl-week-now">Ahora</span>' : ''}</b><span>${escapeHtml(range)}${w.q ? ` · ${w.q} preguntas` : ''}</span></div>
+    <div class="pl-week-h"><b>Semana ${w.i + 1}${w.i === 0 ? '<span class="pl-week-now">Ahora</span>' : ''}</b><span>${escapeHtml(range)}${w.q ? ` · ${w.q} preg.` : ''}</span></div>
     ${body}
    </div>`;
   }).join('') + `<p class="pl-note">Los temas con más fallos o sin ver van primero, y las semanas se reparten por número de preguntas. El plan se reajusta solo: lo que marques como estudiado sale del reparto y lo que no te dé tiempo pasa a las semanas siguientes.</p>`;
