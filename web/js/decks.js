@@ -61,6 +61,7 @@ function deckBuildSubject(raw) {
  ok.forEach((q, i) => {
   if (!q.id) q.id = ++nextId;
   q.q = `${q.id}. ${q.q}`;
+  if (q.en && q.en.q) q.en.q = `${q.id}. ${q.en.q}`;
   q.topic = str(topicByIdx.get(q.q.replace(/^\d+\.\s*/, '')) || '', 80) || moduleNames[q.module] || `Módulo ${q.module}`;
  });
  const name = str(src.shortName || src.name || src.nombre, 60) || 'Mazo importado';

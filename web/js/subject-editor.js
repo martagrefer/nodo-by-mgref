@@ -529,6 +529,13 @@ function seAiValidate(list, s) {
    const wn = seNormWhyNot(x.whyNot !== undefined ? x.whyNot : (x.why_not !== undefined ? x.why_not : (x.wrong_why !== undefined ? x.wrong_why : x.porQueNo)));
    if (wn) extra.whyNot = wn;
   }
+  // Versión en inglés opcional (solo paquetes/mazos): q_en, opts_en, exp_en, hint_en, pairs[].prompt_en/ans_en, choices_en
+  const en = {};
+  if (s.keepIds) {
+   const qe = str(x.q_en || x.question_en, 1200); if (qe) en.q = seStripNum(qe);
+   const ee = str(x.exp_en || x.explanation_en, 1500); if (ee) en.exp = ee;
+   const he = str(x.hint_en, 400); if (he) en.hint = he;
+  }
   let type = String(x.type || x.tipo || '').toLowerCase();
   const pairsIn = Array.isArray(x.pairs) ? x.pairs : Array.isArray(x.parejas) ? x.parejas : null;
   if (!type) type = pairsIn ? 'match' : 'single';
@@ -541,7 +548,17 @@ function seAiValidate(list, s) {
    const k = sbNorm(q + ' ' + pairs.map(p => p.prompt).join(' '));
    if (seen.has(k)) return fail('ya la tienes');
    seen.add(k);
-   ok.push({ type: 'match', q, choices: choices.slice(0, 10), pairs, module: mod, exp, hint, ...extra });
+   if (s.keepIds) {
+    const pe = pairsIn.filter(p => p && str(p.prompt || p.descripcion || p.left, 400) && str(p.ans || p.concepto || p.right, 120));
+    if (pe.length === pairs.length && pe.every(p => str(p.prompt_en, 400))) {
+     en.pairs = pe.map((p, i) => ({ prompt: str(p.prompt_en, 400), ans: str(p.ans_en, 120) || pairs[i].ans }));
+     const enOf = {};
+     pairs.forEach((p, i) => { enOf[p.ans] = en.pairs[i].ans; });
+     if (Array.isArray(x.choices) && Array.isArray(x.choices_en)) x.choices.forEach((c, i) => { const k = str(c, 120), v = str(x.choices_en[i], 120); if (k && v && !enOf[k]) enOf[k] = v; });
+     en.choices = choices.slice(0, 10).map(c => enOf[c] || c);
+    }
+   }
+   ok.push({ type: 'match', q, choices: choices.slice(0, 10), pairs, module: mod, exp, hint, ...extra, ...(Object.keys(en).length ? { en } : {}) });
    return;
   }
   const isMulti = /^(multi|multiple|múltiple|multiple_choice|varias)$/.test(type);
@@ -568,8 +585,13 @@ function seAiValidate(list, s) {
   const k = sbNorm(q);
   if (seen.has(k)) return fail('ya la tienes (o está repetida)');
   seen.add(k);
-  ok.push(multi ? { type: 'multi', select: ans.length, q, opts, ans: ans.sort((a, b) => a - b), module: mod, exp, hint, ...extra }
-                : { type: 'single', q, opts, ans, module: mod, exp, hint, ...extra });
+  if (s.keepIds) {
+   const oe = Array.isArray(x.opts_en) ? x.opts_en : Array.isArray(x.options_en) ? x.options_en : null;
+   if (oe && oe.length === opts.length) { const o2 = oe.map(o => str(o, 400).replace(/^[A-Fa-f][).]\s+/, '')); if (o2.every(Boolean)) en.opts = o2; }
+  }
+  const enX = Object.keys(en).length ? { en } : {};
+  ok.push(multi ? { type: 'multi', select: ans.length, q, opts, ans: ans.sort((a, b) => a - b), module: mod, exp, hint, ...extra, ...enX }
+                : { type: 'single', q, opts, ans, module: mod, exp, hint, ...extra, ...enX });
  });
  return { ok, bad };
 }

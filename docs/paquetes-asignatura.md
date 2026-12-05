@@ -70,3 +70,9 @@ para registrarse de forma síncrona al arrancar; si no cabe, se restauran desde 
 - **`whyNot`** (por pregunta): objeto `{"0":"por qué no la 0","2":"…"}` (en emparejar `"c0"`, `"c1"`…) o array por opción. Alternativa: `manifest.wrongWhy` → JSON con el formato de `data/wrong_why.json` (`{"idPregunta":{"opción":"texto"}}`).
 - **Apuntes `.md`**: admiten tablas (`| a | b |` + fila `|---|---|`, alineación con `:`).
 - **SVG**: se muestran sobre tarjeta blanca (legibles en modo claro y oscuro).
+
+## Inglés opcional, glosario y nombres
+
+- **Inglés (botón ES/EN junto a «Pista»)**: cada pregunta puede añadir `q_en`, `opts_en` (misma longitud que `opts`), `exp_en`, `hint_en`; en `match`, `prompt_en`/`ans_en` en cada pareja (y `choices_en` alineado con `choices` para las opciones extra). Solo las preguntas con inglés muestran el botón (atajo `L`).
+- **Glosario**: `glossary.json` en la raíz del zip (o ruta en `manifest.glossary`): lista de `{term, exp, definition|def, block, parent}`. Sustituye el glosario integrado de la asignatura (se guarda en IndexedDB con el paquete).
+- **Nombres**: si el paquete sustituye `aso`, `cyberops_es` (`sad`) o `redes`, se conserva el nombre de Nodo; `name`/`fullName` del manifest solo se usan en asignaturas nuevas.

@@ -341,9 +341,10 @@ document.addEventListener('keydown', (e) => {
  if (e.key.toLowerCase() === 'g') { e.preventDefault(); toggleCheatSheetModal(true); return; }
  if (e.key.toLowerCase() === 'l') {
   e.preventDefault();
-  const cfgL = getCurrentSubjectConfig();
-  if (true) {
-   showToast(`🌐 ${cfgL.shortName} solo tiene versión en español.`);
+  const stL = getState();
+  const qL = getQuestionById(stL.filteredIds[stL.currentIndex]);
+  if (!qL || !qL.en) {
+   showToast('🌐 Esta pregunta no tiene versión en inglés.');
    return;
   }
   toggleQuestionLangPeek();

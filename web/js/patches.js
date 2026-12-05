@@ -68,24 +68,23 @@ function syncCyberopsBilingualProfiles() {
 // El botón ES/EN (y la tecla L) cambia el idioma de toda la asignatura y se recuerda
 function getDisplayQuestionData(q) {
  const cfg = getCurrentSubjectConfig();
- if (true) { // sin banco gemelo en inglés
-  return { qObj: q, isPeeked: false, langLabel: null };
- }
- const toggled = !!liveLangPeek[q.id];
- if (!toggled) {
-  return { qObj: q, isPeeked: false, langLabel: cfg.id === 'sad' ? '🇬🇧 EN' : '🇪🇸 ES' };
- }
- const twinSubj = cfg.id === 'sad' ? SUBJECTS_DB.cyberops : SUBJECTS_DB.sad;
- const twinQ = twinSubj.questions.find(item => item.id === q.id) || q;
- return { qObj: twinQ, isPeeked: true, langLabel: cfg.id === 'sad' ? '🇪🇸 Volver a ES' : '🇬🇧 Volver a EN' };
+ const en = q && q.en; // versión en inglés incluida en el paquete .zip (q_en, opts_en…)
+ if (!en) return { qObj: q, isPeeked: false, langLabel: null };
+ if (!liveLangPeek[q.id]) return { qObj: q, isPeeked: false, langLabel: '🇬🇧 EN' };
+ const twin = { ...q };
+ if (en.q) twin.q = en.q;
+ if (en.opts) twin.opts = en.opts;
+ if (en.exp) twin.exp = en.exp;
+ if (en.hint) twin.hint = en.hint;
+ if (en.pairs) twin.pairs = en.pairs;
+ if (en.choices) twin.choices = en.choices;
+ return { qObj: twin, isPeeked: true, langLabel: '🇪🇸 ES' };
 }
 
 function toggleQuestionLangPeek() {
- const cfg = getCurrentSubjectConfig();
- return; // sin banco gemelo en inglés
  const st = getState();
  const qId = st.filteredIds[st.currentIndex];
- if (!qId) return;
+ if (!qId || !(getQuestionById(qId) || {}).en) return;
  liveLangPeek[qId] = !liveLangPeek[qId];
  renderQuestionCard();
 }
@@ -622,7 +621,7 @@ renderQuestionCard = function() {
  let langBtn = document.getElementById('btn-lang-peek');
  const { qObj, isPeeked, langLabel } = getDisplayQuestionData(baseQ);
 
- if (false) { // sin banco gemelo en inglés
+ if (langLabel) { // solo si la pregunta trae versión en inglés
   const toolsBar = document.getElementById('question-tools-bar');
   if (toolsBar && !langBtn) {
    langBtn = document.createElement('button');
@@ -646,8 +645,8 @@ renderQuestionCard = function() {
  // Renderizar enunciado, explicación y pista con formato `code` y soporte bilingüe
  document.getElementById('q-text').innerHTML = formatRichText(qObj.q);
  document.getElementById('feedback-exp').innerHTML = formatRichText(qObj.exp || '');
- if (baseQ.hint) {
-  document.getElementById('hint-text').innerHTML = formatRichText(baseQ.hint);
+ if (qObj.hint || baseQ.hint) {
+  document.getElementById('hint-text').innerHTML = formatRichText(qObj.hint || baseQ.hint);
  }
 
  // Opciones Single / Multi en el idioma activo con `code`

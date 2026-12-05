@@ -16,8 +16,13 @@ const PACK_SEEDED_KEY = 'nodo_pack_notes_seeded_v1';
 const PACK_ORIG = {}; // id integrada -> asignatura original (para restaurarla al borrar el paquete)
 function packInstall(sid, subject) {
  if (NODO_BASE_SUBJECTS.includes(sid) && SUBJECTS_DB[sid] && !SUBJECTS_DB[sid].pack && !PACK_ORIG[sid]) PACK_ORIG[sid] = SUBJECTS_DB[sid];
+ // Al sustituir una asignatura integrada se conserva su nombre de Nodo (cabecera y «Configurar Sesión» siempre coinciden)
+ const orig = NODO_BASE_SUBJECTS.includes(sid) && PACK_ORIG[sid];
+ if (orig) { subject.shortName = orig.shortName; subject.fullName = orig.fullName; if (orig.icon) subject.icon = orig.icon; }
  SUBJECTS_DB[sid] = subject;
+ glResetBuiltinCache(sid);
 }
+async function glResetBuiltinCache(sid) { try { if (typeof glBuiltinCache === 'object') delete glBuiltinCache[sid]; } catch (e) { /* nada */ } }
 async function packRestoreBase(sid) {
  const s = SUBJECTS_DB[sid];
  const ok = await showConfirmDialog({ title: `¿Quitar el paquete de «${s.shortName}»?`, message: 'Se borrarán las preguntas, imágenes y apuntes del paquete importado y volverá el banco público de Nodo. Tu progreso se conserva.', confirmText: 'Quitar paquete' });
@@ -28,6 +33,7 @@ async function packRestoreBase(sid) {
  Object.keys(packBlobUrls).filter(k => k.startsWith(`pack:${sid}/`)).forEach(k => { URL.revokeObjectURL(packBlobUrls[k]); delete packBlobUrls[k]; delete EXHIBITS[k]; });
  SUBJECTS_DB[sid] = PACK_ORIG[sid] || nodoLoadJSON('data/' + sid + '.json');
  delete PACK_ORIG[sid];
+ glResetBuiltinCache(sid);
  sbSyncSelects();
  if (typeof renderCustomHeaderDropdowns === 'function') renderCustomHeaderDropdowns();
  try { switchSubject(sid); } catch (e) { if (typeof renderAll === 'function') renderAll(); }
@@ -179,6 +185,24 @@ function packNoteToHtml(text, isMd, imgs, order) {
  return { html: out.join('\n'), toc };
 }
 
+// glossary.json: lista (o {glossary:[...]}) de {term, def|definition, exp, block, parent}
+function packNormGlossary(raw) {
+ const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.glossary) ? raw.glossary : (raw && Array.isArray(raw.terms) ? raw.terms : []));
+ const s = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).trim().slice(0, n) : '';
+ const out = [];
+ list.slice(0, 3000).forEach(e => {
+  if (!e || typeof e !== 'object') return;
+  const term = s(e.term || e.termino || e.término, 160);
+  const def = s(e.def || e.definition || e.definicion || e.definición || e.desc, 2000);
+  if (!term || !def) return;
+  const r = { term, exp: s(e.exp || e.expansion || e.expansión, 200), def, block: s(e.block || e.bloque || e.cat, 60) || 'General' };
+  const parent = s(e.parent || e.padre, 160);
+  if (parent) r.parent = parent;
+  out.push(r);
+ });
+ return out;
+}
+
 // ---------- importación ----------
 async function packImportZip(file) {
  if (typeof JSZip === 'undefined') throw new Error('Falta JSZip (js/jszip.min.js).');
@@ -202,6 +226,10 @@ async function packImportZip(file) {
   src.moduleNames = tp && tp.moduleNames ? tp.moduleNames : tp;
  }
  if (manifest.moduleNames) src.moduleNames = manifest.moduleNames;
+ // Glosario: manifest.glossary o, si no, un glossary.json en la raíz del paquete
+ let glossaryRaw = null;
+ if (manifest.glossary) glossaryRaw = await packReadJson(zip, root, manifest.glossary, 'El glosario');
+ else if (zip.file(root + 'glossary.json')) glossaryRaw = await packReadJson(zip, root, 'glossary.json', 'El glosario');
  src.shortName = manifest.name;
  src.fullName = manifest.fullName || src.fullName || manifest.name;
  if (manifest.icon) src.icon = manifest.icon;
@@ -223,6 +251,10 @@ async function packImportZip(file) {
  subject.pack = true;
  subject.packVersion = String(manifest.version || '1');
  subject.sourceFiles = [file.name || 'paquete .zip'];
+ if (glossaryRaw) {
+  const gl = packNormGlossary(glossaryRaw);
+  if (gl.length) subject.glossary = gl; // sustituye el glosario de la asignatura (se guarda en IndexedDB con el paquete)
+ }
  if (NODO_BASE_SUBJECTS.includes(sid)) subject.base = true; // sustituye a una asignatura integrada
  // "Por qué no" en archivo aparte (mismo formato que data/wrong_why.json: {idPregunta: {opción: texto}})
  if (manifest.wrongWhy) {
