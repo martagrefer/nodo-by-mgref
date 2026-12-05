@@ -771,6 +771,9 @@ table{text-indent:0;border-color:inherit;border-collapse:collapse}
   .pl-chip b { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .74rem; color: var(--pA-700, #0e7490); flex: none; }
   .dark .pl-chip b { color: var(--pA-300, #67e8f9); }
   .pl-chip em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pl-wd { min-width: 2.4em; justify-content: center; }
+  .pl-wd.is-on { background: var(--pA-600, #0891b2); border-color: var(--pA-600, #0891b2); color: #fff; }
+  .pl-wd.is-on b, .dark .pl-wd.is-on b { color: #fff; }
   .pl-chip.is-review { background: rgba(var(--pB-500r, 99, 102, 241),.1); border-color: rgba(var(--pB-500r, 99, 102, 241),.28); }
   .pl-topics { display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
   .pl-topic { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid var(--pN-200, #e2e8f0); cursor: pointer; }

@@ -235,6 +235,9 @@ function sanitizeSubjectProgress(sid, s, ss) {
    const at = typeof v.at === 'string' ? v.at : new Date().toISOString();
    pl.studied[m] = v.off ? { off: true, at } : { at, auto: !!v.auto, ...(typeof v.pct === 'number' && isFinite(v.pct) ? { pct: v.pct } : {}) };
   });
+  // Días de estudio por semana (1-6; sin el campo = 7)
+  const wdn = Number(s.planner.weekDays);
+  if (Number.isInteger(wdn) && wdn >= 1 && wdn <= 6) pl.weekDays = wdn;
   subject.planner = pl;
  }
 
