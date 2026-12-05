@@ -87,6 +87,9 @@ function renderAppHome() {
  const showContinue = answered > 0 && !finished;
  const pctSess = st.sessionIds.length ? Math.round(answered / st.sessionIds.length * 100) : 0;
 
+ const doneToday = rvPlanDoneToday();
+ const statusText = rvTodayStatusText(mods, plan, goal);
+ const statusNote = statusText ? `<p class="home-plan-note" style="margin:8px 0 0;font-size:.8rem;line-height:1.4;opacity:.75">${escapeHtml(statusText)}</p>` : '';
  // Plan de repaso de hoy: chips clicables por tema con % actual y fallos
  const planBodyHtml = !(cfg.questions && cfg.questions.length)
   ? `<div class="home-plan-text">🛠️ Esta asignatura aún no tiene preguntas: su banco se está preparando. Mientras tanto puedes repasar sus chuletas.</div>
@@ -104,9 +107,9 @@ function renderAppHome() {
       <span class="home-plan-meta">${pctChip}${extraChip}<span class="home-plan-go" aria-hidden="true">${ni('arrowR')}</span></span>
      </button>`;
     }).join('')}</div>
-    <div class="home-plan-actions"><button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('plan')">${ni('play')} Empezar el plan</button></div><p class="home-plan-note" style="margin:8px 0 0;font-size:.8rem;line-height:1.4;opacity:.75">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>`
-  : `<div class="home-plan-text">¡Todo al día! Todos tus temas están por encima de tu objetivo (${goal}%).${typeof srNextDueText === 'function' && srNextDueText() ? ' ' + escapeHtml(srNextDueText()) : ''}</div>
-    <div class="home-plan-actions"><button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('quickexam')">${ni('zap')} Simulacro rápido (25 preg.)</button></div>`;
+    <div class="home-plan-actions"><button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('plan')">${ni('play')} Empezar el plan</button></div><p class="home-plan-note" style="margin:8px 0 0;font-size:.8rem;line-height:1.4;opacity:.75">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>${statusNote}`
+  : `<div class="home-plan-text">${doneToday.preg ? '¡Plan de hoy al día!' : '¡Todo al día! Todos tus temas están por encima de tu objetivo (' + goal + '%).'}${typeof srNextDueText === 'function' && srNextDueText() ? ' ' + escapeHtml(srNextDueText()) : ''}</div>
+    <div class="home-plan-actions"><button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('quickexam')">${ni('zap')} Simulacro rápido (25 preg.)</button><button type="button" class="home-btn" onclick="appHomeGo('practice')">Hacer bloque extra</button></div>${statusNote}`;
 
  const tile = (action, icon, title, sub, cls = '', badgeHtml = '') =>
   `<button type="button" class="home-tile ${cls}" onclick="appHomeGo('${action}')"><span class="home-tile-icon">${ni(icon)}</span><span class="home-tile-txt"><span class="home-tile-title">${title}</span><span class="home-tile-sub">${sub}</span></span>${badgeHtml}<span class="home-tile-go" aria-hidden="true">${ni('arrowR')}</span></button>`;
