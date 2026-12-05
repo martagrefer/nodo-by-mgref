@@ -104,7 +104,9 @@ function rvStartPlan() {
  const qs = getSubjProfile().questionStats || {};
  const lastTs = id => (qs[id] && qs[id].lastDate ? Date.parse(qs[id].lastDate) || 0 : 0);
  const unseen = shuffleArray(plan.flatMap(m => m.unseenIds));
- const pending = shuffleArray(plan.flatMap(m => m.pendingIds || [])).sort((a, b) => lastTs(a) - lastTs(b));
+ // Los temas marcados como estudiados no vuelven a pedir las ya acertadas (solo fallos, trampas y sin ver)
+ const studied = (getSubjProfile().planner || {}).studied || {};
+ const pending = shuffleArray(plan.filter(m => !(studied[m.module] && !studied[m.module].off)).flatMap(m => m.pendingIds || [])).sort((a, b) => lastTs(a) - lastTs(b));
  while (ids.length < 10 && (unseen.length || pending.length)) {
   if (pending.length) ids.push(pending.shift());
   if (ids.length < 10 && unseen.length) ids.push(unseen.shift());
@@ -112,6 +114,13 @@ function rvStartPlan() {
  if (!ids.length) ids = plan.flatMap(m => m.allIds);
  ids = ids.slice(0, 25);
  startReviewSession(ids, `Plan de hoy: ${plan.map(m => reviewModuleTag(m.module)).join(' + ')} (${ids.length} preg.)`);
+}
+
+// Aviso bajo «Empezar el plan»: solo si hay algún tema marcado como estudiado
+function rvPlanStudiedNoteText() {
+ const studied = (getSubjProfile().planner || {}).studied || {};
+ if (!Object.values(studied).some(s => s && !s.off)) return '';
+ return 'En los temas que marcaste como estudiados, el plan solo te pregunta fallos, trampas y preguntas sin ver. Para repasarlo todo, empieza una sesión de práctica.';
 }
 
 function getRecentFails(limit = 10) {
@@ -163,7 +172,7 @@ function renderReviewPanel() {
  const plan = computeTodayPlan(mods, goal);
  const planHtml = plan.length
   ? `<ul class="space-y-1.5 my-2">${plan.map(m => `<li class="text-xs sm:text-sm"><strong class="font-mono text-indigo-700 dark:text-indigo-300">${reviewModuleTag(m.module)}</strong> ${escapeHtml(m.name)} <span class="text-slate-500 dark:text-slate-400">— ${escapeHtml(m.reasons.join(' · '))}</span></li>`).join('')}</ul>
-     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Empezar el plan de hoy</button>`
+     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Empezar el plan de hoy</button>${rvPlanStudiedNoteText() ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">ℹ️ ${escapeHtml(rvPlanStudiedNoteText())}</p>` : ''}`
   : `<p class="text-xs text-slate-600 dark:text-slate-300 my-1">🎉 No hay nada pendiente: todos los temas están por encima de tu objetivo (${goal}%).</p>`;
 
  // --- Semáforo ---
