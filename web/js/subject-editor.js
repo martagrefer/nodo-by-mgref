@@ -433,7 +433,7 @@ function seAiSectionHtml(s) {
     <textarea id="se-ai-text" class="se-ta" style="min-height:120px" placeholder='[ { "type": "single", "module": 1, "q": "…", "opts": ["…","…","…","…"], "ans": [0], "exp": "…", "hint": "…" } ]' oninput="seState.ai.text=this.value">${escapeHtml(ai.text)}</textarea>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
      <label class="nt-btn" for="se-ai-file">${ni('folder')} Elegir archivo</label>
-     <input id="se-ai-file" type="file" accept=".json,.txt,application/json,text/plain" class="hidden" onchange="seAiFile(this.files[0]); this.value='';">
+     <input id="se-ai-file" type="file" accept=".json,.txt,application/json,text/plain,*/*" class="hidden" onchange="seAiFile(this);">
      <button type="button" class="nt-btn nt-btn-primary" onclick="seAiCheck()">${ni('check')} Revisar preguntas</button>
     </div>
     ${r && r.error ? `<div class="se-err">${escapeHtml(r.error)}</div>` : ''}
@@ -563,12 +563,22 @@ async function seAiPrompt(how) {
  seAiScroll();
 }
 
-function seAiFile(file) {
+function seAiFile(input) {
+ const file = input && input.files && input.files[0];
  if (!file || !seState || !seState.ai) return;
- if (file.size > 3 * 1024 * 1024) { showToast('⚠️ El archivo es demasiado grande (máx. 3 MB)'); return; }
+ if (file.size > 3 * 1024 * 1024) { showToast('⚠️ El archivo es demasiado grande (máx. 3 MB)'); input.value = ''; return; }
  const fr = new FileReader();
- fr.onload = () => { if (!seState || !seState.ai) return; seState.ai.text = String(fr.result || ''); seAiCheck(); };
- fr.onerror = () => showToast('⚠️ No pude leer el archivo');
+ fr.onload = () => {
+  input.value = '';
+  if (!seState || !seState.ai) return;
+  const txt = String(fr.result || '');
+  if (!txt.trim()) { showToast('⚠️ El archivo está vacío'); return; }
+  seState.ai.text = txt;
+  const el = document.getElementById('se-ai-text');
+  if (el) el.value = txt;
+  seAiCheck();
+ };
+ fr.onerror = () => { input.value = ''; showToast('⚠️ No pude leer el archivo. Prueba a pegar su contenido.'); };
  fr.readAsText(file);
 }
 
