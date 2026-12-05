@@ -288,6 +288,7 @@ function renderQuestionCard() {
  const qId = st.filteredIds[st.currentIndex];
  const q = getQuestionById(qId);
  if (!q) return;
+ nodoReshuffleOnOpen(q);
 
  const showCorrection = (st.mode === 'practice' && !!st.checked[qId]) || (st.mode === 'exam' && st.examSubmitted);
 
@@ -456,13 +457,7 @@ function renderQuestionCard() {
  } else if (q.type === 'match') {
  const userPairs = Array.isArray(st.answers[qId]) ? st.answers[qId] : new Array(q.pairs.length).fill('');
 
- let displayChoices = q.choices;
- if (st.shuffleOpts) {
- if (!st.shuffledOptMaps[q.id]) {
- st.shuffledOptMaps[q.id] = shuffleArray(q.choices.map((_, i) => i));
- }
- displayChoices = st.shuffledOptMaps[q.id].map(i => q.choices[i]);
- }
+ const displayChoices = getOptionOrder(q).map(i => q.choices[i]);
 
  q.pairs.forEach((pair, pIdx) => {
  const currentVal = userPairs[pIdx] || '';

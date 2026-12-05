@@ -430,7 +430,7 @@ function createDefaultSessionState(subjId) {
  flagged: {},
  hintVisible: {},
  noteOpen: {},
- shuffleOpts: false,
+ shuffleOpts: true,
  shuffledOptMaps: {},
  timerSeconds: 0,
  timerEnabled: false
