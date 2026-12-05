@@ -35,13 +35,24 @@ function openSubjectEditor(sid, qid) {
  // Si hay preguntas marcadas «para editar», se abre directamente en ellas
  const hasMarks = seEditMarks(sid).some(id => s.questions.some(q => q.id === id));
  seState = { sid, view: qid ? 'edit' : 'main', qid: qid || null, filterMod: hasMarks ? 'marked' : 'all', search: '', name: s.shortName, icon: s.icon || '📘', modNames, err: '' };
+ seState.savedSnap = seSettingsSnap();
  const m = document.getElementById('se-modal');
  m.classList.remove('hidden'); m.classList.add('flex');
  seRender();
  if (hasMarks && !qid) { const sec = document.getElementById('se-bank'); if (sec) sec.scrollIntoView({ block: 'start' }); }
 }
 
-function closeSubjectEditor() {
+// Al cerrar se guardan solos el nombre, el icono y los módulos que se hayan cambiado
+// (antes se perdían si no se pulsaba «Guardar»). Si falta algo, se queda abierto con el aviso.
+async function closeSubjectEditor() {
+ if (seState && seState.view === 'edit' && seQuestionDirty() && !(await seConfirmDiscardQuestion())) return;
+ if (seState && seSettingsDirty()) {
+  if (!seSaveSettings()) {
+   seState.view = 'main'; seState.qid = null; seState.qSnapFor = null; seRender();
+   const b = document.getElementById('se-body'); if (b) b.scrollTop = 0;
+   return;
+  }
+ }
  const m = document.getElementById('se-modal');
  if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
  seState = null;
@@ -52,9 +63,31 @@ function closeSubjectEditor() {
 }
 function isSubjectEditorOpen() { const m = document.getElementById('se-modal'); return !!(m && !m.classList.contains('hidden')); }
 // Atrás: de editar una pregunta vuelve a la lista; desde la lista cierra
-function seBack() {
- if (seState && seState.view === 'edit') { seState.view = 'main'; seState.qid = null; seState.err = ''; seRender(); return; }
+// (force: «Cancelar» descarta sin preguntar; «Volver» y el botón Atrás avisan si hay cambios sin guardar)
+async function seBack(force) {
+ if (seState && seState.view === 'edit') {
+  if (!force && seQuestionDirty() && !(await seConfirmDiscardQuestion())) return;
+  seState.view = 'main'; seState.qid = null; seState.err = ''; seState.qSnapFor = null; seRender(); return;
+ }
  closeSubjectEditor();
+}
+// Cambios pendientes en nombre, icono y nombres de módulos
+function seSettingsSnap() {
+ if (!seState) return '';
+ return JSON.stringify({ name: String(seState.name || '').replace(/\s+/g, ' ').trim(), icon: seState.icon, mods: seState.modNames });
+}
+function seSettingsDirty() { return !!seState && seState.savedSnap !== undefined && seSettingsSnap() !== seState.savedSnap; }
+function seSyncDirty() {
+ const d = seSettingsDirty();
+ document.querySelectorAll('#se-body .se-dirty').forEach(el => { el.hidden = !d; });
+}
+// Cambios pendientes en la pregunta que se está editando
+function seQuestionDirty() {
+ if (!seState || seState.view !== 'edit' || seState.qSnapFor !== seState.qid || !document.getElementById('se-q')) return false;
+ return JSON.stringify(seCollectDraft()) !== seState.qSnap;
+}
+function seConfirmDiscardQuestion() {
+ return showConfirmDialog({ title: '¿Salir sin guardar la pregunta?', message: 'Has cambiado esta pregunta y aún no la has guardado. Si sales, se pierden esos cambios.', confirmText: 'Salir sin guardar', cancelText: 'Seguir editando' });
 }
 
 // «Para editar»: marcas que se ponen al practicar o en el simulacro y que
@@ -117,9 +150,14 @@ function seRender() {
  body.innerHTML = `
   <div class="se-sec">
    <h4>Nombre e icono</h4>
-   <input id="se-name" class="se-in" maxlength="60" value="${escapeHtml(seState.name)}" oninput="seState.name=this.value" aria-label="Nombre de la asignatura">
-   <div class="sb-icons" style="margin-top:10px">${SE_ICONS.filter((ic, i, a) => a.findIndex(x => niSubjName(x) === niSubjName(ic)) === i).map(ic => `<button type="button" class="sb-ic ${niSubjName(ic) === niSubjName(seState.icon) ? 'is-on' : ''}" onclick="seState.icon='${ic}'; seRender();" aria-label="Icono ${niSubjName(ic)}">${niSubj(ic)}</button>`).join('')}</div>
-   ${!s.custom ? `${seState.err && seState.errFor === 'main' ? `<div class="se-err">${escapeHtml(seState.err)}</div>` : ''}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">${beHasMeta(s.id) ? `<button type="button" class="nt-btn" onclick="beResetMeta()">Restaurar original</button>` : ''}<button type="button" class="nt-btn nt-btn-primary" onclick="seSaveSettings()">Guardar nombre e icono</button></div>` : ''}
+   <input id="se-name" class="se-in" maxlength="60" value="${escapeHtml(seState.name)}" oninput="seState.name=this.value; seSyncDirty();" aria-label="Nombre de la asignatura">
+   <div class="sb-icons" style="margin-top:10px">${SE_ICONS.filter((ic, i, a) => a.findIndex(x => niSubjName(x) === niSubjName(ic)) === i).map(ic => `<button type="button" class="sb-ic ${niSubjName(ic) === niSubjName(seState.icon) ? 'is-on' : ''}" onclick="seState.icon='${ic}'; seRender();" aria-pressed="${niSubjName(ic) === niSubjName(seState.icon)}" aria-label="Icono ${niSubjName(ic)}">${niSubj(ic)}</button>`).join('')}</div>
+   ${seState.err && seState.errFor === 'main' ? `<div class="se-err">${escapeHtml(seState.err)}</div>` : ''}
+   <div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px">
+    <span class="se-note se-dirty" style="margin:0 auto 0 0" ${seSettingsDirty() ? '' : 'hidden'}>● Cambios sin guardar (se guardan también al salir)</span>
+    ${!s.custom && beHasMeta(s.id) ? `<button type="button" class="nt-btn" onclick="beResetMeta()">Restaurar original</button>` : ''}
+    <button type="button" class="nt-btn nt-btn-primary" onclick="seSaveSettings()">💾 Guardar ${s.custom ? 'cambios' : 'nombre e icono'}</button>
+   </div>
   </div>
   <div class="se-sec">
    <h4>Ampliar desde el temario</h4>
@@ -132,9 +170,11 @@ function seRender() {
   ${seAiSectionHtml(s)}
   ${!s.custom ? '' : `<details class="se-sec se-fold" ${seState.modsOpen ? 'open' : ''} ontoggle="seState.modsOpen=this.open">
    <summary><h4>Nombres de los módulos (${mods.length})</h4></summary>
-   <div class="se-mods">${mods.map(n => `<div class="se-mod"><span class="sb-mod-n">M${n}</span><input class="se-in" maxlength="90" value="${escapeHtml(seState.modNames[n])}" oninput="seState.modNames[${n}]=this.value" aria-label="Nombre del módulo ${n}"></div>`).join('')}</div>
-   ${seState.err && seState.errFor === 'main' ? `<div class="se-err">${escapeHtml(seState.err)}</div>` : ''}
-   <div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="nt-btn nt-btn-primary" onclick="seSaveSettings()">💾 Guardar nombre, icono y módulos</button></div>
+   <div class="se-mods">${mods.map(n => `<div class="se-mod"><span class="sb-mod-n">M${n}</span><input class="se-in" maxlength="90" value="${escapeHtml(seState.modNames[n])}" oninput="seState.modNames[${n}]=this.value; seSyncDirty();" aria-label="Nombre del módulo ${n}"></div>`).join('')}</div>
+   <div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px">
+    <span class="se-note se-dirty" style="margin:0 auto 0 0" ${seSettingsDirty() ? '' : 'hidden'}>● Cambios sin guardar</span>
+    <button type="button" class="nt-btn nt-btn-primary" onclick="seSaveSettings()">💾 Guardar cambios</button>
+   </div>
   </details>`}
   <div class="se-sec" id="se-bank">
    <h4>Editar preguntas y respuestas (${s.questions.length})</h4>
@@ -171,7 +211,7 @@ function seRenderList() {
   <div class="se-q ${marks.has(q.id) ? 'is-marked' : ''}">
    <div class="se-q-txt"><span class="se-q-meta">Q#${q.id} · M${q.module} · ${seTypeLabel(q)}${marks.has(q.id) ? '<span class="se-mark-tag">🔧 Para editar</span>' : ''}</span>${escapeHtml(seStripNum(q.q).slice(0, 200))}</div>
    <div class="se-q-btns">
-    <button type="button" class="se-mini" onclick="seState.view='edit'; seState.qid=${q.id}; seState.err=''; seRender(); document.getElementById('se-body').scrollTop=0;">✏️ Editar</button>
+    <button type="button" class="se-mini" onclick="seState.view='edit'; seState.qid=${q.id}; seState.err=''; seState.qSnapFor=null; seRender(); document.getElementById('se-body').scrollTop=0;">✏️ Editar</button>
     ${marks.has(q.id) ? `<button type="button" class="se-mini is-on" onclick="seSetMark('${safeAttrId(s.id)}', ${q.id}, false); seRender();" title="Quitar la marca «Para editar»" aria-label="Quitar la marca de la pregunta ${q.id}">✓ Hecha</button>` : ''}
     ${(s.custom || q._beAdded) ? `<button type="button" class="se-mini is-danger" onclick="seDeleteQuestion(${q.id})" title="Eliminar la pregunta" aria-label="Eliminar la pregunta ${q.id}">${ni('trash')}</button>` : (beIsEdited(s, q.id) ? `<button type="button" class="se-mini" onclick="beRestoreQuestion(${q.id})" title="Volver a la versión original de la pregunta" aria-label="Restaurar la pregunta ${q.id}">Original</button>` : '')}
    </div>
@@ -220,9 +260,11 @@ function seRenderQuestion(body, s) {
   ${seState.err ? `<div class="se-err">${escapeHtml(seState.err)}</div>` : ''}
   <div class="sb-actions">
    ${(s.custom || q._beAdded) ? `<button type="button" class="nt-btn nt-btn-danger" onclick="seDeleteQuestion(${q.id})">🗑️ Eliminar pregunta</button>` : (beIsEdited(s, q.id) ? `<button type="button" class="nt-btn" onclick="beRestoreQuestion(${q.id})">Volver al original</button>` : '')}
-   <button type="button" class="nt-btn" onclick="seBack()">Cancelar</button>
+   <button type="button" class="nt-btn" onclick="seBack(true)">Cancelar</button>
    <button type="button" class="nt-btn nt-btn-primary" onclick="seSaveQuestion()">💾 Guardar pregunta</button>
   </div>`;
+ // Foto del formulario al abrir la pregunta, para avisar si se sale sin guardar
+ if (seState.qSnapFor !== q.id) { seState.qSnapFor = q.id; seState.qSnap = JSON.stringify(seCollectDraft()); }
 }
 
 // Al renombrar un concepto de emparejar, actualiza los desplegables
@@ -328,6 +370,7 @@ async function beRestoreQuestion(qid) {
  if (b && b.q) delete b.q[String(qid)];
  try { localStorage.setItem(BE_KEY, JSON.stringify(all)); beCache = all; } catch (e) {}
  sePersist(s);
+ seState.qSnapFor = null;
  seRender();
  showToast('Pregunta restaurada');
 }
@@ -336,7 +379,7 @@ function beResetMeta() {
  if (!s || s.custom || !s._beOrigMeta) return;
  s.shortName = s._beOrigMeta.shortName; s.icon = s._beOrigMeta.icon;
  seState.name = s.shortName; seState.icon = s.icon;
- if (sePersist(s)) { seRender(); showToast('Nombre e icono originales'); }
+ if (sePersist(s)) { seState.savedSnap = seSettingsSnap(); seRender(); showToast('Nombre e icono originales'); }
 }
 // Ampliar glosario o preguntas desde «Mis apuntes» sin salir de los ajustes
 async function seExpand(kind) {
@@ -632,19 +675,21 @@ function seAiAdd() {
 
 function seSaveSettings() {
  const s = seSubject();
- if (!s) return;
+ if (!s) return false;
  const name = seState.name.replace(/\s+/g, ' ').trim();
  seState.errFor = 'main';
- if (!name) { seState.err = 'La asignatura necesita un nombre.'; seRender(); return; }
+ if (!name) { seState.err = 'La asignatura necesita un nombre.'; seRender(); return false; }
  if (!s.custom) {
   seState.err = '';
   s.shortName = name.length > 28 ? name.slice(0, 27) + '…' : name;
   s.icon = seState.icon;
-  if (sePersist(s)) { seRender(); showToast('Nombre e icono guardados'); }
-  return;
+  if (!sePersist(s)) return false;
+  seState.savedSnap = seSettingsSnap();
+  seRender(); showToast('✅ Nombre e icono guardados');
+  return true;
  }
  const empty = Object.keys(seState.modNames).find(n => !String(seState.modNames[n]).trim());
- if (empty) { seState.err = `El módulo ${empty} necesita un nombre.`; seRender(); return; }
+ if (empty) { seState.err = `El módulo ${empty} necesita un nombre.`; seState.modsOpen = true; seRender(); return false; }
  seState.err = '';
  s.shortName = name.length > 28 ? name.slice(0, 27) + '…' : name;
  s.fullName = `${name} (desde tus apuntes)`;
@@ -654,7 +699,10 @@ function seSaveSettings() {
   s.moduleNames[n] = `Módulo ${n}: ${v}`;
   (s.cheatSheet || []).forEach(c => { if (c.mod === `Mód. ${n}`) c.term = v; });
  });
- if (sePersist(s)) { seRender(); showToast('✅ Cambios guardados'); }
+ if (!sePersist(s)) return false;
+ seState.savedSnap = seSettingsSnap();
+ seRender(); showToast('✅ Cambios guardados');
+ return true;
 }
 
 async function seSaveQuestion() {
@@ -717,7 +765,7 @@ async function seSaveQuestion() {
  if (!s.custom && !q._beAdded) beMarkEdited(s, q.id);
  if (!sePersist(s)) return;
  seSetMark(s.id, q.id, false); // ya está corregida
- seState.view = 'main'; seState.qid = null; seState.err = '';
+ seState.view = 'main'; seState.qid = null; seState.err = ''; seState.qSnapFor = null;
  seRender();
  showToast(keyChanged ? '✅ Pregunta guardada · su progreso se ha reiniciado porque cambió la respuesta' : '✅ Pregunta guardada', keyChanged ? 5000 : 2500);
 }
@@ -772,7 +820,7 @@ async function seDeleteQuestion(qid) {
  seResetQuestionProgress(s.id, [qid], true);
  if (!sePersist(s)) return;
  seSetMark(s.id, qid, false);
- seState.view = 'main'; seState.qid = null; seState.err = '';
+ seState.view = 'main'; seState.qid = null; seState.err = ''; seState.qSnapFor = null;
  seRender();
  showToast(`🗑️ Pregunta Q#${qid} eliminada`);
 }
