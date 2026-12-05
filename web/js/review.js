@@ -297,11 +297,21 @@ function plParse(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); retur
 function plDaysLeft(pl) { const d = plParse(pl.examDate); return d ? Math.round((d - plToday()) / 86400000) : null; }
 function plFmt(d) { return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', ''); }
 
-// Reparte los temas pendientes (en orden) entre las semanas que quedan; si quedan
+// «Necesidad» de un tema pendiente: misma ponderación que el plan de hoy (fallos, trampas,
+// % por debajo de la meta, sin ver y por consolidar) pero sin el espaciado por días, que
+// no depende del examen. Así «Esta semana» sigue lo que el plan de hoy prioriza.
+function plNeed(r, goal) {
+ const weak = r.pct !== null && r.pct < goal ? (goal - r.pct) / 10 : 0;
+ return r.fails * 3 + r.traps * 2 + weak + Math.min(3, r.unseen * 0.5) + Math.min(2, (r.pendingIds || []).length * 0.3);
+}
+// Reparte los temas pendientes entre las semanas que quedan: primero los de más necesidad
+// y por número de preguntas (un tema grande ocupa más semanas que uno pequeño); si quedan
 // 3 semanas o más, la última se reserva para repaso general y simulacros.
 function plSchedule(pl, mods) {
  const days = plDaysLeft(pl);
- const pending = plSortMods(mods).filter(r => !plIsStudied(pl, r.module));
+ const goal = Math.max(10, Math.min(100, Number(getUserProfile().targetScore) || 75));
+ const pending = plSortMods(mods).filter(r => !plIsStudied(pl, r.module))
+  .map(r => ({ r, n: plNeed(r, goal) })).sort((a, b) => b.n - a.n).map(x => x.r); // estable: empates por número de tema
  if (days === null || days <= 0) return { days, pending, weeks: [] };
  const today = plToday();
  const W = Math.ceil(days / 7);
@@ -310,9 +320,15 @@ function plSchedule(pl, mods) {
  for (let i = 0; i < W; i++) {
   const start = new Date(today); start.setDate(start.getDate() + i * 7);
   const end = new Date(today); end.setDate(end.getDate() + Math.min(i * 7 + 6, days - 1));
-  weeks.push({ i, start, end, topics: [] });
+  weeks.push({ i, start, end, topics: [], q: 0 });
  }
- pending.forEach((r, k) => { weeks[Math.floor(k * S / pending.length)].topics.push(r); });
+ const totalQ = pending.reduce((t, r) => t + Math.max(1, r.total), 0);
+ let acc = 0;
+ pending.forEach(r => {
+  const w = weeks[Math.min(S - 1, Math.floor(acc * S / totalQ))];
+  w.topics.push(r); w.q += r.total;
+  acc += Math.max(1, r.total);
+ });
  return { days, pending, weeks };
 }
 
@@ -406,10 +422,10 @@ function renderPlanner() {
     ? `<div class="pl-chips">${w.topics.map(chip).join('')}</div>`
     : `<div class="pl-chips"><button type="button" class="pl-chip is-review" onclick="plReview()">🔁 Repaso general y simulacros</button></div>`;
    return `<div class="pl-week ${w.i === 0 ? 'is-now' : ''}">
-    <div class="pl-week-h"><b>Semana ${w.i + 1}${w.i === 0 ? '<span class="pl-week-now">Ahora</span>' : ''}</b><span>${escapeHtml(range)}</span></div>
+    <div class="pl-week-h"><b>Semana ${w.i + 1}${w.i === 0 ? '<span class="pl-week-now">Ahora</span>' : ''}</b><span>${escapeHtml(range)}${w.q ? ` · ${w.q} preguntas` : ''}</span></div>
     ${body}
    </div>`;
-  }).join('') + `<p class="pl-note">El plan se reajusta solo: lo que marques como estudiado sale del reparto y lo que no te dé tiempo pasa a las semanas siguientes.</p>`;
+  }).join('') + `<p class="pl-note">Los temas con más fallos o sin ver van primero, y las semanas se reparten por número de preguntas. El plan se reajusta solo: lo que marques como estudiado sale del reparto y lo que no te dé tiempo pasa a las semanas siguientes.</p>`;
 
  const topicsHtml = mods.length ? mods.map(r => {
   const on = plIsStudied(pl, r.module);
