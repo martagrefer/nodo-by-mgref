@@ -913,6 +913,47 @@ function notesJump(hid) {
  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// Desde el buscador global: salta a la sección y resalta los términos buscados
+function notesFocusHit(hid, terms) {
+ const r = document.getElementById('nt-reader');
+ const art = r && r.querySelector('.nt-doc');
+ if (!art) return;
+ const nz = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+ const ts = (terms || []).filter(w => w.length > 1);
+ let first = null;
+ if (ts.length) {
+  const walker = document.createTreeWalker(art, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+   const txt = node.nodeValue;
+   const low = Array.from(txt).map(nz).join('');
+   if (low.length !== txt.length) return;
+   const ranges = [];
+   ts.forEach(w => { let i = low.indexOf(w); while (i >= 0) { ranges.push([i, i + w.length]); i = low.indexOf(w, i + w.length); } });
+   if (!ranges.length) return;
+   ranges.sort((a, b) => a[0] - b[0]);
+   const frag = document.createDocumentFragment();
+   let pos = 0;
+   ranges.forEach(([a, b]) => {
+    if (a < pos) return;
+    if (a > pos) frag.appendChild(document.createTextNode(txt.slice(pos, a)));
+    const mk = document.createElement('mark');
+    mk.className = 'nt-hit';
+    mk.textContent = txt.slice(a, b);
+    frag.appendChild(mk);
+    if (!first) first = mk;
+    pos = b;
+   });
+   if (pos < txt.length) frag.appendChild(document.createTextNode(txt.slice(pos)));
+   node.parentNode.replaceChild(frag, node);
+  });
+ }
+ const target = (hid && document.getElementById(hid) && art.contains(document.getElementById(hid))) ? document.getElementById(hid) : null;
+ const el = first || target;
+ if (el) el.scrollIntoView({ behavior: 'smooth', block: first ? 'center' : 'start' });
+}
+
 function notesRender() {
  const modal = document.getElementById('notes-modal');
  if (!modal || modal.classList.contains('hidden')) return;

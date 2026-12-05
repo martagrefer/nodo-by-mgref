@@ -1819,3 +1819,7 @@ html.dark #question-container > div:first-child{background:var(--pN-950) !import
 #filter-subbar > div > div:first-child > :not(#current-mode-badge):not(.hidden):not(.ns-native) { flex: 1 1 auto; }
 #filter-subbar > div > div:last-child { flex: 1 1 14rem; }
 #filter-subbar > div > div:last-child > .relative { flex: 1 1 auto; width: auto; }
+
+/* Término buscado resaltado en un apunte (buscador global) */
+.nt-doc mark.nt-hit { background: rgba(252, 211, 77, .55); color: inherit; border-radius: 3px; padding: 0 2px; }
+.dark .nt-doc mark.nt-hit { background: rgba(251, 191, 36, .35); }

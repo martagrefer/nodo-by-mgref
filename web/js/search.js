@@ -97,15 +97,21 @@ function gsCollect(terms) {
 
  try {
   if (typeof notesDocs !== 'undefined' && Array.isArray(notesDocs)) notesDocs.forEach(d => {
-   const name = d.fileName || d.name || 'Apunte';
-   let hit = gsMatch(name, terms) ? { sub: '', text: '' } : null;
-   if (!hit) {
-    for (const b of (d.blocks || [])) {
-     const t = b.text || gsPlain(b.html);
-     if (t && gsMatch(t, terms)) { hit = { text: t }; break; }
-    }
+   const name = d.title || d.fileName || d.name || 'Apunte';
+   const modLbl = d.module ? `Tema ${d.module}` : '';
+   // Se trocea el HTML por secciones (cada <hN id="nt-h…">) para saltar a la que contiene el término
+   const parts = String(d.html || '').split(/(?=<h[1-6] id="nt-h)/);
+   let found = 0;
+   for (const part of parts) {
+    const m = part.match(/^<h[1-6] id="(nt-h[^"]+)"[^>]*>([\s\S]*?)<\/h[1-6]>/);
+    const hid = m ? m[1] : '';
+    const head = m ? gsPlain(m[2]) : '';
+    const plain = gsPlain(part);
+    if (!gsMatch(plain, terms)) continue;
+    res.apuntes.push({ title: name, sec: head, sub: [modLbl, head].filter(Boolean).join(' · '), text: plain, id: d.id, hid });
+    if (++found >= 5) break;
    }
-   if (hit) res.apuntes.push({ title: name, sub: d.module ? `Tema ${d.module}` : '', text: hit.text, id: d.id });
+   if (!found && gsMatch(name, terms)) res.apuntes.push({ title: name, sec: '', sub: modLbl, text: '', id: d.id, hid: '' });
   });
  } catch (e) {}
 
@@ -143,7 +149,7 @@ function gsRender() {
   const list = res[key];
   const shown = gsState.open[key] ? list : list.slice(0, GS_PER_SECTION);
   const rows = shown.map((r, i) => `
-   <button type="button" onclick="gsGo('${kind}', ${key === 'preguntas' || key === 'apuntes' ? JSON.stringify(r.id).replace(/"/g, '&quot;') : i}, '${key}')" class="w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition">
+   <button type="button" onclick="gsGo('${kind}', ${key === 'preguntas' ? JSON.stringify(r.id).replace(/"/g, '&quot;') : i}, '${key}')" class="w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition">
     <div class="flex items-baseline justify-between gap-2"><span class="text-sm font-bold">${gsHi(r.title, terms)}</span>${r.sub ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">${escapeHtml(r.sub)}</span>` : ''}</div>
     ${r.text ? `<div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${gsHi(gsSnippet(r.text, terms, 140), terms)}</div>` : ''}
    </button>`).join('');
@@ -182,8 +188,11 @@ function gsGo(kind, ref, key) {
  if (kind === 'apunte') {
   closeGlobalSearch();
   Promise.resolve(toggleNotesModal(true)).then(() => {
-   notesSelectedId = ref;
+   const item = (res.apuntes || [])[ref];
+   if (!item) return;
+   notesSelectedId = item.id;
    notesRender();
+   if (typeof notesFocusHit === 'function') notesFocusHit(item.hid, gsTerms());
   });
   return;
  }
