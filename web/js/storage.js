@@ -240,10 +240,22 @@ function sanitizeSubjectProgress(sid, s, ss) {
   // Días de estudio por semana (1-6; sin el campo = 7)
   const wdn = Number(s.planner.weekDays);
   if (Number.isInteger(wdn) && wdn >= 1 && wdn <= 6) pl.weekDays = wdn;
+  // Días de estudio concretos (0 = domingo … 6 = sábado; sin el campo = los de weekDays o todos)
+  if (Array.isArray(s.planner.studyDays)) {
+   const sd = [...new Set(s.planner.studyDays.filter(n => Number.isInteger(n) && n >= 0 && n <= 6))].sort((a, b) => a - b);
+   if (sd.length >= 1 && sd.length <= 6) pl.studyDays = sd;
+  }
+  // Reparto fijo de temas por bloques de fechas (si no es válido se rehace solo)
+  const spl = s.planner.split, reD = /^\d{4}-\d{2}-\d{2}$/;
+  if (isObj(spl) && typeof spl.key === 'string' && spl.key.length <= 24 && Array.isArray(spl.b) && spl.b.length >= 1 && spl.b.length <= 60) {
+   const b = spl.b.filter(x => isObj(x) && reD.test(x.s || '') && reD.test(x.e || '') && Array.isArray(x.t))
+    .map(x => ({ s: x.s, e: x.e, r: x.r ? 1 : 0, t: x.t.filter(m => (typeof m === 'string' || typeof m === 'number') && String(m).length <= 12).map(String).slice(0, 300) }));
+   if (b.length === spl.b.length) pl.split = { key: spl.key, b };
+  }
   // Cuota de hoy del plan (fecha, preguntas hechas y objetivo)
   const dl = s.planner.daily;
   if (isObj(dl) && /^\d{4}-\d{2}-\d{2}$/.test(dl.date || '') && Number.isFinite(Number(dl.done)) && Number.isFinite(Number(dl.target))) {
-   pl.daily = { date: dl.date, done: Math.max(0, Math.floor(Number(dl.done))), target: Math.max(1, Math.floor(Number(dl.target))), ...(typeof dl.key === 'string' && dl.key.length <= 24 ? { key: dl.key } : {}) };
+   pl.daily = { date: dl.date, done: Math.max(0, Math.floor(Number(dl.done))), target: Math.max(0, Math.floor(Number(dl.target))), ...(typeof dl.key === 'string' && dl.key.length <= 24 ? { key: dl.key } : {}) };
   }
   subject.planner = pl;
  }
