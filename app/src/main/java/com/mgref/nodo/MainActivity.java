@@ -148,9 +148,15 @@ public class MainActivity extends Activity {
                         && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
                 if (multiple) intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 String[] accept = fileChooserParams != null ? fileChooserParams.getAcceptTypes() : null;
-                boolean docx = accept != null && java.util.Arrays.toString(accept).contains("docx");
+                String acceptStr = accept != null ? java.util.Arrays.toString(accept) : "";
+                boolean docx = acceptStr.contains("docx");
+                // Paquetes .zip: tipo */* (algunos gestores no etiquetan bien los .zip) pero sugerimos los MIME de zip
+                boolean zip = acceptStr.contains("zip");
+                if (zip) intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                        "application/zip", "application/x-zip-compressed", "application/octet-stream"});
                 startActivityForResult(Intent.createChooser(intent,
-                                docx ? "Seleccionar apuntes (.docx)" : "Seleccionar archivo de respaldo"),
+                                zip ? "Seleccionar paquete de asignatura (.zip)"
+                                        : docx ? "Seleccionar apuntes (.docx)" : "Seleccionar archivo de respaldo"),
                         FILE_CHOOSER_REQUEST_CODE);
                 return true;
             }
