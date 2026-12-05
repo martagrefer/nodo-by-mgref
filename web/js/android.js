@@ -216,6 +216,16 @@ function renderAppSettingsPanel() {
    <div class="set-row"><span>Importar copia de seguridad<small>Restaura el progreso desde un archivo .json exportado antes.</small></span>
     <label class="home-btn" style="cursor:pointer">⬆️ Importar .json<input type="file" accept=".json,application/json" class="hidden" onchange="toggleAppSettingsModal(false); importUserProfileBackup(event)"></label></div>
   </section>
+  <section class="set-sec">
+   <h4>📚 Mazos personalizados</h4>
+   <p class="set-text">Importa un banco de preguntas propio en <em>.json</em>; se guarda en la app junto a las asignaturas por defecto.</p>
+   <div class="set-row"><span>Importar mazo<small>Archivo .json con la estructura de la plantilla.</small></span>
+    <label class="home-btn" style="cursor:pointer">⬆️ Importar mazo<input type="file" accept=".json,application/json" class="hidden" onchange="importDeckFile(event)"></label></div>
+   <div class="set-row"><span>Plantilla de ejemplo<small>Descarga un .json con la estructura esperada.</small></span>
+    <button type="button" class="home-btn" onclick="deckDownloadTemplate()">⬇️ Plantilla .json</button></div>
+   <div class="set-row"><span>Historial de fallos<small>Respalda en JSON las preguntas falladas de esta asignatura.</small></span>
+    <button type="button" class="home-btn" onclick="exportFailedToJson()">⬇️ Exportar fallos .json</button></div>
+  </section>
   ${IS_ANDROID_APP ? `<section class="set-sec">
    <h4>🆕 Actualizaciones</h4>
    <div class="set-row"><span>Versión instalada<small>${escapeHtml(ver.versionName)} (${escapeHtml(String(ver.versionCode))}) · ${escapeHtml(updLine)}</small></span>
