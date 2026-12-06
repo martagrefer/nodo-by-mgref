@@ -1843,6 +1843,20 @@ html.dark #question-container > div:first-child{background:var(--pN-950) !import
 #filter-subbar > div > div:last-child > .relative { flex: 1 1 auto; width: auto; }
 
 /* Término buscado resaltado en un apunte (buscador global) */
+.nt-search { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 14px; border-bottom:1px solid rgba(var(--pN-500r, 100, 116, 139),.2); }
+.nt-search.hidden, .nt-find.hidden, .nt-search-clear.hidden { display:none; }
+.nt-search-box { flex:1 1 220px; min-width:0; display:flex; align-items:center; gap:6px; padding:0 8px 0 10px; border-radius:12px; background:rgba(var(--pN-500r, 100, 116, 139),.1); border:1px solid rgba(var(--pN-500r, 100, 116, 139),.3); }
+.nt-search-box:focus-within { border-color:var(--pA-500, #06b6d4); }
+.nt-search-box input { flex:1; min-width:0; height:40px; background:transparent; border:0; outline:0; color:inherit; font-size:16px; }
+.nt-search-clear { width:32px; height:32px; border-radius:10px; color:inherit; background:rgba(var(--pN-500r, 100, 116, 139),.15); }
+.nt-find { display:flex; align-items:center; gap:6px; }
+.nt-find .nt-btn { min-width:40px; min-height:40px; justify-content:center; }
+.nt-find-n { min-width:84px; text-align:center; font-size:.8rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.nt-item-count { font-size:.7rem; font-weight:800; color:var(--pA-600, #0891b2); }
+.dark .nt-item-count { color:var(--pA-300, #67e8f9); }
+.nt-item-snip { font-size:.74rem; line-height:1.35; opacity:.8; }
+.nt-item-snip mark.nt-hit { background:rgba(252,211,77,.55); color:inherit; border-radius:3px; padding:0 1px; }
+.nt-doc mark.nt-hit-cur { background:#f59e0b; color:#1f1300; outline:2px solid #b45309; }
 .nt-doc mark.nt-hit { background: rgba(252, 211, 77, .55); color: inherit; border-radius: 3px; padding: 0 2px; }
 .dark .nt-doc mark.nt-hit { background: rgba(251, 191, 36, .35); }
 

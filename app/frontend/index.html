@@ -1210,6 +1210,18 @@
     <button type="button" class="nt-close" onclick="toggleNotesModal(false)" aria-label="Cerrar apuntes">✕</button>
    </div>
   </div>
+  <div id="nt-search" class="nt-search hidden">
+   <div class="nt-search-box">
+    <span class="nt-search-ic" aria-hidden="true">🔍</span>
+    <input id="nt-q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar palabras en mis apuntes…" aria-label="Buscar palabras en mis apuntes" oninput="notesSearchInput(this.value)" onkeydown="notesSearchKey(event)">
+    <button type="button" id="nt-q-clear" class="nt-search-clear hidden" onclick="notesSearchClear()" aria-label="Borrar búsqueda">✕</button>
+   </div>
+   <div id="nt-find" class="nt-find hidden">
+    <button type="button" class="nt-btn" onclick="notesFindStep(-1)" aria-label="Coincidencia anterior">▲</button>
+    <span id="nt-find-n" class="nt-find-n" aria-live="polite"></span>
+    <button type="button" class="nt-btn" onclick="notesFindStep(1)" aria-label="Coincidencia siguiente">▼</button>
+   </div>
+  </div>
   <div class="nt-body">
    <aside id="nt-list" class="nt-list"></aside>
    <section id="nt-reader" class="nt-reader"></section>
