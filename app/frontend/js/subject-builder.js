@@ -900,7 +900,7 @@ function sbDemoRender(body) {
  } else if (st === 1) {
   inner = `<h4>2. Los títulos se convierten en módulos</h4>
    <p>Nodo usa los títulos del documento (Título 1, Título 2…) como módulos. Aquí salen ${a.modules.length}:</p>
-   <div class="sb-mods">${a.modules.map(m => `<div class="sb-mod"><span class="sb-mod-n">M${m.n}</span><span class="sb-mod-name">${escapeHtml(m.name)}</span><span class="sb-mod-q">${perMod[m.n] || 0} preg.</span></div>`).join('')}</div>
+   <div class="sb-mods">${a.modules.map(m => `<div class="sb-mod"><span class="sb-mod-n">T${m.n}</span><span class="sb-mod-name">${escapeHtml(m.name)}</span><span class="sb-mod-q">${perMod[m.n] || 0} preg.</span></div>`).join('')}</div>
    <p class="sb-muted">Los apuntes de cada módulo se guardan también en «Mis apuntes», con su índice.</p>`;
  } else if (st === 2) {
   inner = `<h4>3. Vista previa antes de crearla</h4>
@@ -1001,7 +1001,7 @@ function sbRender() {
   </div>
   ${a.questions.length < 4 ? `<p style="color:#f59e0b;font-weight:700;margin-bottom:12px">⚠️ Salen muy pocas preguntas. Funciona mejor con apuntes que tengan títulos y definiciones del tipo «Concepto: explicación».</p>` : ''}
   <div class="sb-muted" style="margin-bottom:6px">Módulos detectados (de los títulos de ${escapeHtml(sbDraft.files.map(f => f.name).join(', '))})</div>
-  <div class="sb-mods">${a.modules.map(m => `<div class="sb-mod"><span class="sb-mod-n">M${m.n}</span><span class="sb-mod-name">${escapeHtml(m.name)}${m.unit ? `<span class="sb-mod-unit">${escapeHtml(m.unit)}</span>` : ''}</span><span class="sb-mod-q ${perMod[m.n] ? '' : 'is-zero'}">${perMod[m.n] || 0} preg.</span></div>`).join('')}</div>
+  <div class="sb-mods">${a.modules.map(m => `<div class="sb-mod"><span class="sb-mod-n">T${m.n}</span><span class="sb-mod-name">${escapeHtml(m.name)}${m.unit ? `<span class="sb-mod-unit">${escapeHtml(m.unit)}</span>` : ''}</span><span class="sb-mod-q ${perMod[m.n] ? '' : 'is-zero'}">${perMod[m.n] || 0} preg.</span></div>`).join('')}</div>
   ${samples.length ? `<div class="sb-muted" style="margin-bottom:6px">Ejemplos de preguntas generadas</div>${samples.map(sampleHtml).join('')}` : ''}
   <label class="sb-check"><input type="checkbox" ${sbDraft.saveNotes ? 'checked' : ''} onchange="sbDraft.saveNotes=this.checked"> Guardar también los apuntes en «Mis apuntes», ordenados por módulo</label>
   <div class="sb-actions">

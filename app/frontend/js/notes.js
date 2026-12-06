@@ -157,11 +157,11 @@ function notesCompare(a, b) {
 function notesModuleLabel(m) {
  const cfg = getCurrentSubjectConfig();
  if (!m) return 'Sin tema asignado';
- return (cfg.moduleNames && cfg.moduleNames[m]) || `${cfg.id === 'aso' ? 'Tema' : 'Módulo'} ${m}`;
+ return topicName(m) || `Tema ${m}`;
 }
 
 function notesModuleTag(m) {
- return m ? (getCurrentSubjectConfig().id === 'aso' ? 'T' : 'M') + m : '—';
+ return topicTag(m);
 }
 
 // Detecta "Tema 3", "Módulo 12", "T3", "M5", "UD 4"... dentro de los límites de la asignatura.
@@ -845,6 +845,11 @@ async function notesImportFiles(fileList) {
 async function notesSetModule(id, module) {
  const d = notesDocs.find(x => x.id === id);
  if (!d) return;
+ if (module === 'new') {
+  const v = window.prompt('Nombre del tema nuevo (déjalo vacío para solo numerarlo)', '');
+  if (v === null) { notesRender(); return; }
+  module = topicAdd(v);
+ }
  d.module = parseInt(module, 10) || 0;
  await notesDbRun('readwrite', store => { store.put(d); });
  notesDocs.sort(notesCompare);
@@ -899,13 +904,16 @@ async function notesDeleteAll() {
 
 function notesSelect(id) {
  notesSelectedId = id;
+ notesManageOpen = false;
  notesRender();
  const r = document.getElementById('nt-reader');
  if (r) r.scrollTop = 0;
+ if (notesHits.length) notesFindShow(0);
 }
 
 function notesBackToList() {
  notesSelectedId = null;
+ notesManageOpen = false;
  notesRender();
 }
 
@@ -914,45 +922,121 @@ function notesJump(hid) {
  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// Desde el buscador global: salta a la sección y resalta los términos buscados
-function notesFocusHit(hid, terms) {
- const r = document.getElementById('nt-reader');
- const art = r && r.querySelector('.nt-doc');
- if (!art) return;
- const nz = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
- const ts = (terms || []).filter(w => w.length > 1);
- let first = null;
- if (ts.length) {
-  const walker = document.createTreeWalker(art, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(node => {
-   const txt = node.nodeValue;
-   const low = Array.from(txt).map(nz).join('');
-   if (low.length !== txt.length) return;
-   const ranges = [];
-   ts.forEach(w => { let i = low.indexOf(w); while (i >= 0) { ranges.push([i, i + w.length]); i = low.indexOf(w, i + w.length); } });
-   if (!ranges.length) return;
-   ranges.sort((a, b) => a[0] - b[0]);
-   const frag = document.createDocumentFragment();
-   let pos = 0;
-   ranges.forEach(([a, b]) => {
-    if (a < pos) return;
-    if (a > pos) frag.appendChild(document.createTextNode(txt.slice(pos, a)));
-    const mk = document.createElement('mark');
-    mk.className = 'nt-hit';
-    mk.textContent = txt.slice(a, b);
-    frag.appendChild(mk);
-    if (!first) first = mk;
-    pos = b;
-   });
-   if (pos < txt.length) frag.appendChild(document.createTextNode(txt.slice(pos)));
-   node.parentNode.replaceChild(frag, node);
-  });
+// ---- Búsqueda de palabras dentro de Mis apuntes ----
+let notesQuery = '';
+let notesHits = [];     // <mark> del apunte abierto
+let notesHitIdx = -1;
+let notesSearchTimer = null;
+const notesNz = c => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function notesTerms() { return notesNz(notesQuery).split(/\s+/).filter(w => w.length > 1); }
+function notesPlain(d) {
+ if (!d._plain || d._plainLen !== (d.html || '').length) {
+  d._plain = String(d.html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+  d._plainLen = (d.html || '').length;
  }
- const target = (hid && document.getElementById(hid) && art.contains(document.getElementById(hid))) ? document.getElementById(hid) : null;
- const el = first || target;
- if (el) el.scrollIntoView({ behavior: 'smooth', block: first ? 'center' : 'start' });
+ return d._plain;
+}
+// Recuento de coincidencias de un apunte; null si no contiene TODAS las palabras
+function notesCount(d, ts) {
+ const low = notesNz(notesPlain(d) + ' ' + (d.title || ''));
+ let n = 0;
+ for (const w of ts) {
+  let i = low.indexOf(w), c = 0;
+  if (i < 0) return null;
+  while (i >= 0) { c++; i = low.indexOf(w, i + w.length); }
+  n += c;
+ }
+ return n;
+}
+function notesSnippet(d, ts) {
+ const plain = notesPlain(d);
+ const low = Array.from(plain).map(notesNz).join('');
+ if (low.length !== plain.length) return '';
+ let at = -1;
+ ts.forEach(w => { const i = low.indexOf(w); if (i >= 0 && (at < 0 || i < at)) at = i; });
+ if (at < 0) return '';
+ const from = Math.max(0, at - 40), to = Math.min(plain.length, at + 90);
+ let html = escapeHtml(plain.slice(from, to));
+ ts.forEach(w => { html = html.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => `<mark class="nt-hit">${m}</mark>`); });
+ return (from > 0 ? '…' : '') + html + (to < plain.length ? '…' : '');
+}
+// Envuelve en <mark> todas las coincidencias (sin tildes ni mayúsculas) y devuelve los <mark>
+function notesHighlight(art, terms) {
+ const marks = [];
+ const ts = (terms || []).filter(w => w.length > 1);
+ if (!art || !ts.length) return marks;
+ const walker = document.createTreeWalker(art, NodeFilter.SHOW_TEXT);
+ const nodes = [];
+ while (walker.nextNode()) nodes.push(walker.currentNode);
+ nodes.forEach(node => {
+  const txt = node.nodeValue;
+  const low = Array.from(txt).map(notesNz).join('');
+  if (low.length !== txt.length) return;
+  const ranges = [];
+  ts.forEach(w => { let i = low.indexOf(w); while (i >= 0) { ranges.push([i, i + w.length]); i = low.indexOf(w, i + w.length); } });
+  if (!ranges.length) return;
+  ranges.sort((a, b) => a[0] - b[0]);
+  const frag = document.createDocumentFragment();
+  let pos = 0;
+  ranges.forEach(([a, b]) => {
+   if (a < pos) return;
+   if (a > pos) frag.appendChild(document.createTextNode(txt.slice(pos, a)));
+   const mk = document.createElement('mark');
+   mk.className = 'nt-hit';
+   mk.textContent = txt.slice(a, b);
+   frag.appendChild(mk);
+   marks.push(mk);
+   pos = b;
+  });
+  if (pos < txt.length) frag.appendChild(document.createTextNode(txt.slice(pos)));
+  node.parentNode.replaceChild(frag, node);
+ });
+ return marks;
+}
+function notesFindShow(i, scroll = true) {
+ if (!notesHits.length) { notesHitIdx = -1; notesFindLabel(); return; }
+ notesHitIdx = ((i % notesHits.length) + notesHits.length) % notesHits.length;
+ notesHits.forEach((m, k) => m.classList.toggle('nt-hit-cur', k === notesHitIdx));
+ if (scroll) notesHits[notesHitIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+ notesFindLabel();
+}
+function notesFindStep(d) { if (notesHits.length) notesFindShow(notesHitIdx + d); }
+function notesFindLabel() {
+ const find = document.getElementById('nt-find'), n = document.getElementById('nt-find-n');
+ if (!find || !n) return;
+ const reading = !!(notesSelectedId && notesTerms().length);
+ find.classList.toggle('hidden', !reading);
+ n.textContent = notesHits.length ? `${notesHitIdx + 1} de ${notesHits.length}` : 'Sin coincidencias';
+}
+function notesSearchInput(v) {
+ notesQuery = v;
+ clearTimeout(notesSearchTimer);
+ notesSearchTimer = setTimeout(notesRender, 180);
+}
+function notesSearchKey(e) {
+ if (e.key === 'Enter') {
+  e.preventDefault();
+  clearTimeout(notesSearchTimer);
+  if (notesQuery !== e.target.value) { notesQuery = e.target.value; notesRender(); }
+  else if (notesHits.length) notesFindStep(e.shiftKey ? -1 : 1);
+ } else if (e.key === 'Escape' && notesQuery) { e.stopPropagation(); notesSearchClear(); }
+}
+function notesSearchClear() {
+ notesQuery = '';
+ const i = document.getElementById('nt-q');
+ if (i) { i.value = ''; i.focus(); }
+ notesRender();
+}
+// Desde el buscador global: abre el apunte con la búsqueda aplicada y salta a la sección
+function notesFocusHit(hid, terms) {
+ notesQuery = (terms || []).join(' ');
+ const i = document.getElementById('nt-q');
+ if (i) i.value = notesQuery;
+ notesRender();
+ if (!notesHits.length) {
+  const el = hid && document.getElementById(hid);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ }
 }
 
 function notesRender() {
@@ -965,12 +1049,26 @@ function notesRender() {
  const listEl = document.getElementById('nt-list');
  const readerEl = document.getElementById('nt-reader');
  const panel = modal.querySelector('.nt-panel');
- const max = getSubjectMaxModule(cfg.id);
+ const searchBar = document.getElementById('nt-search');
+ if (searchBar) searchBar.classList.toggle('hidden', !notesDocs.length || notesBusy);
+ const qClear = document.getElementById('nt-q-clear');
+ if (qClear) qClear.classList.toggle('hidden', !notesQuery);
+ const qTerms = notesTerms();
+ const qCounts = {};
+ if (qTerms.length) notesDocs.forEach(d => { qCounts[d.id] = notesCount(d, qTerms); });
+ notesHits = []; notesHitIdx = -1;
+ const max = topicsMax(cfg.id);
 
  if (notesBusy) {
   listEl.innerHTML = '<div class="nt-empty"><div class="nt-spin"></div>Leyendo tus apuntes…</div>';
   readerEl.innerHTML = '';
   panel.classList.remove('is-reading');
+  return;
+ }
+
+ if (notesManageOpen && !notesDocs.length) {
+  listEl.innerHTML = `<div class="nt-cover"><button type="button" class="nt-btn nt-btn-sm" onclick="notesBackToList()">← Volver a los apuntes</button></div>`;
+  notesRenderManage(panel, readerEl);
   return;
  }
 
@@ -980,7 +1078,7 @@ function notesRender() {
   readerEl.innerHTML = `<div class="nt-empty nt-empty-big">
    <div class="nt-empty-ic">${ni('books')}</div>
    <b>Aún no tienes apuntes de ${escapeHtml(cfg.shortName)}</b>
-   <p>Pulsa <b>«Añadir .docx / .pdf»</b> y elige uno o varios archivos de Word o PDF. Se ordenan solos por ${cfg.id === 'aso' ? 'tema' : 'módulo'}:</p>
+   <p>Pulsa <b>«Añadir .docx / .pdf»</b> y elige uno o varios archivos de Word o PDF. Se ordenan solos por tema:</p>
    <p class="nt-pdf-note"><span class="nt-beta">Beta</span> <b>PDF:</b> solo se admiten PDFs con texto seleccionable (que puedas copiar y pegar). Los escaneados o hechos de fotos necesitan OCR y no se pueden leer. Con PDF el formato puede salir menos fiel que con Word y no se importan las imágenes.</p>
    <ul>
     <li>Por el nombre del archivo: <code>Tema 3 - DHCP.docx</code>, <code>M5_Protocolos.docx</code>…</li>
@@ -990,32 +1088,49 @@ function notesRender() {
    </ul>
    <p class="nodo-legal-note"><b>Derechos de autor:</b> no importes material de Cisco con derechos de autor (temarios, presentaciones, exámenes o preguntas oficiales). Usa solo tus propios apuntes.</p>
    <p class="nt-muted">Se guardan solo en este dispositivo.</p>
+   <p><button type="button" class="nt-btn" onclick="notesManageTopics(true)">🗂️ Gestionar temas</button></p>
   </div>`;
   return;
  }
 
  const groups = {};
- notesDocs.forEach(d => { (groups[d.module || 0] = groups[d.module || 0] || []).push(d); });
- const order = Object.keys(groups).map(Number).sort((a, b) => (a || 9999) - (b || 9999));
- const covered = order.filter(m => m).length;
- listEl.innerHTML = `<div class="nt-cover">${covered} de ${max} ${cfg.id === 'aso' ? 'temas' : 'módulos'} con apuntes</div>` + order.map(m => `
+  const shownDocs = qTerms.length ? notesDocs.filter(d => qCounts[d.id] !== null) : notesDocs;
+  shownDocs.forEach(d => { (groups[d.module || 0] = groups[d.module || 0] || []).push(d); });
+  const td = topicsData(cfg.id);
+  if (!qTerms.length) td.extra.forEach(n => { if (!td.hidden.includes(n) && !groups[n]) groups[n] = []; });
+  const tl = topicsList(cfg.id);
+  const pos = m => { const i = tl.indexOf(m); return i >= 0 ? i : 1000 + m; };
+  const order = Object.keys(groups).map(Number).sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || pos(a) - pos(b));
+  const covered = order.filter(m => m && groups[m].length).length;
+  const total = tl.length || max;
+  const manageBtn = ' <button type="button" class="nt-btn nt-btn-sm" onclick="notesManageTopics(true)">🗂️ Gestionar temas</button>';
+  const coverTxt = qTerms.length
+   ? (shownDocs.length ? `${shownDocs.length} apunte${shownDocs.length > 1 ? 's' : ''} con «${escapeHtml(notesQuery.trim())}»` : `Ningún apunte contiene «${escapeHtml(notesQuery.trim())}»`)
+   : (notesQuery.trim() ? 'Escribe al menos 2 letras para buscar' : `${covered} de ${total} temas con apuntes`) + manageBtn;
+  listEl.innerHTML = `<div class="nt-cover">${coverTxt}</div>` + order.map(m => `
   <div class="nt-group">
    <div class="nt-group-head"><span class="nt-tag">${notesModuleTag(m)}</span><span>${escapeHtml(notesModuleLabel(m))}</span></div>
+   ${m === 0 ? '<div class="nt-muted nt-group-note">Sin tema: ábrelos y elige uno en el desplegable.</div>' : ''}
+   ${!groups[m].length ? '<div class="nt-muted nt-group-note">Tema sin apuntes todavía. Asígnale alguno desde su desplegable.</div>' : ''}
    ${groups[m].map(d => `<button type="button" class="nt-item ${d.id === notesSelectedId ? 'is-on' : ''}" onclick="notesSelect('${d.id}')">
      <span class="nt-item-title">${escapeHtml(d.title)}</span>
      <span class="nt-item-sub">${escapeHtml(d.fileName)}</span>
+     ${qTerms.length ? `<span class="nt-item-count">${qCounts[d.id]} coincidencia${qCounts[d.id] > 1 ? 's' : ''}</span><span class="nt-item-snip">${notesSnippet(d, qTerms)}</span>` : ''}
     </button>`).join('')}
   </div>`).join('');
 
+ if (notesManageOpen) { notesRenderManage(panel, readerEl); return; }
  const d = notesDocs.find(x => x.id === notesSelectedId);
  if (!d) {
   panel.classList.remove('is-reading');
   readerEl.innerHTML = '<div class="nt-empty">Elige un apunte de la lista para leerlo.</div>';
+  notesFindLabel();
   return;
  }
  panel.classList.add('is-reading');
  const opts = ['<option value="0">Sin tema asignado</option>'];
- for (let i = 1; i <= max; i++) opts.push(`<option value="${i}" ${d.module === i ? 'selected' : ''}>${escapeHtml(notesModuleLabel(i))}</option>`);
+ topicsList(cfg.id).forEach(i => opts.push(`<option value="${i}" ${d.module === i ? 'selected' : ''}>${escapeHtml(topicTag(i) + ' · ' + notesModuleLabel(i))}</option>`));
+ opts.push('<option value="new">➕ Crear tema nuevo…</option>');
  const toc = (d.toc || []).filter(h => h.lvl <= 3);
  readerEl.innerHTML = `
   <div class="nt-read-head">
@@ -1031,12 +1146,15 @@ function notesRender() {
   <article class="nt-doc">${d.html}</article>`;
  const on = listEl.querySelector('.nt-item.is-on');
  if (on) on.scrollIntoView({ block: 'nearest' });
+ if (qTerms.length) notesHits = notesHighlight(readerEl.querySelector('.nt-doc'), qTerms);
+ notesFindShow(0, notesHits.length > 0);
+ if (!qTerms.length) notesFindLabel();
 }
 
 async function toggleNotesModal(show, opts = {}) {
  const modal = document.getElementById('notes-modal');
  if (!modal) return;
- if (!show) { modal.classList.add('hidden'); modal.classList.remove('flex'); return; }
+ if (!show) { modal.classList.add('hidden'); modal.classList.remove('flex'); notesQuery = ''; const qi = document.getElementById('nt-q'); if (qi) qi.value = ''; return; }
  modal.classList.remove('hidden');
  modal.classList.add('flex');
  await notesLoad();
@@ -1082,7 +1200,7 @@ async function updateHintNotesButton() {
   const q = getCurrentSubjectConfig().questions.find(x => x.id === qId);
   const has = q && notesDocs.some(d => d.module === q.module);
   btn.classList.toggle('hidden', !has);
-  if (has) btn.textContent = `📚 Ver mis apuntes del ${getCurrentSubjectConfig().id === 'aso' ? 'tema' : 'módulo'} ${q.module}`;
+  if (has) btn.textContent = `📚 Ver mis apuntes del tema ${q.module}`;
  } catch (e) { btn.classList.add('hidden'); }
 }
 
@@ -1103,3 +1221,69 @@ async function updateHintNotesButton() {
  }
 })();
 
+
+// ---- Gestionar temas (nombre, orden, crear y quitar) ----
+let notesManageOpen = false;
+
+function notesManageTopics(open) {
+ notesManageOpen = !!open;
+ if (open) notesSelectedId = null;
+ notesRender();
+}
+
+function notesRenderManage(panel, readerEl) {
+ const cfg = getCurrentSubjectConfig();
+ const list = topicsList(cfg.id);
+ const cnt = n => notesDocs.filter(d => d.module === n).length;
+ panel.classList.add('is-reading');
+ readerEl.innerHTML = `
+  <div class="nt-read-head">
+   <button type="button" class="nt-back" onclick="notesBackToList()">← Apuntes</button>
+   <h4 class="nt-read-title">🗂️ Temas de ${escapeHtml(cfg.shortName)}</h4>
+   <div class="nt-read-tools"><button type="button" class="nt-btn nt-btn-primary" onclick="notesAddTopic()">➕ Nuevo tema</button></div>
+  </div>
+  <p class="nt-muted" style="margin:6px 0 10px">Cambia el nombre, el orden en esta lista o crea temas que no salieron al importar. El número (T1, T2…) no cambia, así que tu progreso y tus copias siguen valiendo.</p>
+  <ul class="nt-topics">${list.map((n, i) => {
+   const q = topicQuestionCount(n), a = cnt(n);
+   return `<li class="nt-topic-row">
+    <span class="nt-tag">${topicTag(n)}</span>
+    <input type="text" class="nt-topic-input" maxlength="80" value="${escapeHtml(topicName(n))}" placeholder="Tema ${n}" aria-label="Nombre de ${topicTag(n)}" onchange="notesTopicRename(${n}, this.value)">
+    <span class="nt-topic-act"><span class="nt-topic-meta">${a} apunte${a === 1 ? '' : 's'} · ${q} preg.</span>
+    <button type="button" class="nt-btn nt-btn-sm" ${i === 0 ? 'disabled' : ''} onclick="notesTopicMove(${n}, -1)" aria-label="Subir ${topicTag(n)}">▲</button>
+    <button type="button" class="nt-btn nt-btn-sm" ${i === list.length - 1 ? 'disabled' : ''} onclick="notesTopicMove(${n}, 1)" aria-label="Bajar ${topicTag(n)}">▼</button>
+    <button type="button" class="nt-btn nt-btn-sm nt-btn-danger" ${q ? 'disabled title="Tiene preguntas: no se puede quitar, solo renombrar o mover"' : ''} onclick="notesTopicRemove(${n})" aria-label="Quitar ${topicTag(n)}">🗑️</button></span>
+   </li>`;
+  }).join('')}</ul>`;
+}
+
+function notesAddTopic() {
+ const v = window.prompt('Nombre del tema nuevo (puede quedar vacío)', '');
+ if (v === null) return;
+ topicAdd(v);
+ notesRender();
+ showToast('✅ Tema creado');
+}
+
+function notesTopicRename(n, v) {
+ topicRename(n, v);
+ notesRender();
+}
+
+function notesTopicMove(n, dir) {
+ topicMove(n, dir);
+ notesRender();
+}
+
+async function notesTopicRemove(n) {
+ const a = notesDocs.filter(d => d.module === n);
+ const ok = await showConfirmDialog({ title: `¿Quitar ${topicTag(n)}?`, message: a.length ? `Sus ${a.length} apunte${a.length > 1 ? 's' : ''} pasarán a «Sin tema asignado» y podrás asignarles otro tema.` : 'El tema está vacío.', confirmText: 'Quitar tema' });
+ if (!ok) return;
+ if (a.length) {
+  a.forEach(d => { d.module = 0; });
+  await notesDbRun('readwrite', store => { a.forEach(d => store.put(d)); });
+  notesDocs.sort(notesCompare);
+ }
+ topicRemove(n);
+ notesRender();
+ updateHintNotesButton();
+}
