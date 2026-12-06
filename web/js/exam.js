@@ -305,7 +305,7 @@ function renderQuestionCard() {
  document.getElementById('q-index-label').textContent = `Pregunta ${st.currentIndex + 1} de ${st.filteredIds.length} (Q#${q.id})`;
 
  const modBadge = document.getElementById('q-module-badge');
- modBadge.textContent = cfg.id === 'aso' ? `Tema ${q.module} • ${q.topic}` : `Módulo ${q.module} • Tema ${q.topic}`;
+ modBadge.textContent = `Tema ${q.module} • ${q.topic}`;
  modBadge.title = cfg.moduleNames[q.module] || '';
 
  const typeBadge = document.getElementById('q-type-badge');
@@ -385,7 +385,7 @@ function renderQuestionCard() {
 
  if (isHintOpen) {
  document.getElementById('hint-box-header').textContent = `Pista de Apuntes (${cfg.shortName})`;
- document.getElementById('hint-ref-tag').textContent = cfg.id === 'aso' ? `Tema ${q.module} • ${q.topic}` : `Módulo ${q.module} • Tema ${q.topic}`;
+ document.getElementById('hint-ref-tag').textContent = `Tema ${q.module} • ${q.topic}`;
  document.getElementById('hint-text').textContent = q.hint;
  hintBox.classList.remove('hidden');
  } else {

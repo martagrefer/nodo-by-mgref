@@ -228,6 +228,13 @@ function sanitizeSubjectProgress(sid, s, ss) {
   customCheatSheet: cheats, attemptsHistory: hist };
  // Nota objetivo propia de la asignatura (50-100); sin ella se usa la global
  { const g = Number(s.goal); if (s.goal != null && Number.isFinite(g) && g >= 50 && g <= 100) subject.goal = Math.round(g); else delete subject.goal; }
+ // Temas editables (nombres, temas nuevos, ocultos y orden de Mis apuntes)
+ if (isObj(s.topics)) {
+  const ints = arr => Array.isArray(arr) ? [...new Set(arr.filter(n => Number.isInteger(n) && n >= 1 && n <= 200))] : [];
+  const names = {};
+  if (isObj(s.topics.names)) Object.keys(s.topics.names).forEach(k => { if (/^\d{1,3}$/.test(k) && typeof s.topics.names[k] === 'string' && s.topics.names[k].trim()) names[k] = s.topics.names[k].trim().slice(0, 80); });
+  subject.topics = { names, extra: ints(s.topics.extra), hidden: ints(s.topics.hidden), order: ints(s.topics.order) };
+ } else delete subject.topics;
  // Planificación (fecha de examen y temas estudiados)
  if (isObj(s.planner)) {
   const pl = { examDate: /^\d{4}-\d{2}-\d{2}$/.test(s.planner.examDate || '') ? s.planner.examDate : '', studied: {} };

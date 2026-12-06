@@ -176,7 +176,7 @@ function renderAppHome() {
    ${tile('cheats', 'book', 'Chuletas', 'Siglas, conceptos, fórmulas', 'is-compact')}
    ${tile('glossary', 'list', 'Glosario', (() => { const n = typeof glCount === 'function' ? glCount() : 0; return n ? `${n} términos y siglas` : 'Términos y siglas'; })(), 'is-compact')}
    ${tile('questions', 'grid', 'Todas las preguntas', 'Ir a la sesión actual', 'is-compact')}
-   ${tile('notes', 'books', 'Mis apuntes', (() => { const n = typeof notesCountForCurrent === 'function' ? notesCountForCurrent() : null; return n ? `${n} apunte${n > 1 ? 's' : ''} de ${escapeHtml(cfg.shortName)}, por ${cfg.id === 'aso' ? 'tema' : 'módulo'}` : 'Añade .docx o .pdf y se ordenan por temas'; })(), 'is-compact')}
+   ${tile('notes', 'books', 'Mis apuntes', (() => { const n = typeof notesCountForCurrent === 'function' ? notesCountForCurrent() : null; return n ? `${n} apunte${n > 1 ? 's' : ''} de ${escapeHtml(cfg.shortName)}, por tema` : 'Añade .docx o .pdf y se ordenan por temas'; })(), 'is-compact')}
   </div>
   <div class="home-foot-actions">
    <button type="button" class="home-foot-btn" onclick="appHomeGo('settings')">${ni('gear')} ${IS_ANDROID_APP ? 'Ajustes de la app' : 'Ajustes'}</button>
@@ -406,6 +406,7 @@ function initApp() {
   fillStaticCounts();
   initA11y();
   loadState();
+  if (typeof topicsApplyAll === 'function') topicsApplyAll();
   syncCyberopsBilingualProfiles();
 
   Object.values(appStore.users || {}).forEach(u => {
