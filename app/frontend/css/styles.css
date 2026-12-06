@@ -1987,6 +1987,45 @@ html.dark #app-home .home-primary-grid .home-act:nth-child(3){border-color:var(-
 .dark .nt-btn.cr-btn { color: #fda4af; }
 .nt-btn.cr-btn:hover { background: rgba(244,63,94,.25); border-color: rgba(244,63,94,.55); }
 
+/* Banco de preguntas (mapa de todas las preguntas con filtros) */
+#bank-modal { z-index: 60; }
+.bank-box { background:#fff; color:#0f172a; border:1px solid #e2e8f0; border-radius:16px; max-width:56rem; width:100%; max-height:88vh; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,.35); }
+.dark .bank-box { background:#0f172a; color:#e2e8f0; border-color:#1e293b; }
+.bank-head { padding:18px 20px 6px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.bank-head h3 { font-size:1.1rem; font-weight:700; }
+.bank-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:.72rem; color:#64748b; margin-top:4px; }
+.bank-legend .is-ok { color:#059669; } .bank-legend .is-part { color:#d97706; } .bank-legend .is-bad { color:#e11d48; }
+.bank-x { width:36px; height:36px; border-radius:10px; color:#64748b; font-size:1rem; }
+.bank-chips { display:flex; flex-wrap:wrap; gap:6px; padding:8px 20px 0; }
+.bank-chip { padding:6px 12px; min-height:32px; border-radius:999px; border:1px solid #cbd5e1; font-size:.78rem; font-weight:600; display:inline-flex; align-items:center; gap:5px; }
+.dark .bank-chip { border-color:#475569; }
+.bank-chip.is-on { border-color:#06b6d4; background:rgba(6,182,212,.15); color:#0e7490; }
+.dark .bank-chip.is-on { color:#67e8f9; }
+.bank-search { margin:10px 20px 0; padding:9px 12px; border-radius:10px; border:1px solid #cbd5e1; background:transparent; font-size:.9rem; }
+.dark .bank-search { border-color:#475569; }
+.bank-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 20px 0; font-size:.75rem; color:#64748b; }
+.bank-edit { padding:8px 12px; min-height:36px; border-radius:10px; border:1px solid #06b6d4; color:#0e7490; font-weight:700; font-size:.8rem; white-space:nowrap; }
+.dark .bank-edit { color:#67e8f9; }
+.bank-body { padding:12px 20px 16px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; }
+.bank-sec { background:rgba(148,163,184,.1); border:1px solid rgba(148,163,184,.25); border-radius:12px; padding:12px; }
+.bank-sec-h { display:flex; justify-content:space-between; gap:8px; font-size:.78rem; font-weight:700; color:#4338ca; margin-bottom:10px; }
+.dark .bank-sec-h { color:#a5b4fc; }
+.bank-sec-h span:last-child { font-family:ui-monospace,monospace; font-size:.7rem; color:#64748b; font-weight:400; white-space:nowrap; }
+.bank-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+@media (min-width:640px) { .bank-grid { grid-template-columns:repeat(10,1fr); } }
+@media (min-width:768px) { .bank-grid { grid-template-columns:repeat(12,1fr); } }
+.bank-q { position:relative; height:36px; border-radius:8px; border:1px solid #cbd5e1; background:rgba(100,116,139,.08); font-family:ui-monospace,monospace; font-size:.75rem; font-weight:700; color:#475569; }
+.dark .bank-q { border-color:#475569; color:#94a3b8; }
+.bank-q.is-ok { border-color:#10b981; background:rgba(16,185,129,.18); color:#047857; }
+.bank-q.is-part { border-color:#f59e0b; background:rgba(245,158,11,.18); color:#b45309; }
+.bank-q.is-bad { border-color:#f43f5e; background:rgba(244,63,94,.18); color:#be123c; }
+.dark .bank-q.is-ok { color:#6ee7b7; } .dark .bank-q.is-part { color:#fcd34d; } .dark .bank-q.is-bad { color:#fda4af; }
+.bank-q i { position:absolute; top:-6px; right:-3px; font-style:normal; font-size:.62rem; color:#f59e0b; }
+.bank-empty { text-align:center; color:#64748b; padding:24px 0; font-size:.9rem; }
+.bank-foot { padding:12px 20px; border-top:1px solid rgba(148,163,184,.3); }
+.bank-cta { width:100%; min-height:44px; border-radius:12px; background:#06b6d4; color:#042f3a; font-weight:700; font-size:.9rem; }
+.bank-cta:disabled { opacity:.5; }
+
 /* Revisión de preguntas: atajos y selección múltiple */
 .cr-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
 .cr-quick .nt-btn { flex: 1 1 200px; justify-content: center; }

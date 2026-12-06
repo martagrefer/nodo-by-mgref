@@ -176,7 +176,7 @@ function renderAppHome() {
    ${tile('topics', 'trend', '% por tema', 'Acierto de cada tema', 'is-compact')}
    ${tile('cheats', 'book', 'Chuletas', 'Siglas, conceptos, fórmulas', 'is-compact')}
    ${tile('glossary', 'list', 'Glosario', (() => { const n = typeof glCount === 'function' ? glCount() : 0; return n ? `${n} términos y siglas` : 'Términos y siglas'; })(), 'is-compact')}
-   ${tile('questions', 'grid', 'Todas las preguntas', 'Ir a la sesión actual', 'is-compact')}
+   ${tile('bank', 'grid', 'Banco de preguntas', (() => { const n = typeof getActiveBankQuestions === 'function' ? getActiveBankQuestions().length : 0; return n ? `${n} preguntas: filtra, busca y practica` : 'Filtra, busca y practica'; })(), 'is-compact')}
    ${tile('notes', 'books', 'Mis apuntes', (() => { const n = typeof notesCountForCurrent === 'function' ? notesCountForCurrent() : null; return n ? `${n} apunte${n > 1 ? 's' : ''} de ${escapeHtml(cfg.shortName)}, por tema` : 'Añade .docx o .pdf y se ordenan por temas'; })(), 'is-compact')}
    ${tile('search', 'search', 'Búsqueda global', 'Preguntas, chuletas, glosario y apuntes', 'is-compact')}
   </div>
