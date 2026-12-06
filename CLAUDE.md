@@ -3,44 +3,58 @@
 1. **Exploración delegada:** Nunca leas múltiples archivos del repositorio en el hilo principal para buscar dónde está una función o componente. Lanza siempre un subagente para explorar el código y devuelve únicamente un resumen breve con las rutas exactas de los archivos implicados.
 2. **Lectura quirúrgica:** Abre y lee solo los archivos estrictamente necesarios para la tarea actual. No escanees carpetas enteras por defecto.
 3. **Respuestas concisas:** Ve directo al grano. Evita explicaciones largas, introducciones de cortesía o repetir el código completo si solo has cambiado tres líneas.
-4. **Flujo de Git:** Trabaja siempre en una rama nueva por cada tarea o bug. Al terminar, indica qué archivos has tocado, abre el PR y avísame cuando esté listo (o haz merge solo si te lo he pedido explícitamente en el prompt).
-5. **Aviso de cierre:** Al completar el PR de una tarea, recuérdame al final de tu mensaje que cierre este chat o ejecute `/clear` antes de pedirte la siguiente mejora.
+4. **Flujo de Git (merge inmediato, sin conflictos):**
+   - Sincroniza `main` antes de empezar, crea una rama nueva para la tarea o bug, implementa el cambio, abre el PR con `gh pr create` y **fusiónalo en `main` al momento** (salvo que te pida explícitamente dejarlo abierto para revisarlo antes).
+   - Al terminar, indica en 2–3 líneas qué has cambiado y qué archivos has tocado.
+5. **Aviso de cierre de hilo:** Al completar y fusionar el PR de una tarea, recuérdame al final de tu mensaje que abra un chat nuevo (`+ Nuevo` o `/clear`) antes de pedirte la siguiente mejora.
+6. **Releases y versiones (NO publicar):**
+   - NUNCA publiques una Release en GitHub (`gh release create`) ni crees etiquetas (`git tag`) directamente.
+   - Solo cuando te pida preparar una versión nueva: actualiza `versionName` y `versionCode` (+1) en `app/build.gradle` (y en la web si aplica), fusiónalo en `main` y devuélveme únicamente la URL directa prerrellenada en GitHub con el título y las notas de los últimos PRs fusionados codificadas en `body`, para que yo pulse «Publish release» a mano:
+     `https://github.com/martagrefer/nodo-by-mgref/releases/new?tag=vX.YY&target=main&title=vX.YY&body=...`
+   - Redacta siempre el texto de `body` en español claro para estudiantes (lista corta con guiones `- `, sin jerga técnica ni bloques `What's Changed` en inglés).
+7. **Sin pruebas extra no pedidas:**
+   - No ejecutes simulaciones en `/tmp`, ni compilaciones APK, ni comandos ADB salvo que te lo pida explícitamente.
+8. **Firma de APK para instalación local (ADB):**
+   - La app instalada en la tablet está firmada con el keystore de producción (nunca instales `assembleDebug`, porque dará `INSTALL_FAILED_UPDATE_INCOMPATIBLE`).
+   - Si te pido compilar o instalar un APK por ADB, localiza primero el archivo `.jks` y `keystore.properties` dentro de `C:\Users\Usuario\.simulador-apk-tools` (excluidos en `.gitignore`), asegúrate de que están en la raíz del proyecto sin trackear en Git, compila `assembleRelease` firmado e instálalo con `adb install -r`.
 
 ## Mapa de arquitectura
 
-Fuente única del frontend: `web/` (raíz). `server/server.js` la sirve en desarrollo (`npm run dev`); Gradle la copia a `app/src/main/assets/` en `preBuild` (tarea `syncWebAssets`; esa carpeta está en `.gitignore`, no editarla). La app usa un WebView offline (`file:///android_asset/index.html`):
+**Dos proyectos independientes en el mismo repo** (cada cambio va solo en uno; la web y la app divergen a propósito):
+- **App Android:** `app/` + `app/frontend/` (frontend del WebView). Cualquier cambio pedido para la app se hace SOLO en `app/frontend/` y `app/`, sin tocar `web/`.
+- **Versión web:** `web/` + `server/server.js` (`npm run dev`). Cambios para la web, SOLO en `web/` y `server/`.
 
-```
-server/server.js    Servidor Node de vista previa (sirve web/)
-web/                Frontend completo:
-index.html          Solo el HTML + <link>/<script src>. El orden de los scripts importa.
-css/styles.css      Todo el CSS (fuentes base64, Tailwind compilado, estilos v12, paletas, v3)
-data/
-  aso.json redes.json sad.json   Un banco por asignatura (preguntas, chuletas, temas)
-  wrong_why.json                 "Por qué no" de cada opción incorrecta
-js/  (scripts clásicos, NO módulos ES; comparten ámbito global y se cargan en este orden)
-  icons.js          Iconos SVG (en <head>)
-  data.js           Carga data/*.json con XHR síncrono (nodoLoadJSON) -> SUBJECTS_DB, WRONG_WHY, EXHIBITS
-  storage.js        Claves localStorage, tour, validación de copias, usuarios, appStore, saveState/loadState
-  quiz.js           Puntuación (multi/emparejar), checkCurrentAnswer
-  stats.js          Exportar fallos .md, evaluación de sesión e historial
-  exam.js           Entrega de examen, renderAll, tarjeta de pregunta, updateStatsUI
-  cheatsheet.js     Modal de chuletas
-  profile.js        Perfil de usuario y copia entre perfiles
-  setup.js          Modal de ajustes, paletas, tour interactivo
-  patches.js        Parches "V12 integral" (envuelven funciones previas)
-  review.js         "Qué repasar" y planificador de examen
-  android.js        Puente Android (apkRunAction, importBackupFromText, copias, actualizaciones)
-  app.js            Selector de inicio, Object.assign(window,...) e initApp
-  notes.js          Mis apuntes (IndexedDB, docx/pdf)  | subject-builder.js  Asignatura desde apuntes
-  decks.js          Mazos personalizados (importar banco .json, plantilla, exportar fallos JSON)
-  home.js           Vista de inicio                    | subject-editor.js   Editor de asignatura
-  glossary.js       Glosario                           | extras.js           UI extra
-  subject-pack.js   Importador de paquetes .zip (IndexedDB; puede sustituir aso/redes/sad; alias cyberops_es->sad en data.js) | progress-backup.js  Respaldo de progreso .json (userAccount)
-  jszip.min.js      Librería JSZip (va antes de subject-pack.js)
-docs/               paquetes-asignatura.md (formato de los paquetes .zip)
-pdfjs/              pdf.js (rutas relativas usadas por notes.js)
-```
+El árbol de abajo describe la estructura (idéntica en `app/frontend/` y `web/`). Para la app, Gradle copia `app/frontend/` a `app/src/main/assets/` en `preBuild` (tarea `syncWebAssets`; esa carpeta está en `.gitignore`, no editarla). La app usa un WebView offline (`file:///android_asset/index.html`):
+
+    server/server.js    Servidor Node de vista previa (sirve web/, NO app/frontend/)
+    app/frontend/ y web/   Frontend completo (misma estructura en ambos):
+    index.html          Solo el HTML + <link>/<script src>. El orden de los scripts importa.
+    css/styles.css      Todo el CSS (fuentes base64, Tailwind compilado, estilos v12, paletas, v3)
+    data/
+      aso.json redes.json sad.json   Un banco por asignatura (preguntas, chuletas, temas)
+      wrong_why.json                 "Por qué no" de cada opción incorrecta
+    js/  (scripts clásicos, NO módulos ES; comparten ámbito global y se cargan en este orden)
+      icons.js          Iconos SVG (en <head>)
+      data.js           Carga data/*.json con XHR síncrono (nodoLoadJSON) -> SUBJECTS_DB, WRONG_WHY, EXHIBITS
+      storage.js        Claves localStorage, tour, validación de copias, usuarios, appStore, saveState/loadState
+      quiz.js           Puntuación (multi/emparejar), checkCurrentAnswer
+      stats.js          Exportar fallos .md, evaluación de sesión e historial
+      exam.js           Entrega de examen, renderAll, tarjeta de pregunta, updateStatsUI
+      cheatsheet.js     Modal de chuletas
+      profile.js        Perfil de usuario y copia entre perfiles
+      setup.js          Modal de ajustes, paletas, tour interactivo
+      patches.js        Parches "V12 integral" (envuelven funciones previas)
+      review.js         "Qué repasar" y planificador de examen
+      android.js        Puente Android (apkRunAction, importBackupFromText, copias, actualizaciones)
+      app.js            Selector de inicio, Object.assign(window,...) e initApp
+      notes.js          Mis apuntes (IndexedDB, docx/pdf)  | subject-builder.js  Asignatura desde apuntes
+      decks.js          Mazos personalizados (importar banco .json, plantilla, exportar fallos JSON)
+      home.js           Vista de inicio                    | subject-editor.js   Editor de asignatura
+      glossary.js       Glosario                           | extras.js           UI extra
+      subject-pack.js   Importador de paquetes .zip (IndexedDB; puede sustituir aso/redes/sad; alias cyberops_es->sad en data.js) | progress-backup.js  Respaldo de progreso .json (userAccount)
+      jszip.min.js      Librería JSZip (va antes de subject-pack.js)
+    docs/               paquetes-asignatura.md (formato de los paquetes .zip)
+    pdfjs/              pdf.js (rutas relativas usadas por notes.js)
 
 Reglas: no convertir a módulos ES (los `onclick=` y MainActivity usan globales); no usar `fetch` para `file://` (usar `nodoLoadJSON`); al añadir un `.js`, registrarlo en `index.html` en orden de dependencia. Vista previa: `npm run dev` (necesita HTTP).
 
