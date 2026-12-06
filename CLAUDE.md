@@ -18,6 +18,15 @@
    - La app instalada en la tablet está firmada con el keystore de producción (nunca instales `assembleDebug`, porque dará `INSTALL_FAILED_UPDATE_INCOMPATIBLE`).
    - Si te pido compilar o instalar un APK por ADB, localiza primero el archivo `.jks` y `keystore.properties` dentro de `C:\Users\Usuario\.simulador-apk-tools` (excluidos en `.gitignore`), asegúrate de que están en la raíz del proyecto sin trackear en Git, compila `assembleRelease` firmado e instálalo con `adb install -r`.
 
+## Herramientas locales (Windows, no están en Git)
+Todo vive en `C:\Users\Usuario\.simulador-apk-tools` y ya está en el PATH de usuario:
+- JDK 17: `jdk\jdk-17.0.21.1+2` (`JAVA_HOME`)
+- Gradle 8.7: `gradle\gradle-8.7\bin` (también hay `gradlew.bat` en la raíz del repo)
+- Android SDK: `sdk` (`ANDROID_HOME`); `sdk\platform-tools` (adb) y `sdk\build-tools\34.0.0\apksigner.bat`
+- `GRADLE_USER_HOME` = `C:\Users\Usuario\.simulador-apk-tools\gradle-home` (sin esta variable no resuelve los plugins de Android)
+- Firma: `keystore\simulador-asir-release.jks` y `keystore.properties` en la raíz (ignorados por Git); copia de seguridad del `.jks` en `C:\Users\Usuario\Documents\backup keystore asir apk`
+- Huella SHA-256 esperada del certificado: `96055f3b448fce2035cbde8a86c4b3ef4973b1ad0b56bf14fddafb26cfd54973` (comprobar con `apksigner verify --print-certs`)
+
 ## Mapa de arquitectura
 
 **Dos proyectos independientes en el mismo repo** (cada cambio va solo en uno; la web y la app divergen a propósito):
