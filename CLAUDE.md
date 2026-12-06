@@ -10,7 +10,7 @@
 6. **Releases y versiones (NO publicar):**
    - NUNCA publiques una Release en GitHub (`gh release create`) ni crees etiquetas (`git tag`) directamente.
    - Solo cuando te pida preparar una versión nueva: actualiza `versionName` y `versionCode` (+1) en `app/build.gradle` (y en la web si aplica), fusiónalo en `main` y devuélveme únicamente la URL directa prerrellenada en GitHub con el título y las notas de los últimos PRs fusionados codificadas en `body`, para que yo pulse «Publish release» a mano:
-     `https://github.com/martagrefer/nodo-by-mgref/releases/new?tag=vX.YY&target=main&title=vX.YY&body=...`
+     `https://github.com/martagrefer/nodo-by-mgref/releases/new?tag=vX.Y.Z&target=main&title=vX.Y.Z&body=...`
    - Redacta siempre el texto de `body` en español claro para estudiantes (lista corta con guiones `- `, sin jerga técnica ni bloques `What's Changed` en inglés).
    - **Regla de versionado:** No subas la versión de la app en cada PR individual; hazlo únicamente cuando te pida preparar una nueva versión o release. Al subir versión en `app/build.gradle`, incrementa por defecto el tercer dígito de `versionName` (ej. de 1.27 a 1.27.1, o de 1.27.1 a 1.27.2) y suma +1 a `versionCode`. Reserva el segundo dígito (ej. 1.28) solo cuando te indique explícitamente que es una actualización grande.
    - Indica siempre en el resumen de la PR el tag exacto de GitHub (ej. `v1.27.1`) que debo usar al publicar la Release.
