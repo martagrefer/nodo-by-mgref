@@ -1924,6 +1924,46 @@ html:not(.dark) #tour-card{background-color:#fff}
 #sm-add-box{display:flex;flex-direction:column;gap:8px}
 @media (max-width:760px){#sm-modal{padding:0}#sm-modal .nt-panel{height:100%;max-height:100%}}
 
+/* Inicio · Estudiar ahora: Modo estudio arriba; Practicar, Simulacro y Repasar fallos debajo */
+
+#app-home .home-primary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#app-home .home-primary-grid .home-act{min-width:0;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;min-height:96px}
+#app-home .home-primary-grid .home-act small{overflow-wrap:anywhere}
+#app-home .home-primary-grid .home-act:nth-child(3){grid-column:1/-1;order:-1;flex-direction:row;align-items:center;gap:12px;min-height:0;padding:14px 16px}
+#app-home .home-primary-grid .home-act:nth-child(3) .ni{width:1.5rem;height:1.5rem}
+
+#app-home .home-primary-grid .home-act:nth-child(3){background:rgba(var(--pB-600r),.12);border-color:var(--pB-400)}
+#app-home .home-primary-grid .home-act:nth-child(3) .ni{color:var(--pB-600)}
+html.dark #app-home .home-primary-grid .home-act:nth-child(3) .ni{color:var(--pB-300)}
+#app-home .home-primary-grid .home-act:nth-child(2){background:var(--pB-800);border-color:var(--pB-800);color:#fff}
+#app-home .home-primary-grid .home-act:nth-child(2) .ni,#app-home .home-primary-grid .home-act:nth-child(2) small{color:#fff;opacity:.8}
+html.dark #app-home .home-primary-grid .home-act:nth-child(2){background:var(--pB-700);border-color:var(--pB-500)}
+#app-home .home-primary-grid .home-act:nth-child(4){background:color-mix(in srgb,var(--am) 16%,var(--pN-50));border-color:color-mix(in srgb,var(--am) 55%,transparent)}
+html.dark #app-home .home-primary-grid .home-act:nth-child(4){background:color-mix(in srgb,var(--am) 16%,transparent)}
+#app-home .home-primary-grid .home-act:nth-child(4) .ni{color:var(--am)}
+#app-home .home-primary-grid .home-act:nth-child(4) small{color:inherit;opacity:.75}
+
+/* mezcla: abajo texto a la derecha del icono; Modo estudio con franja izquierda */
+#app-home .home-primary-grid .home-act:nth-child(n+1):not(:nth-child(3)){flex-direction:row;align-items:center;gap:8px;padding:12px 10px;min-height:64px}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) .ni{flex:none}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) span{min-width:0}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) b{font-size:.92rem}
+#app-home .home-primary-grid .home-act:nth-child(3){background:rgba(var(--pN-500r),.08);border-color:var(--pN-300);border-left:5px solid var(--pA-600)}
+html.dark #app-home .home-primary-grid .home-act:nth-child(3){border-color:var(--pN-700);border-left:5px solid var(--pA-500)}
+#app-home .home-primary-grid .home-act:nth-child(3) .ni{color:var(--pA-600)}
+@media(max-width:560px){
+#app-home .home-primary-grid .home-act:not(:nth-child(3)){padding:12px 8px;gap:6px}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) .ni{width:1.1rem;height:1.1rem}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) b{font-size:.84rem}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) small{display:none}
+#app-home .home-primary-grid .home-act.is-alert:not(:nth-child(3)) small{display:block;font-size:.7rem}
+}
+@media(max-width:560px){
+#app-home .home-primary-grid{gap:8px}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)){padding:12px 14px 12px 10px;gap:6px}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) .ni{width:1rem;height:1rem}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) b{font-size:.8rem}
+}
 /* Revisión de glosario y chuletas */
 #cr-modal { position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; padding: 16px; background: rgba(var(--pN-950r, 2, 6, 23),.75); backdrop-filter: blur(4px); }
 #cr-modal.hidden { display: none; } #cr-modal.flex { display: flex; }
