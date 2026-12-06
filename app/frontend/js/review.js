@@ -103,8 +103,13 @@ function rvDailyCompute() {
   // porque las preguntas por día de cada bloque se cuentan solo sobre los días de estudio que quedan.
   if (sch.days > 1 && sch.weeks && sch.weeks.length && !plIsStudyDay(pl)) return 0;
   const wk = sch.weeks && sch.weeks[0];
-  const n = wk && wk.perDay ? wk.perDay : 10;
-  return Math.max(10, Math.min(PLAN_MAX_DAILY, n));
+  // Con bloque de estudio: lo que pide el planificador (sin tope; el aviso de «demasiadas» es solo un aviso)
+  if (wk && wk.perDay && !plFinalStretch(pl, sch.days)) return Math.max(10, wk.perDay);
+  // Repaso final, víspera/día del examen o sin fecha: lo que realmente queda por tocar hoy (fallos, trampas,
+  // repasos y sin ver), repartido entre los días de estudio que quedan de ese bloque
+  const left = computeTodayPlanAll(computeModuleReview(), getSubjectGoal()).reduce((t, m) => t + Math.max(0, m.avail || 0), 0);
+  if (!(sch.days > 1 && wk)) return Math.max(10, sch.days === null ? Math.min(PLAN_MAX_DAILY, left) : left);
+  return Math.max(10, Math.ceil(left / Math.max(1, wk.sd)));
  } catch (e) { return 10; }
 }
 function rvDailyTarget() {
@@ -858,6 +863,45 @@ function plCountText(d, sch) {
  return `Faltan ${d} día${d === 1 ? '' : 's'} · ${w} semana${w === 1 ? '' : 's'} de estudio` + (rd ? ` + ${rd} día${rd === 1 ? '' : 's'} de repaso` : '');
 }
 
+// Reparto por días de un bloque: los temas por orden, llenando cada día de estudio con ≈perDay preguntas
+function plDayRows(w, all) {
+ const pl = plGet(), rows = [];
+ const sdays = plStudyDays(pl);
+ let ti = 0, used = 0;
+ const per = Math.max(1, w.perDay || 1);
+ const d = new Date(w.start);
+ for (let i = 0; i < w.nd; i++, d.setDate(d.getDate() + 1)) {
+  const isStudy = all || sdays.length >= 7 || sdays.includes(d.getDay());
+  const row = { date: new Date(d), study: isStudy, parts: [], q: 0, today: d.getTime() === plToday().getTime() };
+  if (isStudy && !w.review) {
+   let cap = per;
+   while (cap > 0 && ti < w.topics.length) {
+    const r = w.topics[ti], left = plRemaining(r) - used;
+    const take = Math.min(cap, Math.max(0, left));
+    if (take > 0) { row.parts.push({ r, n: take }); row.q += take; cap -= take; used += take; }
+    if (plRemaining(r) - used <= 0) { ti++; used = 0; }
+    if (take === 0 && plRemaining(r) - used <= 0 && cap === per) { /* tema sin preguntas: saltar */ }
+   }
+  }
+  rows.push(row);
+ }
+ return rows;
+}
+function plDayRowsHtml(w, all) {
+ const rows = plDayRows(w, all);
+ const fmt = x => x.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+ const li = rows.map(r => {
+  const lab = `${r.today ? '<b>Hoy</b> · ' : ''}${escapeHtml(fmt(r.date))}`;
+  let txt;
+  if (!r.study) txt = '😴 Descanso';
+  else if (w.review) txt = '🔁 Repaso general y simulacros';
+  else if (!r.parts.length) txt = 'Repaso de fallos y simulacro';
+  else txt = `≈${r.q} preg.: ` + r.parts.map(p => `${escapeHtml(reviewModuleTag(p.r.module))} (${p.n})`).join(', ');
+  return `<li class="pl-day${r.today ? ' is-today' : ''}${r.study ? '' : ' is-rest'}"><span>${lab}</span><span>${txt}</span></li>`;
+ }).join('');
+ return `<details class="pl-days"${w.i === 0 ? ' open' : ''}><summary>Día a día</summary><ul>${li}</ul></details>`;
+}
+
 function renderPlanner() {
  const box = document.getElementById('planner-body');
  if (!box) return;
@@ -890,6 +934,7 @@ function renderPlanner() {
     <div class="pl-week-h"><b>${w.review ? 'Repaso final' : `Semana ${w.i + 1}`}${w.i === 0 ? '<span class="pl-week-now">Ahora</span>' : ''}</b><span>${escapeHtml(range)}</span></div>
     ${w.q ? `<p class="pl-note" style="margin:0 0 6px">${w.q} preg. · <b>≈${w.perDay} al día</b>${w.sd < w.nd ? ` (${w.sd} día${w.sd === 1 ? '' : 's'} de estudio)` : ''}</p>` : ''}
     ${body}
+    ${w.nd > 1 || w.review ? plDayRowsHtml(w, d === 1) : ''}
     ${w.heavy ? `<p class="pl-note" style="margin-top:6px">⚠️ ${d <= 3 ? 'Recta final: el plan prioriza tus fallos y los temas más pendientes.' : `Más de ${PLAN_MAX_DAILY} preguntas al día: empieza por los primeros temas (los de más fallos).`}</p>` : ''}
    </div>`;
   }).join('') + `<p class="pl-note">Los temas con más fallos o sin ver van primero, y los bloques de días se reparten por las preguntas que les faltan por consolidar.${sch.reviewDays ? ` Los últimos ${sch.reviewDays} días antes del examen quedan para repaso general y simulacros.` : ''} El reparto queda fijo por fechas: solo se rehace si cambias la fecha, los días de estudio o marcas/desmarcas un ${unit} a mano. Lo que se consolide sale de su semana y lo que no te dé tiempo pasa a la semana siguiente.</p>`;
