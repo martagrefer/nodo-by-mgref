@@ -53,10 +53,10 @@ En [Releases](../../releases/latest) está la última APK (`NodoByMGref-vX.Y.apk
   - Cada push a `main` genera una APK de prueba en *Actions → ejecución → Artifacts*.
   - Para publicar: sube `versionName` y `versionCode` (+1) en `app/build.gradle` y crea la Release `vX.Y`.
     Si la etiqueta no coincide con `versionName`, no se publica.
-- Vista previa web: `npm run dev` (`server/server.js`, puerto 3000, sirve `web/`). Ya no basta con abrir `index.html` por `file://` en el navegador: los bancos `data/*.json` se cargan por XHR (en la app Android funciona; en escritorio usa un servidor HTTP).
+- Vista previa web: `npm run dev` (`server/server.js`, puerto 3000, sirve `web/`, la versión web; la app usa `app/frontend/`). Ya no basta con abrir `index.html` por `file://` en el navegador: los bancos `data/*.json` se cargan por XHR (en la app Android funciona; en escritorio usa un servidor HTTP).
 
 ## Para asistentes de IA que editen este repositorio
-- El simulador está dividido en `web/` (`index.html`, `css/`, `js/`, `data/`). Ver «Mapa de arquitectura» en `CLAUDE.md`.
+- El simulador está dividido en `app/frontend/` (app) y `web/` (web), con la misma estructura (`index.html`, `css/`, `js/`, `data/`). Ver «Mapa de arquitectura» en `CLAUDE.md`.
 - **No tocar** la firma de `app/build.gradle`, ni crear keystores, ni subir APKs, ni modificar el flujo de GitHub Actions.
 - Parte siempre de la última versión de `main`. Nunca sustituyas `.github/workflows/`, `README.md` ni `app/build.gradle`
   por copias antiguas, y no añadas `gradlew` ni `gradle/wrapper/` (GitHub usa Gradle 8.7).
@@ -70,4 +70,6 @@ pero no copiarlo, modificarlo ni redistribuirlo sin permiso. Detalles en [LICENS
 Proyecto personal de estudio, sin relación con ningún centro educativo ni fabricante. Los nombres de productos y
 tecnologías que aparecen en las chuletas pertenecen a sus respectivos propietarios.
 
-El frontend vive solo en `web/`. Gradle lo copia a `app/src/main/assets/` (ignorado por Git) en cada compilación mediante `syncWebAssets` (enganchada a `preBuild`).
+El repo contiene dos proyectos independientes: la **app Android** (`app/` + `app/frontend/`) y la **versión web** (`web/` + `server/server.js`). Los cambios de la app van solo en `app/frontend/` y `app/`; los de la web, solo en `web/`.
+
+El frontend de la app vive en `app/frontend/`. Gradle lo copia a `app/src/main/assets/` (ignorado por Git) en cada compilación mediante `syncWebAssets` (enganchada a `preBuild`).

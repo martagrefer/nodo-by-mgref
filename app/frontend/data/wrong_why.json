@@ -1,0 +1,597 @@
+{
+ "sec": {},
+ "aso": {
+  "1": {
+   "3": "Demasiado frío y al revés: el aire frío entra por el FRONTAL del rack y sale caliente por detrás. El rango recomendado es de 21 a 23 °C.",
+   "2": "Ni 18-20 °C es el rango del temario ni se usan ventiladores domésticos: la climatización del CPD es profesional y el rango es de 21 a 23 °C.",
+   "1": "Demasiado calor (25-28 °C) y, si todos los racks miran en la misma dirección, unos se tragan el aire caliente de otros: por eso se hacen pasillos fríos y calientes."
+  },
+  "2": {
+   "2": "El polvo químico deja residuos que dañan irreversiblemente la electrónica.",
+   "1": "Una espuma conductora provocaría cortocircuitos; en un CPD se usan gases que eliminan el oxígeno.",
+   "3": "El agua es conductora y destruiría los equipos electrónicos; por eso no se usan rociadores en un CPD."
+  },
+  "3": {
+   "2": "Está al revés: 19 pulgadas es el ANCHO estándar del rack y 1U es la ALTURA (44,45 mm).",
+   "1": "El estándar ETSI es más ANCHO (21 pulgadas), no más estrecho.",
+   "0": "La altura habitual de un armario completo es 42U, no 24U."
+  },
+  "5": {
+   "1": "Si las dos fuentes van a la misma regleta y al mismo SAI, un fallo en esa línea apaga el servidor: no hay redundancia real.",
+   "3": "Los ventiladores en modo ahorro no aportan redundancia eléctrica; la redundancia se consigue con dos fuentes en dos líneas independientes.",
+   "2": "Una sola fuente es un punto único de fallo, aunque tenga generador detrás."
+  },
+  "6": {
+   "1": "4 TB sería sin redundancia (RAID 0); en RAID 5 un disco equivale a la paridad, así que quedan 3 TB.",
+   "3": "RAID 5 solo tolera el fallo de UN disco; para aguantar dos hace falta RAID 6.",
+   "2": "2 TB sería N/2 (como en RAID 10); RAID 5 da (N − 1) × tamaño = 3 TB."
+  },
+  "7": {
+   "1": "En RAID 0 el disco más pequeño marca el tamaño por disco: 500 GB + 500 GB = 1 TB; los otros 500 GB se desperdician.",
+   "3": "Las controladoras RAID no comprimen los datos para aumentar el tamaño del volumen.",
+   "2": "El modo espejo es RAID 1, no RAID 0 (que divide los datos entre los discos)."
+  },
+  "8": {
+   "3": "Ambos necesitan un mínimo de 4 discos, y RAID 10 sí tolera fallos (uno por cada espejo).",
+   "1": "Los dos dan la misma capacidad útil: N/2, es decir, el 50 %.",
+   "0": "Con 4 discos ninguno aguanta 3 fallos: RAID 01 tolera 1 y RAID 10 hasta 1 por espejo."
+  },
+  "10": {
+   "0": "Simple equivale a JBOD (o RAID 0): no tiene redundancia.",
+   "3": "Un volumen seccionado es RAID 0 en Administración de discos, no un tipo de resiliencia de Espacios de almacenamiento.",
+   "1": "Two-way mirror equivale a RAID 1 (espejo de dos copias)."
+  },
+  "11": {
+   "1": "RAID 5 por software se crea sobre volúmenes, no sobre particiones FAT32 activas; lo que hay que hacer es convertir los discos a Dinámicos.",
+   "0": "Con discos básicos no se pueden crear volúmenes RAID; hay que convertirlos a Dinámicos.",
+   "3": "El grupo de trabajo o el dominio no influye: es un requisito de los discos, no de la red."
+  },
+  "61": {
+   "2": "El marketing y las nóminas son tareas de otros departamentos, no del administrador de sistemas.",
+   "4": "Desarrollar videojuegos es trabajo de programación, no de administración de sistemas."
+  },
+  "62": {
+   "3": "Ni la playa ni una gran altitud son criterios; y sin carreteras no llegarían los suministros ni los bomberos.",
+   "0": "Las licencias, los comerciales o los centros comerciales no son factores de ubicación; los tres factores son coste, infraestructuras y riesgo.",
+   "1": "El agua y la humedad son enemigos del CPD, y el acceso debe ser restringido, no público."
+  },
+  "63": {
+   "2": "Cables sueltos por el suelo obstruyen el aire, se dañan y son un riesgo de tropiezo.",
+   "0": "Un CPD se cablea físicamente; el Wi-Fi no da la fiabilidad ni el rendimiento necesarios.",
+   "1": "Las tuberías de extinción son solo para el gas; meter cables ahí sería un disparate de seguridad."
+  },
+  "64": {
+   "3": "Es al revés: los SSD son más CAROS por gigabyte (de 3 a 10 veces) y tienen ciclos de escritura limitados.",
+   "0": "Los SSD se usan justo para los datos de acceso frecuente (son rápidos); el archivo frío suele ir en HDD o cinta.",
+   "2": "Es al revés: los SSD son más rápidos y más resistentes a golpes, porque no tienen partes móviles."
+  },
+  "66": {
+   "1": "Según el ejemplo del temario, con un número PAR de unos se añade un 1 al final, no un 0.",
+   "3": "RAID 5 sí usa paridad: se añade un bit (paridad distribuida).",
+   "0": "La paridad no invierte los bits: añade un bit al final."
+  },
+  "67": {
+   "0": "QNAP y Synology fabrican NAS de hardware, y Active Directory es un servicio de directorio de Windows, no un NAS.",
+   "3": "Nano Server y Server Core son ediciones de Windows Server, y MS-DOS es un sistema operativo antiguo.",
+   "2": "Hyper-V, VMware y VirtualBox son hipervisores para virtualizar, no software NAS."
+  },
+  "12": {
+   "0": "Ejecutar aplicaciones en modo usuario es cosa del propio sistema (modo usuario), no de la HAL.",
+   "2": "Las contraseñas de AD están en NTDS.dit y las gestiona el controlador de dominio; la HAL abstrae el hardware.",
+   "1": "La HAL no es un intérprete de comandos; eso serían cmd o PowerShell."
+  },
+  "13": {
+   "3": "POSIX es un SUBSISTEMA de Windows NT, no una de las dos capas de privilegio.",
+   "0": "No existe una \"capa de Red BIOS\"; las aplicaciones no acceden directamente a la tarjeta de red."
+  },
+  "14": {
+   "3": "Compartir impresoras por NetBIOS es SMB, no POSIX.",
+   "0": "POSIX no es un algoritmo de cifrado; es un estándar de interfaz de sistema operativo.",
+   "1": "POSIX no es un sistema de archivos; y Windows 95 no usaba NTFS."
+  },
+  "15": {
+   "0": "En 1969 se EMPEZÓ Unix en ensamblador para la PDP-7; la reescritura en C para hacerlo portable fue en 1973.",
+   "2": "Unix no se escribió en Pascal, y la licencia GPL no existía en 1985 con ese fin.",
+   "1": "1991 y Helsinki corresponden a Linux (Linus Torvalds), no a Unix."
+  },
+  "16": {
+   "3": "Un programa en modo usuario NUNCA accede directamente al hardware: tiene que pedírselo al kernel.",
+   "0": "No se reinicia nada: se hace una llamada al sistema (system call) y el kernel realiza la operación.",
+   "1": "La shell también se ejecuta en modo usuario; no puede ejecutar instrucciones privilegiadas."
+  },
+  "17": {
+   "1": "Linux es \"Unix-like\" (como Unix): no tiene la certificación oficial UNIX® de The Open Group.",
+   "3": "La GPL se ofrece SIN garantía.",
+   "2": "La GPL SÍ permite cobrar por distribuir copias, por el soporte o por la formación; \"libre\" no significa gratis."
+  },
+  "68": {
+   "0": "Windows 95 no introdujo los grupos de trabajo (fue Windows 3.11), y XP no fue el que abandonó el nombre NT (fue 2000).",
+   "3": "Windows ME es posterior a 3.11, y NT 3.51 todavía se llamaba NT.",
+   "2": "Windows 1.0 no tenía red, y Server 2016 llegó mucho después de que se dejara la marca NT."
+  },
+  "69": {
+   "0": "BIOS, MS-DOS, shell y explorador no son las capas de la arquitectura NT.",
+   "3": "TCP, IP, NetBIOS y SMB son protocolos de red.",
+   "2": "Bosque, árbol, dominio y OU son la jerarquía de Active Directory, no la arquitectura de Windows NT."
+  },
+  "70": {
+   "0": "Unix no destaca por ser propietario cerrado; y eso no tiene que ver con el acceso uniforme a los dispositivos.",
+   "2": "Unix es portable (escrito en C), no depende de la PDP-7.",
+   "3": "Unix es multitarea y multiusuario, no monotarea."
+  },
+  "18": {
+   "0": "Un grupo de trabajo no tiene controladores de dominio; eso es propio de un dominio.",
+   "1": "Los grupos de trabajo SÍ permiten compartir carpetas e impresoras; lo que les falta es la administración centralizada."
+  },
+  "19": {
+   "3": "NetBIOS no tiene nada que ver con enlaces por satélite ni con Kerberos.",
+   "1": "NetBIOS no bloquea el puerto 445; de hecho, SMB directo usa el puerto TCP 445 sin NetBIOS.",
+   "2": "NetBIOS es muy anterior a IPv6 y no lo exige."
+  },
+  "21": {
+   "1": "No basta con uno por árbol: cada DOMINIO necesita al menos su propio controlador de dominio.",
+   "0": "Los dominios del segundo árbol también necesitan sus DC: son 5 + 4 = 9.",
+   "3": "Un único DC no puede servir a 9 dominios distintos: cada dominio necesita el suyo."
+  },
+  "4": {
+   "c1": "El servidor rack es el más usado en CPD: se atornilla a los raíles estándar.",
+   "c0": "El servidor torre tiene formato de sobremesa y no encaja en los raíles del CPD.",
+   "c2": "El servidor blade solo tiene CPU, RAM y buses, y se inserta en un chasis compartido."
+  },
+  "9": {
+   "c3": "El hot spare es un disco de reserva que espera inactivo para sustituir a uno que falle.",
+   "c1": "JBOD une varios discos en una unidad lógica sumando sus capacidades, sin redundancia.",
+   "c2": "Una SAN es una red dedicada de alta velocidad que ofrece almacenamiento por bloques.",
+   "c0": "Un NAS es almacenamiento conectado a la red TCP/IP que comparte archivos."
+  },
+  "65": {
+   "c1": "2 TB (un solo disco) es RAID 1: todos los discos son copia del mismo.",
+   "c2": "8 TB (N × tamaño) es RAID 0: suma todos los discos, sin redundancia.",
+   "c0": "4 TB ((N / 2) × tamaño) es RAID 10: la mitad de los discos son espejo.",
+   "c3": "6 TB ((N − 1) × tamaño) es RAID 5: un disco equivale a la paridad."
+  },
+  "20": {
+   "c2": "El árbol agrupa dominios que comparten un mismo espacio de nombres contiguo.",
+   "c3": "El bosque es el contenedor más grande y el límite máximo de seguridad de AD.",
+   "c1": "La OU es un contenedor dentro de un dominio para organizar objetos y aplicar GPO.",
+   "c0": "El dominio es el núcleo de la red y el límite administrativo y de replicación."
+  },
+  "23": {
+   "2": "Storage Server Workgroup admite hasta 50 usuarios y es un appliance de almacenamiento, no la edición de 25 usuarios.",
+   "1": "Datacenter es la edición para entornos muy virtualizados (máquinas virtuales ilimitadas), no para pequeñas empresas.",
+   "0": "Hyper-V Server es un hipervisor gratuito sin interfaz gráfica, no una edición para el primer servidor de una pyme."
+  },
+  "25": {
+   "3": "`Enable-ADOptionalFeature` activa características opcionales de AD (como la Papelera de reciclaje); no instala el rol.",
+   "1": "`Install-ADDSForest` PROMOCIONA el servidor creando un bosque nuevo; antes hay que instalar el rol con Install-WindowsFeature.",
+   "2": "`Add-Computer` une un equipo a un dominio; no instala AD DS."
+  },
+  "27": {
+   "0": "El asistente no borra usuarios; directamente no deja continuar hasta que degradas el DC.",
+   "1": "Windows no deja quitar el rol mientras el equipo sea DC: primero hay que degradarlo.",
+   "2": "No pasa nada parecido: solo aparece un error de validación pidiendo degradar el controlador primero."
+  },
+  "28": {
+   "2": "-LocalAdministratorPassword exige un SecureString (por ejemplo, con ConvertTo-SecureString o Read-Host -AsSecureString), no texto plano.",
+   "3": "Eliminar el último DC de un dominio exige permisos de Administrador de empresas; Operador de cuentas no basta."
+  },
+  "71": {
+   "0": "Eso sería un servidor potente, no los requisitos mínimos.",
+   "2": "Windows Server 2016 solo existe en 64 bits; además, esos no son los mínimos del temario (1,4 GHz, 512 MB y 32 GB).",
+   "3": "Windows Server 2016 no se instala sobre ARM y necesita más RAM y disco (512 MB y 32 GB)."
+  },
+  "72": {
+   "1": "Windows 10 Home no puede ni unirse a un dominio, y mucho menos trae AD DS.",
+   "2": "Datacenter sí admite Active Directory; además, no es la edición de la que partes en las prácticas.",
+   "0": "Hyper-V Server no tiene interfaz gráfica completa y no es la edición de las prácticas."
+  },
+  "73": {
+   "0": "Las CAL licencian el ACCESO de usuarios o dispositivos, no cada característica instalada.",
+   "1": "Roles y características son de Windows Server; Linux no tiene nada que ver.",
+   "3": "Es al revés: AD DS es un ROL y Copias de seguridad de Windows Server es una CARACTERÍSTICA."
+  },
+  "74": {
+   "2": "Hyper-V, Escritorio Remoto e IIS no tienen nada que ver con promocionar un DC.",
+   "1": "Promocionar el DC no instala DHCP ni Fax; esos roles se añaden aparte.",
+   "0": "WDS y Servicios de impresión no se instalan al promocionar; el tercer rol es Servicios de archivos, para compartir SYSVOL."
+  },
+  "86": {
+   "1": "`ipconfig /flushdns` solo vacía la caché DNS; no toca los metadatos de AD.",
+   "0": "ADUC no limpia metadatos huérfanos a bajo nivel, y menos desde un cliente: se usa ntdsutil.",
+   "3": "`regsvr32 schmmgmt.dll` registra el complemento del Esquema; no limpia metadatos."
+  },
+  "88": {
+   "1": "No se puede eliminar el dominio mientras existe su servidor huérfano: hay que seleccionar y borrar primero el servidor.",
+   "3": "Nunca se elimina el dominio raíz: primero el servidor huérfano y después el dominio hijo. Y ntdsutil se usa desde CMD.",
+   "2": "Un código de error indica que hay objetos dependientes que borrar antes; el servidor no se repara solo."
+  },
+  "29": {
+   "2": "lusrmgr.msc gestiona usuarios y grupos LOCALES del equipo, no AD ni GPO.",
+   "0": "ADUC (dsa.msc) es la consola CLÁSICA que se mantiene por compatibilidad; no sustituye a PowerShell ni tiene el historial.",
+   "3": "El Editor ADSI es una herramienta de bajo nivel para editar atributos LDAP, no la consola moderna recomendada."
+  },
+  "30": {
+   "2": "Las OU no tienen nada que ver con DNS; AD sigue necesitando DNS.",
+   "3": "Las OU no crean límites de seguridad ni esquemas distintos: el esquema es único para todo el bosque."
+  },
+  "31": {
+   "2": "Las OU las crea el administrador (no son automáticas) y SÍ se pueden anidar.",
+   "3": "Es al revés: las GPO se enlazan a las OU, NO a contenedores como Users.",
+   "0": "Los contenedores predeterminados llevan el prefijo cn= (cn=Users); solo las OU llevan ou=."
+  },
+  "32": {
+   "2": "Juan es un usuario: va con cn=Juan, no con ou=.",
+   "3": "Users es un CONTENEDOR predeterminado, así que va con cn=Users, no con ou=Users.",
+   "1": "Orden invertido: un DN va de lo más específico (el usuario) a lo más general (dc=com)."
+  },
+  "33": {
+   "1": "Los DN NO distinguen entre mayúsculas y minúsculas.",
+   "2": "Es al revés: se empieza por el objeto concreto (cn=) a la izquierda y se termina en los dc= a la derecha."
+  },
+  "34": {
+   "1": "-Path es opcional; si no se indica, la cuenta se crea en cn=Users.",
+   "0": "No se genera ninguna contraseña aleatoria, y sin -Path no va a ninguna OU, sino al contenedor Users.",
+   "3": "En un DC, New-ADUser crea cuentas de DOMINIO en AD, no cuentas locales en la SAM."
+  },
+  "35": {
+   "0": "No existe el parámetro -PlainPassword en New-ADUser.",
+   "2": "Quitar las comillas no cambia el tipo: el parámetro sigue esperando un SecureString.",
+   "3": "New-ADUser es un cmdlet de PowerShell; en cmd.exe ni siquiera existe."
+  },
+  "36": {
+   "3": "Los grupos de distribución existen en Active Directory (dominio), no en grupos de trabajo.",
+   "2": "Los grupos de distribución pueden contener usuarios; el problema es que no tienen SID de seguridad.",
+   "1": "No depende del nivel funcional: los grupos de distribución nunca han tenido SID de seguridad."
+  },
+  "39": {
+   "1": "Quitar la complejidad facilita ataques de diccionario; la complejidad debe estar activada.",
+   "0": "Navegar y leer el correo con la cuenta de Administrador expone todo el dominio si te infectas; se usa una cuenta estándar."
+  },
+  "75": {
+   "0": "Marta es un usuario: va con cn=, no con ou=.",
+   "2": "Orden de OU invertido: Informatica está DENTRO de Alumnos, así que va primero ou=Informatica y después ou=Alumnos.",
+   "3": "Informatica y Alumnos son unidades organizativas: llevan ou=, no cn=."
+  },
+  "76": {
+   "0": "No existe -Offline; el problema es la resolución DNS de Internet, no el parámetro.",
+   "2": "PowerShell no prohíbe abrir el navegador desde una cuenta de Administrador.",
+   "1": "El puerto 22 es SSH; la web va por 80/443 y el fallo está en el DNS, que no tiene reenviadores."
+  },
+  "77": {
+   "0": "Anidar grupos no cambia la visibilidad de los grupos globales.",
+   "1": "Windows no elimina usuarios por pertenecer a muchos grupos.",
+   "3": "Anidar grupos no borra ningún SID."
+  },
+  "40": {
+   "0": "El Visor de eventos solo muestra registros; no delega permisos, y los grupos de distribución no tienen SID.",
+   "3": "El asistente de delegación NO está en ADAC, y se recomienda delegar en un GRUPO, no en una persona.",
+   "1": "Dominios y confianzas gestiona las relaciones entre dominios, y delegar en Invitados sería un agujero de seguridad."
+  },
+  "41": {
+   "0": "No existe esa opción en ADUC.",
+   "3": "\"Actualizar esquema\" no existe en ADUC y no tiene que ver con la pestaña Seguridad.",
+   "2": "El filtrado WMI es de las GPO, en la consola de Administración de directivas de grupo."
+  },
+  "42": {
+   "3": "Una IP APIPA (169.254.x.x) significa que no hay red configurada; con ella no se llega al DC.",
+   "2": "Con el DNS apuntando a 8.8.8.8 el cliente no puede encontrar el dominio interno; y cualquier usuario del dominio puede unir equipos.",
+   "1": "AD depende de DNS para localizar los DC; NetBIOS no funciona a través de Internet."
+  },
+  "43": {
+   "3": "Unir un equipo al dominio no lo convierte en DC (ni de solo lectura).",
+   "2": "Las cuentas locales no se borran solas; el temario recomienda borrarlas a mano después.",
+   "1": "No se bloquea Ctrl+Alt+Supr; de hecho, se suele exigir para iniciar sesión."
+  },
+  "44": {
+   "2": "El DNS del nuevo servidor debe apuntar al primer DC; en blanco no lo encontraría.",
+   "0": "Un DC adicional se añade con \"Agregar un controlador de dominio a un dominio existente\", no creando un bosque nuevo."
+  },
+  "45": {
+   "3": "Esa opción añade un DC a un dominio que ya existe, no crea un dominio nuevo.",
+   "2": "Un dominio que cuelga de otro (mismo espacio de nombres) es SECUNDARIO; además, un usuario estándar no puede crear dominios.",
+   "1": "Un bosque nuevo no colgaría de adminsoasir.com; y la contraseña DSRM es solo para la restauración del directorio."
+  },
+  "78": {
+   "0": "Deshabilitar Ctrl+Alt+Supr no impide iniciar sesión con cuentas locales.",
+   "2": "Desconectar el cable no es una medida de administración y además impediría trabajar.",
+   "1": "Las cuentas de dominio no se convierten en cuentas locales de invitado."
+  },
+  "79": {
+   "2": "Desinstalar TCP/IPv4 dejaría sin red al DC: es justo lo contrario de lo que se quiere.",
+   "1": "`gpupdate /force` aplica directivas de grupo en un cliente; no comprueba el DNS del servidor nuevo.",
+   "0": "Crear un ámbito DHCP no comprueba la resolución del dominio; lo que se comprueba es que el servidor resuelve el dominio por DNS."
+  },
+  "80": {
+   "0": "El Monitor de recursos muestra el uso de CPU, memoria, disco y red.",
+   "2": "Administración de discos gestiona discos y volúmenes.",
+   "1": "La Directiva de seguridad local configura la seguridad de un solo equipo."
+  },
+  "22": {
+   "c1": "Server Core no tiene interfaz gráfica completa (sin MMC ni Administrador del servidor locales).",
+   "c0": "Nano Server es un sistema mínimo y desatendido, pensado para contenedores y microservicios.",
+   "c2": "La Experiencia de escritorio incluye la interfaz gráfica completa (como Windows 10), MMC y Administrador del servidor."
+  },
+  "24": {
+   "c1": "`Rename-Computer` cambia el nombre del servidor (después hay que reiniciar).",
+   "c2": "`New-NetIPAddress` asigna una IPv4 estática con su prefijo y puerta de enlace.",
+   "c3": "`Set-DnsClientServerAddress` configura el servidor DNS de una interfaz.",
+   "c0": "`New-NetFirewallRule` crea una regla en el firewall (por ejemplo, para responder al ping)."
+  },
+  "26": {
+   "c1": "La base de datos NTDS guarda todos los objetos del directorio (cuentas, grupos...).",
+   "c3": "SYSVOL es la carpeta compartida y replicada entre DC donde se guardan las GPO y los scripts.",
+   "c0": "La contraseña DSRM es la de recuperación offline del directorio (modo de restauración).",
+   "c2": "El nombre NetBIOS es el nombre plano, sin puntos, por compatibilidad con sistemas antiguos."
+  },
+  "87": {
+   "c1": "`metadata cleanup` es el paso 1: entrar en el modo de limpieza.",
+   "c3": "`connections` → `connect to server` es el paso 2: conectarse a un DC sano.",
+   "c2": "`select operation target` es el paso 3: localizar y seleccionar el dominio, el sitio y el servidor.",
+   "c0": "`remove selected server` es el paso 4: borrar definitivamente el DC huérfano."
+  },
+  "37": {
+   "c2": "Local de dominio: admite miembros de cualquier dominio, pero solo da permisos en SU dominio.",
+   "c0": "Global: solo admite miembros de SU dominio, pero da permisos en cualquier dominio del bosque.",
+   "c1": "Universal: admite miembros de cualquier dominio del bosque (nunca locales de dominio) y da permisos en todo el bosque."
+  },
+  "38": {
+   "c0": "Meter las cuentas (A) en grupos globales (G) es el paso 1.",
+   "c1": "Meter los grupos globales (G) en grupos locales de dominio (DL) es el paso 2.",
+   "c2": "Dar los permisos (P) al grupo local de dominio (DL) es el paso 3."
+  },
+  "47": {
+   "0": "`dcpromo /forceremoval` fuerza la degradación de un DC; no tiene nada que ver con el complemento del Esquema.",
+   "1": "`netdom query fsmo` muestra qué DC tiene cada rol FSMO, pero no hace aparecer el complemento del Esquema.",
+   "2": "`gpupdate /force` aplica las directivas de grupo; no registra la consola del Esquema."
+  },
+  "49": {
+   "2": "Las cuentas SAM locales están en cada equipo; el GC guarda objetos de Active Directory.",
+   "0": "Las concesiones de IP son del servidor DHCP, no del Catálogo Global.",
+   "1": "El GC guarda una réplica PARCIAL del resto de dominios (no completa) y puede haber varios en el bosque."
+  },
+  "50": {
+   "1": "Los puertos 445 y 139 son de SMB/NetBIOS, no de DHCP.",
+   "0": "El puerto 53 es de DNS, no de DHCP.",
+   "2": "DHCP no usa TCP: usa UDP, que es más rápido y permite broadcast en la red local."
+  },
+  "52": {
+   "2": "Una exclusión tiene que estar DENTRO del rango del ámbito; la .10 queda fuera (.50 a .150), así que no tiene sentido excluirla.",
+   "0": "Una reserva asigna una IP concreta a una MAC concreta; sin MAC no sirve, y no bloquea el rango."
+  },
+  "54": {
+   "3": "Los porcentajes de T1 (50 %) y T2 (87,5 %) son fijos por el estándar; solo se cambia la duración total de la concesión.",
+   "1": "T1 es al 50 %, no al 87,5 %; y al 100 % la concesión ha caducado: APIPA no es un intento de renovación.",
+   "0": "Los porcentajes son 50 % (unicast) y 87,5 % (broadcast), no 25 % y 50 %, y el orden de unicast y broadcast está invertido."
+  },
+  "55": {
+   "2": "Para restaurar una copia de la base de datos DHCP hay que DETENER el servicio DHCP.",
+   "3": "MCLT es el tiempo de gracia antes de que el servidor secundario asuma el control total, no un puerto."
+  },
+  "81": {
+   "2": "La primera petición sigue el proceso DORA normal (Discover, Offer, Request, ACK).",
+   "0": "Tener muchas direcciones libres no provoca un NAK.",
+   "3": "Una reserva hace que el cliente reciba siempre su IP con un DHCPACK normal, no un NAK."
+  },
+  "82": {
+   "2": "El filtrado MAC existe en el DHCP de Windows Server (Filtros en IPv4).",
+   "3": "Es al revés: con la lista Permitir SOLO reciben IP las MAC de la lista. Bloquear las de la lista es la lista Denegar.",
+   "0": "Vienen DESHABILITADOS por defecto; si no, ningún equipo nuevo recibiría IP."
+  },
+  "56": {
+   "3": "Las GPO no se enlazan a grupos, sino a sitios, dominios y OU.",
+   "2": "GPME guarda los cambios al momento; las directivas se aplican en el arranque, al iniciar sesión o al refrescarse.",
+   "1": "Es al revés: la configuración de Usuario se aplica al iniciar sesión, y en conflicto gana la de Equipo."
+  },
+  "57": {
+   "0": "Las GPO NUNCA se enlazan a grupos ni a contenedores como Users; solo a sitios, dominios y OU.",
+   "2": "Es al revés: se procesan de abajo arriba, así que la del orden 1 (arriba) se aplica la última y prevalece."
+  },
+  "58": {
+   "0": "Las GPO se refrescan solas en los clientes cada 90 minutos; no hace falta reiniciar el DC.",
+   "1": "Ni son 15 minutos ni existe gpo.dll para registrar; se fuerza con `gpupdate`.",
+   "2": "No son 60 minutos exactos, sino 90 más un desfase aleatorio de 0 a 30; y `netsh gpo reload` no existe."
+  },
+  "59": {
+   "3": "Para PROHIBIR el símbolo del sistema la directiva debe estar en \"Habilitada\"; \"Deshabilitada\" la anula.",
+   "2": "Está al revés: mapear una unidad es una Preferencia y prohibir cmd.exe es una Directiva (Plantillas administrativas).",
+   "1": "Las restricciones estrictas van en Directivas, no en Preferencias, y una directiva deshabilitada no prohíbe nada."
+  },
+  "60": {
+   "2": "`regsvr32 schmmgmt.dll` registra la consola del Esquema; no activa la auditoría de la carpeta.",
+   "0": "Las carpetas del sistema de archivos no se meten en contenedores de Active Directory.",
+   "3": "DHCP no tiene nada que ver con la auditoría de carpetas."
+  },
+  "84": {
+   "0": "No se añade Administradores de empresas, sino Usuarios autentificados.",
+   "1": "La lista no está vacía: por defecto incluye Usuarios autentificados.",
+   "2": "Invitados no aparece por defecto; aparece Usuarios autentificados."
+  },
+  "46": {
+   "c3": "El Emulador de PDC (uno por dominio) procesa los cambios de contraseña urgentes y sincroniza la hora.",
+   "c4": "El Maestro de RID (uno por dominio) reparte bloques de identificadores relativos a cada DC.",
+   "c2": "El Maestro de Esquema (uno por bosque) controla los cambios en el esquema (clases y atributos).",
+   "c0": "El Maestro de Infraestructura (uno por dominio) actualiza las referencias cuando un objeto se mueve entre dominios.",
+   "c1": "El Maestro de Nombres de Dominio (uno por bosque) autoriza crear o borrar dominios en el bosque."
+  },
+  "48": {
+   "c2": "Desde la consola Esquema (después de `regsvr32 schmmgmt.dll`) se transfiere el Maestro de Esquema.",
+   "c1": "Desde ADUC se transfieren los roles de dominio: Emulador de PDC, RID e Infraestructura.",
+   "c0": "Desde Dominios y confianzas se transfiere el Maestro de Nombres de Dominio."
+  },
+  "51": {
+   "c3": "DHCPREQUEST es el paso 3: el cliente acepta una oferta por broadcast.",
+   "c2": "DHCPACK es el paso 4: el servidor confirma la concesión.",
+   "c0": "DHCPDISCOVER es el paso 1: el cliente busca un servidor por broadcast.",
+   "c1": "DHCPOFFER es el paso 2: el servidor ofrece una IP."
+  },
+  "53": {
+   "c1": "La opción 015 da el nombre (sufijo) de dominio DNS.",
+   "c0": "La opción 003 Enrutador da la puerta de enlace predeterminada.",
+   "c2": "La opción 006 da las IP de los servidores DNS."
+  },
+  "83": {
+   "c0": "El GPME se abre al pulsar Editar en una GPO y permite cambiar sus ajustes.",
+   "c2": "gpedit.msc gestiona solo las directivas LOCALES de un equipo.",
+   "c1": "La GPMC es la consola de dominio para crear GPO, enlazarlas y gestionar su ámbito."
+  },
+  "85": {
+   "c1": "Deshabilitada: niega o apaga la directiva de forma explícita.",
+   "c0": "No configurada: la GPO no toca ese ajuste y se respeta lo que venga de otras directivas.",
+   "c2": "Habilitada: activa la función o restricción que describe el título."
+  },
+  "89": {
+   "0": "`C:\\Documents and Settings` era la ruta de Windows XP; y un perfil local no se sincroniza con SYSVOL.",
+   "2": "Los perfiles no se guardan en System32, y un perfil local no es obligatorio ni de solo lectura.",
+   "3": "Si la ruta está vacía, el usuario entra sin problema con un perfil LOCAL; la ruta de perfil es opcional."
+  },
+  "90": {
+   "3": "El perfil local se guarda en el disco del propio equipo: no genera tráfico de red.",
+   "4": "Con perfil local el usuario SÍ puede iniciar sesión en varios equipos; el problema es que en cada uno tiene un perfil distinto."
+  },
+  "91": {
+   "0": "No se trabaja directamente contra la red: se descarga una copia local en caché para no saturar la red.",
+   "2": "En un perfil MÓVIL los cambios sí se suben al servidor al cerrar sesión; descartarlos es lo que hace un perfil OBLIGATORIO.",
+   "1": "El perfil móvil incluye Documentos, Escritorio y la configuración del registro (NTUSER.DAT), no solo los accesos directos."
+  },
+  "92": {
+   "2": "`%username%` funciona sin mayúsculas ni extensión; la extensión .V2/.V6 la añade Windows a la carpeta.",
+   "3": "Compartir un perfil móvil entre 20 alumnos a la vez provoca conflictos de sincronización (gana el archivo más reciente); para eso se usan perfiles obligatorios."
+  },
+  "94": {
+   "1": "Ninguna de las dos opciones borra ni cifra archivos.",
+   "2": "\"Conectar\" asigna una letra a una ruta UNC de red, no a un USB; y \"Ruta de acceso local\" no es para NFS.",
+   "3": "Las dos opciones son excluyentes: se elige una u otra."
+  },
+  "95": {
+   "2": "Windows Server 2016 sigue ejecutando scripts .bat; simplemente ahora se gestionan con GPO.",
+   "1": "No tiene nada que ver con los perfiles temporales.",
+   "3": "No necesita WINS; está en desuso porque los scripts se gestionan con GPO."
+  },
+  "96": {
+   "0": "Bloquear el inicio de sesión sin servidor es propio del SÚPER obligatorio; y se renombra NTUSER.DAT, no SYSTEM.INI.",
+   "2": "Un perfil en C:\\Users\\TEMP es un perfil TEMPORAL; BOOTMGR es el gestor de arranque y no se toca.",
+   "1": "Es al revés: el obligatorio descarta los cambios, y se renombra NTUSER.DAT → NTUSER.MAN, no al revés."
+  },
+  "97": {
+   "2": "Eso le pasaría con un perfil SÚPER obligatorio; con el normal puede entrar usando la copia en caché.",
+   "0": "El perfil obligatorio nunca pasa a ser de lectura y escritura por una caída del servidor.",
+   "3": "Windows no formatea nada por no poder contactar con el servidor."
+  },
+  "98": {
+   "2": "AppData\\Local y LocalLow hay que BORRARLAS de la plantilla (son datos propios de cada equipo).",
+   "1": "Nunca se escribe la extensión .V2/.V6 en AD: Windows la añade sola."
+  },
+  "99": {
+   "1": "La ruta apunta a la CARPETA del perfil, sin la extensión y sin nombrar el archivo NTUSER.MAN.",
+   "2": "Un perfil obligatorio móvil está en el servidor (ruta UNC), no en una ruta local.",
+   "3": "Solo se omite la extensión; duplicar .V2.V6 no tiene sentido."
+  },
+  "100": {
+   "0": "El súper obligatorio NO guarda cambios, y la carpeta se llama Usuario.MAN.V2, no .SUP.",
+   "1": "Es al revés: el normal permite entrar con la caché y el súper obligatorio bloquea el acceso si no hay servidor.",
+   "3": "No se configuran igual (cambia el nombre de la carpeta) y funcionan en las versiones actuales de Windows."
+  },
+  "101": {
+   "0": "El perfil temporal se crea en el equipo local (C:\\Users\\TEMP), no en SYSVOL, y no se fusiona: se borra.",
+   "2": "No se llama así ni se conserva 30 días: se borra entero al cerrar sesión.",
+   "1": "No lo configura el administrador: Windows lo crea automáticamente como emergencia cuando falla la carga del perfil real."
+  },
+  "103": {
+   "0": "NTDS.dit es la base de datos de Active Directory en los DC.",
+   "3": "HOSTS.TXT era el antiguo archivo de nombres de ARPANET.",
+   "2": "boot.ini era el archivo de arranque de Windows XP."
+  },
+  "104": {
+   "1": "HOSTS.TXT no cayó por IPv6 (no existía), y las RFC 882/883 fueron el diseño inicial; las vigentes son la 1034 y la 1035.",
+   "2": "El puerto 443 es HTTPS; DNS usa el 53. La RFC 1918 define las direcciones IP privadas.",
+   "0": "Es al revés: el problema era tener UN archivo centralizado; DNS es una base de datos distribuida."
+  },
+  "105": {
+   "2": "Un FQDN se escribe del nombre más específico al más general, terminando en el punto raíz: ventas.europa.cocacola.com.",
+   "3": "DNS NO distingue entre mayúsculas y minúsculas."
+  },
+  "108": {
+   "2": "@ no indica un PTR, y TTL = 0 significa NO guardar en caché, no 24 horas.",
+   "0": "@ es el propio dominio de la zona (la clase CH no tiene que ver), y el TTL no bloquea la recursión.",
+   "1": "@ no deshabilita el registro, y el TTL no tiene que ver con las transferencias de zona."
+  },
+  "110": {
+   "3": "Los DC se localizan con registros SRV de la zona DIRECTA, no con la zona inversa.",
+   "1": "Traducir nombres a IPv4 es tarea de la zona DIRECTA (registros A).",
+   "2": "Las contraseñas de AD están en NTDS.dit; DNS no las guarda."
+  },
+  "111": {
+   "3": "No son 7 ni llevan nombre de gTLD: son 13, de A.ROOT-SERVERS.NET a M.ROOT-SERVERS.NET.",
+   "1": "No hay uno por país: son 13 servidores raíz principales (con muchas réplicas por anycast).",
+   "0": "SRI mantenía el antiguo HOSTS.TXT; DNS tiene 13 servidores raíz."
+  },
+  "112": {
+   "1": "Es al revés: los clientes envían consultas RECURSIVAS y los servidores se hablan con consultas ITERATIVAS.",
+   "2": "Recursiva o iterativa no depende del tipo de registro (A, AAAA, PTR...).",
+   "3": "Sí hay diferencia: la recursiva exige la respuesta final y la iterativa devuelve la mejor referencia que conoce."
+  },
+  "113": {
+   "0": "La caché negativa dura 300 segundos (5 minutos), no 24 horas.",
+   "1": "`ipconfig /displaydns` MUESTRA la caché; la que la vacía es `/flushdns`."
+  },
+  "114": {
+   "2": "Por defecto el DHCP registra el PTR, no el A; y el SOA lo gestiona el servidor DNS, no el cliente.",
+   "1": "Windows Server sí admite la actualización dinámica: no hay que crearlos a mano.",
+   "3": "La Opción 81 la envía el CLIENTE al servidor DHCP; no tiene nada que ver con routers ni con zonas stub."
+  },
+  "115": {
+   "0": "El SOA de la zona principal no se borra nunca: es el primer registro de la zona.",
+   "1": "El servidor delegado puede ser cualquier servidor DNS (Windows o BIND); no hay ese requisito."
+  },
+  "116": {
+   "3": "Los servidores raíz son los 13 de Internet; marcar una casilla no te convierte en uno.",
+   "1": "La compatibilidad con BIND antiguo se configura en Avanzado (\"Enlazar secundarios\"), no en Reenviadores.",
+   "0": "El registro de depuración se activa en su propia pestaña, no en Reenviadores."
+  },
+  "117": {
+   "3": "Por defecto el DNS escucha en TODAS las IP del servidor, no solo en la primera tarjeta.",
+   "2": "Viene DESACTIVADO por defecto, porque consume mucha CPU y disco."
+  },
+  "119": {
+   "0": "Es al revés: DNS es obligatorio para AD y WINS está obsoleto.",
+   "1": "Ninguno de los dos usa HOSTS.TXT; y AD depende de los registros SRV de DNS.",
+   "2": "WINS resuelve nombres NetBIOS en IPv4; no sustituye a DNS en IPv6."
+  },
+  "93": {
+   "c0": "\"Imposible leer el perfil\": la carpeta existe pero el usuario no tiene permiso de lectura.",
+   "c1": "\"Imposible grabar el perfil\": al cerrar sesión, el usuario no tiene permiso de escritura en la carpeta.",
+   "c2": "\"No se encuentra el perfil\": la ruta UNC de AD está mal o la carpeta no existe o no está compartida."
+  },
+  "102": {
+   "c3": "Perfil móvil: te sigue por cualquier equipo del dominio y sincroniza los cambios con el servidor.",
+   "c1": "Perfil obligatorio: usa NTUSER.MAN, descarta los cambios al salir y deja entrar con la caché si el servidor cae.",
+   "c0": "Perfil súper obligatorio: carpeta Nombre.MAN.V2, descarta los cambios y no deja entrar si no hay servidor.",
+   "c4": "Perfil temporal: Windows lo crea de emergencia en C:\\Users\\TEMP y lo borra al cerrar sesión.",
+   "c2": "Perfil local: solo está en el disco de cada PC; si cambias de equipo, tienes otro perfil."
+  },
+  "106": {
+   "c0": "Los gTLD son los dominios genéricos de 3 letras (.com, .org, .net...).",
+   "c1": "Los ccTLD son los dominios de país de 2 letras según la norma ISO (.es, .fr...).",
+   "c2": "ARPA es el dominio especial reservado para las búsquedas inversas (in-addr.arpa)."
+  },
+  "107": {
+   "c1": "CNAME crea un alias que apunta a otro nombre de host.",
+   "c2": "PTR es el registro inverso: traduce una IP a un nombre.",
+   "c0": "SRV localiza qué servidor ofrece un servicio (por ejemplo, los DC de AD).",
+   "c3": "SOA es el primer registro de la zona: define el servidor maestro y los parámetros de la zona.",
+   "c4": "A / AAAA traducen un nombre de host a una dirección IPv4 / IPv6."
+  },
+  "109": {
+   "c3": "Integrada en AD: zona editable guardada en NTDS.dit y replicada con AD.",
+   "c2": "Secundaria estándar: copia de solo lectura descargada de un servidor principal.",
+   "c0": "Zona stub: solo guarda los datos mínimos (SOA, NS y A de los servidores) para saber a quién preguntar.",
+   "c1": "Principal estándar: zona editable guardada en un archivo de texto local."
+  },
+  "118": {
+   "c3": "El registro WINS en la zona directa permite que DNS pregunte a WINS por nombres NetBIOS.",
+   "c2": "El registro WINS-R en la zona inversa permite la resolución inversa NetBIOS con WINS.",
+   "c0": "\"No replicar este registro\" evita errores al replicar la zona con secundarios que no entienden WINS.",
+   "c1": "Desactivar \"Enlazar secundarios\" permite transferencias de zona a servidores BIND antiguos."
+  }
+ }
+}

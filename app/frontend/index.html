@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Nodo</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+ <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
+<link rel="stylesheet" href="css/styles.css">
+<script>/* paleta guardada, antes de pintar */try{var _p=localStorage.getItem('nodo_palette_v1');if(_p&&_p!=='nodo')document.documentElement.setAttribute('data-pal',_p)}catch(e){}</script>
+<style>html:not(.nodo-ready) body{visibility:hidden}</style>
+<script>/* oculta la página hasta que cargan los estilos del final (evita ver un instante la apariencia antigua) */try{var _t=localStorage.getItem('cyberops_en_topics_theme');document.documentElement.style.background=(_t==='light')?'#f1efe6':'#0f172a'}catch(e){}setTimeout(function(){document.documentElement.classList.add('nodo-ready')},3500);</script>
+<script src="js/icons.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen max-w-full overflow-x-hidden flex flex-col transition-colors duration-200 selection:bg-cyan-500 selection:text-white">
+
+ <!-- Top Navigation Header -->
+ <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm w-full">
+ <div class="max-w-[1440px] mx-auto px-2.5 sm:px-5 py-2 lg:py-0 lg:h-16 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 lg:gap-3">
+ <!-- Row 1 Left: Brand + Custom Subject Switcher -->
+ <div class="flex items-center gap-2 min-w-0 flex-1">
+ <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-cyan-500/20 shrink-0 text-base sm:text-lg" id="brand-icon">
+ <svg class="ni ni-subj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.6-7 10-4-1.4-7-5.4-7-10V6z"/></svg>
+ </div>
+ <div class="min-w-0 flex-1 lg:max-w-[280px] xl:max-w-[320px] relative" id="subject-dropdown-wrapper">
+ <button type="button" id="subject-selector" onclick="toggleSubjectDropdown(event)" title="Cambiar de asignatura" class="w-full flex items-center justify-between gap-1.5 bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/90 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-cyan-500/60 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition cursor-pointer">
+ <span id="subject-selector-label" class="truncate text-left">Asignatura</span>
+ <svg id="subject-dropdown-chevron" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
+ </button>
+ <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden xl:block truncate mt-0.5" id="header-subject-subtitle">Perfiles independientes • Pistas • Chuletas</p>
+
+ <!-- Custom Subject Dropdown Menu -->
+ <div id="subject-dropdown-menu" class="hidden fixed sm:absolute left-3 sm:left-0 right-3 sm:right-auto top-14 sm:top-full sm:mt-2 w-auto sm:w-[350px] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/90 shadow-2xl p-2 z-50 space-y-1">
+ <div class="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">Seleccionar Asignatura</div>
+ <div id="subject-dropdown-options" class="space-y-1"></div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Row 1 Right (Mobile) / Inline (Desktop): Timer + Stats + User Pill + Theme -->
+ <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+ <div id="timer-badge" class="hidden items-center gap-1 px-2 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-mono text-xs font-semibold shrink-0 whitespace-nowrap">
+ <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+ <span id="timer-text">00:00</span>
+ </div>
+
+ <div id="header-stats-pill" class="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-medium shrink-0 whitespace-nowrap">
+ <span class="text-emerald-600 dark:text-emerald-400 font-bold" title="Aciertos 100% sesión">✓ <span id="stat-correct">0</span></span>
+ <span id="stat-partial-pill" class="hidden text-amber-600 dark:text-amber-400 font-bold" title="Aciertos parciales en preguntas múltiples/emparejar (suman su parte proporcional)">◐ <span id="stat-partial">0</span></span>
+ <span class="text-rose-600 dark:text-rose-400 font-bold" title="Fallos 0% sesión">✕ <span id="stat-wrong">0</span></span>
+ <span id="stat-blank-pill" class="hidden text-slate-500 dark:text-slate-300 font-bold" title="Preguntas en blanco tras entregar el simulacro (0 ptos, no penalizan)">⚪ <span id="stat-blank">0</span></span>
+ <span id="stat-pending-pill" class="text-slate-500 dark:text-slate-400" title="Pendientes sesión">• <span id="stat-pending">191</span></span>
+ </div>
+
+ <!-- Modern Custom Independent User Profile Switcher -->
+ <div id="user-selector-pill" class="relative flex items-center bg-indigo-500/10 dark:bg-indigo-950/70 border border-indigo-500/35 rounded-xl p-0.5 shrink-0">
+ <button type="button" onclick="toggleUserDropdown(event)" title="Cambiar de perfil de usuario" class="flex items-center gap-1 pl-1.5 pr-1.5 py-1 rounded-lg hover:bg-indigo-500/15 transition cursor-pointer">
+ <span id="header-user-avatar" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 text-white text-[11px] sm:text-xs font-extrabold flex items-center justify-center shadow-xs shrink-0">M</span>
+ <span id="header-user-name" class="text-indigo-800 dark:text-indigo-100 text-xs sm:text-sm font-bold max-w-[68px] sm:max-w-none truncate">Estudiante</span>
+ <svg id="user-dropdown-chevron" class="w-3 h-3 text-indigo-500 dark:text-indigo-300 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M19 9l-7 7-7-7"/></svg>
+ </button>
+ <button type="button" onclick="toggleUserProfileModal(true)" title="Abrir perfil completo, estadísticas acumuladas y copia de seguridad (.json)" class="px-1.5 sm:px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-[11px] font-bold transition flex items-center gap-1 shrink-0 shadow-xs">
+ <span id="header-global-pct">0%</span>
+ </button>
+
+ <!-- Custom User Profile Dropdown Menu -->
+ <div id="user-dropdown-menu" class="hidden fixed sm:absolute right-3 sm:right-0 left-3 sm:left-auto top-14 sm:top-full sm:mt-2 w-auto sm:w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/90 shadow-2xl p-2 z-50">
+ <div class="px-2.5 py-1 flex items-center justify-between">
+ <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">Perfiles Independientes</span>
+ <span class="text-[10px] text-slate-400">Un progreso por persona</span>
+ </div>
+ <div id="user-dropdown-options" class="space-y-1 my-1"></div>
+ <div class="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-800">
+ <button type="button" onclick="closeAllHeaderDropdowns(); toggleUserProfileModal(true);" class="w-full px-3 py-2 rounded-xl bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition flex items-center justify-between">
+ <span>📊 Estadísticas y Backup (.json)</span>
+ <span>→</span>
+ </button>
+ </div>
+ </div>
+ </div>
+
+ <button onclick="toggleTheme()" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema claro/oscuro" class="p-1.5 sm:p-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 transition shrink-0">
+ <svg id="icon-sun" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+ <svg id="icon-moon" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+ </button>
+ <button type="button" id="btn-app-settings" onclick="closeAllHeaderDropdowns(); toggleAppSettingsModal(true);" aria-label="Ajustes de la app" title="Ajustes de la app" class="p-1.5 sm:p-2 rounded-xl transition shrink-0">
+ <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9a3 3 0 100 6 3 3 0 000-6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+ </button>
+ </div>
+
+ <!-- Row 2 (Mobile full-width grid) / Inline Right (Desktop): Action Buttons -->
+ <div class="w-full lg:w-auto flex items-center justify-between lg:justify-end gap-1 sm:gap-2 pt-1.5 lg:pt-0 border-t border-slate-200/70 dark:border-slate-800/80 lg:border-0">
+ <button id="btn-global-search" type="button" onclick="openGlobalSearch()" aria-label="Buscador global" title="Buscar en chuletas, glosario, apuntes y preguntas (Atajo: /)" class="justify-center px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 transition flex items-center gap-1 shrink-0">
+ <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+ </button>
+ <!-- Cheat Sheet / Acronyms Quick Search (Shortcut G) -->
+ <button id="btn-cheatsheet" onclick="toggleCheatSheetModal(true)" title="Buscador rápido de Siglas, Comandos y Súper Chuleta (Atajo: G)" class="flex-1 lg:flex-initial justify-center px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] sm:text-sm font-semibold transition flex items-center gap-1 whitespace-nowrap">
+ <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+ <span>Chuletas</span>
+ </button>
+
+ <button id="btn-setup" onclick="openSetupModal()" class="flex-1 lg:flex-initial justify-center px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] sm:text-sm font-semibold transition flex items-center gap-1 shadow-sm whitespace-nowrap">
+ <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+ <span class="hidden sm:inline">Modo / Configurar</span>
+ <span class="sm:hidden">Modo</span>
+ </button>
+
+ <button id="btn-mod-stats" onclick="toggleModuleStatsModal(true)" title="Ver porcentaje de acierto por cada tema/módulo" class="justify-center px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] sm:text-sm font-semibold transition flex items-center gap-1 shrink-0 whitespace-nowrap">
+ <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+ <span class="hidden lg:inline">% Tema</span>
+ <span class="lg:hidden">%</span>
+ </button>
+
+ <button id="btn-map" onclick="toggleNavModal(true)" class="flex-1 lg:flex-initial justify-center px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] sm:text-sm font-semibold transition flex items-center gap-1 whitespace-nowrap">
+ <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-600 dark:text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+ <span>Mapa (<span id="nav-btn-progress">1/191</span>)</span>
+ </button>
+
+ <button id="btn-help" onclick="toggleHelpModal(true)" title="Guía completa de funcionamiento y tour interactivo (Atajo: ?)" class="justify-center px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/30 text-[11px] sm:text-sm font-semibold transition flex items-center gap-1 shrink-0 whitespace-nowrap">
+ <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9a2.5 2.5 0 014.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"/></svg>
+ <span class="hidden md:inline">Ayuda</span>
+ </button>
+ </div>
+ </div>
+
+ <!-- Progress Bar -->
+ <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 overflow-hidden">
+ <div id="top-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300" style="width: 0%"></div>
+ </div>
+</header>
+
+ <!-- Filter & Search Sub-bar -->
+ <div id="filter-subbar" class="bg-white/60 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800/80">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+ <div class="flex flex-wrap items-center gap-2">
+ <span id="current-mode-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
+ Modo Práctica
+ </span>
+
+ <select id="filter-module" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 w-full sm:w-auto sm:max-w-[215px]">
+ <option value="all">Tema: Todos</option>
+ </select>
+
+ <select id="filter-type" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 flex-1 sm:flex-initial">
+ <option value="all">Tipo: Todas</option>
+ <option value="single">Opción única (Single)</option>
+ <option value="multi">Selección múltiple (Elige 2/3)</option>
+ <option value="match">Emparejar / Ordenar (Match)</option>
+ <option value="exhibit">Con diagrama / exhibit</option>
+ <option value="wrong">Falladas o parciales (sesión)</option>
+ <option value="wrong_only">✕ Solo fallos 0% (sesión)</option>
+ <option value="flagged">Marcadas para revisar</option>
+ <option value="trap">⚠️ Preguntas Trampa</option>
+ <option value="noted">📝 Con nota personal</option>
+ </select>
+
+ <select id="filter-history" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 flex-1 sm:flex-initial">
+ <option value="all">Historial: Todas</option>
+ <option value="unseen">🆕 Nunca vistas</option>
+ <option value="hist_wrong">⚠️ Por dominar (fallos + ◐)</option>
+ <option value="mastered">✅ Dominadas</option>
+ </select>
+
+ <button onclick="practiceFailedOnly()" id="btn-retry-failed" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-500/30 transition">
+ Repasar falladas (<span id="failed-count-pill">0</span>)
+ </button>
+
+ <button onclick="exportFailedToMarkdown('session')" id="btn-export-session-md" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition flex items-center gap-1" title="Descargar un resumen Markdown (.md) con las preguntas falladas en esta sesión">
+ <span>📄 Exportar fallos (.md)</span>
+ </button>
+
+ <button onclick="saveCurrentPracticeSessionToHistory()" id="btn-save-practice" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition flex items-center gap-1" title="Guardar o actualizar los resultados evaluados de esta sesión en tu historial">
+ <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+ Guardar tanda
+ </button>
+
+ <button onclick="finishPracticeRound()" id="btn-top-finish-round" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 transition flex items-center gap-1" title="Finalizar tanda actual, guardar en historial y ver el resumen completo de resultados">
+ <span>🏁 Ver resultado</span>
+ </button>
+
+ <button onclick="reopenResultsCard()" id="btn-reopen-summary" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-600/15 hover:bg-cyan-600/25 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 transition flex items-center gap-1" title="Volver a mostrar la tarjeta de resultados">
+ <span>📊 Resumen</span>
+ </button>
+ </div>
+
+ <!-- Search Box -->
+ <div class="flex items-center gap-2 w-full sm:w-auto">
+ <div class="relative flex-1 sm:w-56">
+ <input type="text" id="search-input" oninput="applyFilters()" placeholder="Filtrar preguntas de esta tanda…" aria-label="Filtrar preguntas de esta tanda" class="w-full pl-8 pr-10 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+ <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+ <span id="search-count" class="hidden absolute right-2.5 top-2 text-[10px] font-mono text-slate-500 dark:text-slate-400 pointer-events-none"></span>
+ </div>
+ <button onclick="openResetConfirm()" title="Reiniciar sesión actual" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-rose-500 dark:text-slate-400 dark:hover:text-rose-400 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 transition">
+ Reiniciar
+ </button>
+ </div>
+ </div>
+ </div>
+
+ <!-- Toast notification -->
+ <div id="toast-banner" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-medium shadow-xl border border-cyan-500/40 transition-all">
+ <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+ <span id="toast-text">Guardado en tu historial</span>
+ </div>
+
+ <!-- Main Quiz Area -->
+ <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col justify-between">
+ 
+<!-- Empty Search State -->
+ <div id="empty-state" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center shadow-sm my-auto">
+ <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4 text-slate-400">
+ <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+ </div>
+ <h2 class="text-lg font-bold mb-1">No se encontraron preguntas</h2>
+ <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Prueba ajustando los filtros de tema, tipo, historial o limpiando la búsqueda.</p>
+ <button id="empty-global-search-btn" onclick="openGlobalSearch(document.getElementById('search-input').value)" class="hidden px-4 py-2 mr-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition">Buscar en todo el banco</button>
+ <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition">Mostrar todas las preguntas de la sesión</button>
+ </div>
+
+ <!-- Exam & Practice Results Summary Card -->
+ <div id="exam-results-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-lg mb-6">
+ <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+ <div>
+ <span id="res-mode-tag" class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Resultados de la Evaluación (Guardado en Historial)</span>
+ <h2 class="text-2xl font-extrabold mt-1" id="res-title">Evaluación Completada</h2>
+ <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 font-medium" id="res-points-summary">Puntos obtenidos: 0,00 / 0</p>
+ <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" id="res-subtitle">Revisa tu puntuación y analiza las explicaciones detalladas debajo.</p>
+ </div>
+ <div class="flex items-center gap-3 shrink-0">
+ <div class="text-center px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+ <div class="text-3xl font-extrabold font-mono" id="res-percentage">0%</div>
+ <div class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 mt-0.5" id="res-grade10">0,00 / 10</div>
+ <div class="text-xs font-semibold uppercase tracking-wide mt-0.5" id="res-status-label">---</div>
+ </div>
+ </div>
+ </div>
+
+ <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 my-6">
+ <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
+ <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400" id="res-correct-count">0</div>
+ <div class="text-xs text-slate-600 dark:text-slate-400 font-medium">Aciertos 100%</div>
+ </div>
+ <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-center">
+ <div class="text-2xl font-bold text-amber-600 dark:text-amber-400" id="res-partial-count">0</div>
+ <div class="text-xs text-slate-600 dark:text-slate-400 font-medium">Parciales ◐</div>
+ <div class="text-[11px] font-mono text-amber-700 dark:text-amber-300 mt-0.5" id="res-partial-pts">+0,00 ptos</div>
+ </div>
+ <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-center">
+ <div class="text-2xl font-bold text-rose-600 dark:text-rose-400" id="res-wrong-count">0</div>
+ <div class="text-xs text-slate-600 dark:text-slate-400 font-medium">Fallos 0%</div>
+ <div class="text-[11px] font-mono text-rose-700 dark:text-rose-300 mt-0.5 hidden" id="res-penalty-pts">-0,00 ptos</div>
+ </div>
+ <div class="p-4 rounded-xl bg-slate-500/10 border border-slate-500/20 text-center">
+ <div class="text-2xl font-bold text-slate-700 dark:text-slate-300" id="res-unanswered-count">0</div>
+ <div class="text-xs text-slate-600 dark:text-slate-400 font-medium" id="res-unanswered-label">Sin responder</div>
+ </div>
+ </div>
+
+ <!-- Module Accuracy Breakdown inside Results -->
+ <div class="mb-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+ <div class="flex items-center justify-between mb-3">
+ <h3 id="res-breakdown-heading" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Desglose de Acierto por Tema/Módulo</h3>
+ <span class="text-[11px] text-slate-500 dark:text-slate-400">Ordenado de menor a mayor %</span>
+ </div>
+ <div id="res-module-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
+ </div>
+
+ <div class="flex flex-wrap items-center justify-end gap-2.5">
+ <button onclick="exportFailedToMarkdown('session')" id="res-btn-export-md" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition">
+ 📄 Exportar fallos (.md)
+ </button>
+ <button onclick="toggleUserProfileModal(true)" class="px-4 py-2.5 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 text-sm font-semibold transition">
+ Ver Historial
+ </button>
+ <button onclick="reviewExamAnswers()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition">
+ Revisar preguntas
+ </button>
+ <button onclick="practiceFailedOnly()" id="res-btn-retry-failed" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">
+ Practicar solo las falladas
+ </button>
+ <button onclick="openSetupModal()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition">
+ Nueva Sesión / Simulacro
+ </button>
+ </div>
+ </div>
+
+ <!-- Question Card -->
+ <div id="question-container" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+ <!-- Card Top Metadata -->
+ <div class="px-5 sm:px-7 py-4 bg-slate-50/80 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+ <div class="flex flex-wrap items-center gap-2">
+ <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-800 font-mono text-xs font-bold text-slate-700 dark:text-slate-300" id="q-index-label">
+ Pregunta 1 de 191
+ </span>
+ <span id="q-module-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+ Módulo 14 • Tema 14.1.2
+ </span>
+ <span id="q-type-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+ Single Choice
+ </span>
+ <span id="q-history-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700">
+ 🆕 Nueva
+ </span>
+ </div>
+
+ <div id="question-tools-bar" class="flex flex-wrap items-center gap-1.5">
+ <span id="multi-counter-badge" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+ Marcadas: 0 / 2
+ </span>
+
+ <button onclick="toggleHint()" id="btn-hint" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 transition flex items-center gap-1" title="Mostrar pista de tus apuntes (Atajo: H)">
+ <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+ <span id="btn-hint-text">Pista</span>
+ </button>
+
+ <button onclick="toggleTrap()" id="btn-trap" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-orange-500/10 hover:border-orange-500/40 transition flex items-center gap-1 text-slate-600 dark:text-slate-300" title="Marcar como Pregunta Trampa (Atajo: T)">
+ <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg>
+ <span id="btn-trap-text">Trampa</span>
+ </button>
+
+ <button onclick="toggleNotePanel()" id="btn-note" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-cyan-500/10 hover:border-cyan-500/40 transition flex items-center gap-1 text-slate-600 dark:text-slate-300" title="Añadir nota personal o regla mnemotécnica (Atajo: N)">
+ <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 005 4.5v15A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V8zM14 3v5h5M8.5 13h7M8.5 17h4.5"/></svg>
+ <span id="btn-note-text">Nota</span>
+ </button>
+
+ <button onclick="toggleFlag()" id="btn-flag" title="Marcar para revisar antes de entregar (Atajo: M)" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-amber-500/10 hover:border-amber-500/40 transition flex items-center gap-1 text-slate-600 dark:text-slate-300">
+ <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+ <span id="btn-flag-text">Marcar</span>
+ </button>
+
+ <button onclick="seEditCurrentQuestion()" id="btn-edit-q" title="Editar esta pregunta en «Ajustes de la asignatura»" class="hidden px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-violet-500/10 hover:border-violet-500/40 transition flex items-center gap-1 text-slate-600 dark:text-slate-300">
+ <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>
+ <span>Editar</span>
+ </button>
+
+ <button onclick="seToggleEditMarkCurrent()" id="btn-mark-q" title="Marcar esta pregunta para corregirla luego en «Ajustes de la asignatura» → Editar preguntas y respuestas" class="hidden px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-violet-500/10 hover:border-violet-500/40 transition flex items-center gap-1 text-slate-600 dark:text-slate-300">
+ <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>
+ <span id="btn-mark-q-text">Para editar</span>
+ </button>
+ </div>
+ </div>
+
+ <!-- Card Body -->
+ <div class="p-5 sm:p-7">
+ <h2 id="q-text" class="text-base sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-slate-100 mb-5"></h2>
+
+ <!-- Exhibit Container (SVG Diagrams) -->
+ <div id="exhibit-container" class="hidden mb-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-x-auto">
+ <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+ <svg class="w-3.5 h-3.5 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+ Exhibit Diagram (Ilustración)
+ </div>
+ <div id="exhibit-svg-target" class="flex justify-center min-w-[320px]"></div>
+ </div>
+
+ <!-- Standard Options / Matching Area -->
+ <div id="options-container" class="space-y-3"></div>
+
+ <!-- Study Notes Hint Box -->
+ <div id="hint-box" class="hidden mt-5 p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 transition-all">
+ <div class="flex items-center justify-between gap-2 mb-1">
+ <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+ <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+ <span id="hint-box-header">Pista de Apuntes</span>
+ </span>
+ <span id="hint-ref-tag" class="text-[11px] font-mono text-amber-700/80 dark:text-amber-300/80"></span>
+ </div>
+ <p id="hint-text" class="text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200"></p>
+ <button type="button" id="hint-notes-btn" class="hidden" onclick="notesOpenForCurrentQuestion()">📚 Ver mis apuntes de este tema</button>
+ </div>
+
+ <!-- Personal Note Box -->
+ <div id="personal-note-box" class="hidden mt-5 p-4 rounded-2xl border border-cyan-500/40 bg-cyan-500/10 transition-all">
+ <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+ <span class="text-xs font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5">
+ <span id="personal-note-label">📝 Tu Nota Personal / Truco de Examen</span>
+ </span>
+ <div class="flex flex-wrap gap-1.5">
+ <button type="button" onclick="appendNoteTag('⚠️ Ojo con el enunciado / negación.')" class="px-2 py-0.5 rounded-md text-[11px] bg-white/80 dark:bg-slate-800 hover:bg-cyan-500/20 border border-slate-300 dark:border-slate-700 transition">+ Ojo enunciado</button>
+ <button type="button" onclick="appendNoteTag('🎯 Distractor típico de examen.')" class="px-2 py-0.5 rounded-md text-[11px] bg-white/80 dark:bg-slate-800 hover:bg-cyan-500/20 border border-slate-300 dark:border-slate-700 transition">+ Distractor típico</button>
+ </div>
+ </div>
+ <textarea id="personal-note-input" rows="2" oninput="saveCurrentQuestionNote(this.value)" placeholder="Escribe aquí tu regla mnemotécnica, por qué caíste en la trampa o qué mirar primero..." class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
+ </div>
+
+ <!-- Feedback & Official Explanation Box -->
+ <div id="feedback-box" role="status" aria-live="polite" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border transition-all">
+ <div class="flex items-center gap-2 font-bold text-sm mb-1.5" id="feedback-title"></div>
+ <p class="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300 font-normal" id="feedback-exp"></p>
+ <button type="button" id="feedback-ref-btn" class="hidden mt-3 px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 text-white hover:bg-cyan-700">📚 Ver en mis apuntes</button>
+ </div>
+ </div>
+
+ <!-- Card Footer Actions -->
+ <div class="px-5 sm:px-7 py-4 bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+ <div class="flex items-center gap-2">
+ <button onclick="prevQuestion()" id="btn-prev" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-sm font-semibold transition flex items-center gap-1.5">
+ <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+ Anterior
+ </button>
+ <button onclick="nextQuestion()" id="btn-next" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-sm font-semibold transition flex items-center gap-1.5">
+ Siguiente
+ <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+ </button>
+ </div>
+
+ <div class="flex flex-wrap items-center gap-2">
+ <button onclick="checkCurrentAnswer()" id="btn-check" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold shadow-sm shadow-cyan-600/20 transition flex items-center gap-1.5">
+ <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+ Comprobar respuesta
+ </button>
+
+ <button onclick="finishPracticeRound()" id="btn-finish-practice" class="hidden px-4 py-2.5 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/35 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+ <span>🏁 Finalizar tanda / Ver resultado</span>
+ </button>
+
+ <button onclick="requestFinishExam()" id="btn-finish-exam" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-sm transition">
+ Finalizar y Calificar Examen
+ </button>
+ </div>
+ </div>
+ </div>
+
+ <!-- Keyboard Shortcuts Hint -->
+ <div id="kbd-hints-bar" class="mt-4 text-center text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+ <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">1</kbd>-<kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">6</kbd> Opción</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">L</kbd> ES/EN</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">H</kbd> Pista</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">T</kbd> Trampa</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">M</kbd> Marcar</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">N</kbd> Nota</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">G</kbd> Chuleta</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">?</kbd> Ayuda</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">Enter</kbd> Comprobar/Sig.</span>
+ </div>
+ </main>
+
+ <!-- MODAL: Cheat Sheet & Acronyms Quick Search -->
+ <div id="cheatsheet-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+ <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+ <div class="relative p-4 pr-12 sm:p-5 sm:pr-14 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+ <div class="min-w-0">
+ <h3 class="text-base sm:text-lg font-bold flex items-center gap-2 break-words" id="cheatsheet-modal-title">📖 Buscador de Siglas y Súper Chuleta</h3>
+ <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Consulta rápida de conceptos, comandos, trampas y tus propias chuletas guardadas.</p>
+ </div>
+ <div class="flex flex-wrap items-center gap-2 min-w-0">
+ <button type="button" onclick="openGlossary()" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/35 text-xs font-bold transition cursor-pointer" title="Glosario de términos y siglas de la asignatura">🔤 Glosario</button>
+ <button type="button" onclick="csExpandFromNotes()" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 border border-cyan-500/35 text-xs font-bold transition cursor-pointer" title="Vuelve a revisar «Mis apuntes» y añade las chuletas y términos que aún no estén">🔄 Ampliar desde mis apuntes</button>
+ <button type="button" id="btn-export-custom-cs" onclick="exportCustomCheatSheetsMd()" class="hidden px-3 py-1.5 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center gap-1" title="Descargar tus chuletas personalizadas en formato Markdown">
+ <span>📄 Exportar (.md)</span>
+ </button>
+ <button type="button" id="btn-toggle-custom-cs-form" onclick="toggleCustomCheatSheetForm()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+ <span>➕ Añadir chuleta</span>
+ </button>
+ <button type="button" aria-label="Cerrar" onclick="toggleCheatSheetModal(false)" class="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+ </button>
+ </div>
+ </div>
+
+ <!-- Collapsible Custom Cheat Sheet Editor Form -->
+ <div id="custom-cs-form-panel" class="hidden p-4 sm:p-5 bg-amber-500/10 border-b border-amber-500/30 space-y-3">
+ <div class="flex items-center justify-between">
+ <span id="custom-cs-form-title" class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+ <span>✨ Nueva Chuleta Personalizada</span>
+ <span id="custom-cs-owner-badge" class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-mono text-[10px]">Estudiante</span>
+ </span>
+ <button type="button" onclick="toggleCustomCheatSheetForm(false)" class="text-xs font-semibold text-slate-500 hover:text-rose-500 transition">Cerrar ✕</button>
+ </div>
+
+ <input type="hidden" id="custom-cs-edit-id" value="">
+
+ <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+ <div class="sm:col-span-6">
+ <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Término, Comando o Título *</label>
+ <input type="text" id="custom-cs-term" placeholder="Ej. netdom query fsmo / Puerto 389 LDAP..." class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+ </div>
+ <div class="sm:col-span-3">
+ <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Tema / Módulo</label>
+ <input type="text" id="custom-cs-mod" placeholder="Ej. Tema 7 / Mód. 12" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+ </div>
+ <div class="sm:col-span-3">
+ <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Categoría</label>
+ <select id="custom-cs-cat-select" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+ </div>
+ </div>
+
+ <div>
+ <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Explicación, Fórmula o Regla Mnemotécnica *</label>
+ <textarea id="custom-cs-desc" rows="3" placeholder="Escribe aquí tu resumen, pasos clave, puertos o trampa de examen..." class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+ </div>
+
+ <div class="flex items-center justify-end gap-2">
+ <button type="button" onclick="toggleCustomCheatSheetForm(false)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Cancelar</button>
+ <button type="button" onclick="saveCustomCheatSheetEntry()" class="px-4 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm transition">💾 Guardar chuleta</button>
+ </div>
+ </div>
+
+ <div class="p-4 bg-slate-50/70 dark:bg-slate-800/30 border-b border-slate-200 dark:border-slate-800 space-y-3">
+ <div class="relative">
+ <input type="text" id="cheatsheet-search" oninput="renderCheatSheetList()" placeholder="Escribe un término, sigla, puerto o comando (ej. PKI, RAID 5, AGDLP, FSMO, DORA, netstat)..." class="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+ <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+ </div>
+ <div class="flex flex-wrap gap-1.5" id="cheatsheet-cats"></div>
+ </div>
+
+ <div id="cheatsheet-list" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+ </div>
+ </div>
+
+ <!-- MODAL: User Profile & Attempt History -->
+ <div id="user-profile-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+ <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+ <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+ <div class="flex items-center gap-3">
+ <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-extrabold text-lg shadow">
+ <span id="profile-avatar-initial">M</span>
+ </div>
+ <div>
+ <div class="flex flex-wrap items-center gap-2">
+ <h3 class="text-lg font-bold" id="profile-modal-title">Perfil de Estudio</h3>
+ <span id="profile-scope-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Asignatura</span>
+ </div>
+ <p class="text-xs text-slate-500 dark:text-slate-400">Cada usuario guarda su propio progreso, historial y notas por separado. Crea tu perfil con tu nombre.</p>
+ </div>
+ </div>
+ <button aria-label="Cerrar" onclick="toggleUserProfileModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+ </button>
+ </div>
+
+ <div class="p-5 overflow-y-auto space-y-6">
+ <!-- Quick User Switcher inside Profile Modal -->
+ <div class="space-y-3 p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/25">
+ <div class="flex flex-wrap items-center justify-between gap-2">
+ <span class="text-xs font-bold text-indigo-800 dark:text-indigo-200">Perfiles de usuario:</span>
+ <div id="prof-user-buttons-list" class="flex flex-wrap items-center gap-2"></div>
+ </div>
+
+ <!-- Inline Create New User Panel -->
+ <div id="create-user-panel" class="hidden pt-3 border-t border-indigo-500/20 space-y-2.5">
+ <div class="flex items-center justify-between">
+ <span class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">➕ Crear nuevo perfil de usuario independiente</span>
+ <button type="button" onclick="toggleCreateUserPanel(false)" class="text-xs font-semibold text-slate-500 hover:text-rose-500 transition">Cerrar ✕</button>
+ </div>
+ <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+ <div class="sm:col-span-5">
+ <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Nombre *</label>
+ <input type="text" id="new-user-name-input" onkeydown="if(event.key==='Enter'){event.preventDefault();createNewUserProfile();}" placeholder="Ej. Sofía, Carlos, Elena..." class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+ </div>
+ <div class="sm:col-span-4">
+ <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Asignatura inicial</label>
+ <select id="new-user-subject-select" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+ <option value="aso">🖥️ Administración de Sistemas Operativos</option>
+ <option value="redes">🌐 CCNA1</option>
+ <option value="sad">🛡️ CyberOps Associate</option>
+ </select>
+ </div>
+ <div class="sm:col-span-3">
+ <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Nota objetivo general (%)</label>
+ <input type="number" id="new-user-goal-input" min="50" max="100" value="75" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+ </div>
+ </div>
+ <div class="flex items-center justify-end gap-2">
+ <button type="button" onclick="toggleCreateUserPanel(false)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Cancelar</button>
+ <button type="button" onclick="createNewUserProfile()" class="px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition">✓ Crear y activar usuario</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- v12.4: Panel "Qué repasar" (plan de hoy, semáforo de temas y últimos fallos) -->
+ <div id="prof-review" class="space-y-4"></div>
+
+ <!-- Global KPIs -->
+ <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+ <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-center">
+ <div class="text-xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400" id="prof-global-acc">0%</div>
+ <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mt-0.5">Acierto Global</div>
+ </div>
+ <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
+ <div class="text-xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400" id="prof-mastered-count">0/191</div>
+ <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mt-0.5">Dominadas</div>
+ </div>
+ <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-center">
+ <div class="text-xl font-extrabold font-mono text-rose-600 dark:text-rose-400" id="prof-failed-count">0</div>
+ <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mt-0.5">Por Repasar</div>
+ </div>
+ <div class="p-3 rounded-xl bg-orange-500/10 border border-orange-500/20 text-center">
+ <div class="text-xl font-extrabold font-mono text-orange-600 dark:text-orange-400" id="prof-traps-count">0</div>
+ <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mt-0.5">⚠️ Trampas</div>
+ </div>
+ <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-center">
+ <div class="text-xl font-extrabold font-mono text-cyan-600 dark:text-cyan-400" id="prof-unseen-count">191</div>
+ <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mt-0.5">Nunca Vistas</div>
+ </div>
+ <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-center">
+ <div class="text-xl font-extrabold font-mono text-amber-600 dark:text-amber-400" id="prof-streak-days">0 d</div>
+ <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mt-0.5">Días Estudio</div>
+ </div>
+ </div>
+
+ <!-- Global Bank Progress Bar -->
+ <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+ <div class="flex items-center justify-between text-xs font-semibold mb-2">
+ <span id="prof-coverage-title">Cobertura de la Asignatura Activa</span>
+ <span class="font-mono text-slate-500 dark:text-slate-400" id="prof-coverage-label">0 vistas (0%)</span>
+ </div>
+ <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex">
+ <div id="prof-bar-mastered" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+ <div id="prof-bar-failed" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+ </div>
+ <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+ <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+ <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Dominadas</span>
+ <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Fallos pendientes</span>
+ <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300 dark:bg-slate-700 inline-block"></span> Sin hacer</span>
+ </div>
+ <div class="flex flex-wrap gap-2">
+ <button onclick="startSmartSession('hist_wrong')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
+ 🎯 Fallos históricos
+ </button>
+ <button onclick="startSmartSession('traps')" class="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition">
+ ⚠️ Repasar Trampas
+ </button>
+ <button onclick="startSmartSession('unseen')" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition">
+ 🆕 Nunca vistas
+ </button>
+ <button onclick="exportFailedToMarkdown('historical')" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">
+ 📄 Exportar fallos (.md)
+ </button>
+ </div>
+ </div>
+ </div>
+
+ <!-- User Preferences & Backup Row -->
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-3">
+ <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Ajustes de Usuario</h4>
+ <div class="grid grid-cols-2 gap-2.5">
+ <div>
+ <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Usuario activo</label>
+ <input type="text" id="prof-input-name" readonly class="w-full px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200/70 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+ </div>
+ <div>
+ <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Nota objetivo general (%)</label>
+ <input type="number" id="prof-input-goal" min="50" max="100" value="75" onchange="updateProfileSettings()" class="w-full px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+ </div>
+ </div>
+ </div>
+
+ <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2.5">
+ <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Copia de Seguridad de <span id="backup-user-label">Estudiante</span> (.json)</h4>
+ <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Exporta o importa el respaldo <code>.json</code> independiente de este usuario para todas sus asignaturas.</p>
+ <div class="flex flex-wrap items-center gap-2 pt-0.5">
+ <button onclick="exportUserProfileBackup()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-semibold transition flex items-center gap-1.5">
+ <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+ Exportar Usuario (.json)
+ </button>
+ <label class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-cyan-500 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5">
+ <svg class="w-3.5 h-3.5 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+ Importar Respaldo
+ <input type="file" accept=".json" onchange="importUserProfileBackup(event)" class="hidden">
+ </label>
+ </div>
+ <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-1">Solo progreso: estadísticas, trampas, historial, planificador y sesiones por asignatura. Al importarlo se restaura en este perfil sin tocar los bancos de preguntas, tus notas ni tus chuletas.</p>
+ <div class="flex flex-wrap items-center gap-2">
+ <button id="btn-export-progress" onclick="exportProgressBackup()" class="px-3 py-1.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-semibold transition flex items-center gap-1.5">
+ <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+ Exportar progreso (.json)
+ </button>
+ <label class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-cyan-500 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5">
+ <svg class="w-3.5 h-3.5 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+ Importar progreso
+ <input id="input-import-progress" type="file" accept=".json,application/json" onchange="importProgressBackup(event)" class="hidden">
+ </label>
+ </div>
+ </div>
+ </div>
+
+ <!-- v12.4: Evolution chart of exam simulations -->
+ <div id="prof-evolution" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+ <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+ <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">📈 Evolución de tus simulacros</h4>
+ <span id="prof-evo-summary" class="text-[11px] font-mono text-slate-500 dark:text-slate-400"></span>
+ </div>
+ <div id="prof-evo-chart"></div>
+ </div>
+
+ <!-- Attempts History Table -->
+ <div>
+ <div class="flex items-center justify-between mb-3">
+ <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Historial de Simulacros y Sesiones Guardadas (<span id="prof-attempts-count">0</span>)</h4>
+ <button onclick="clearAttemptsHistoryOnly()" class="text-[11px] text-rose-500 hover:underline font-medium">Limpiar lista de sesiones</button>
+ </div>
+ <div id="prof-attempts-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- MODAL: Module Accuracy Breakdown (Cumulative & Session) -->
+ <div id="module-stats-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+ <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+ <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+ <div>
+ <h3 class="text-lg font-bold">Desglose de Acierto por Tema / Módulo</h3>
+ <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Haz clic en cualquier tema para iniciar una práctica centrada en él.</p>
+ </div>
+ <div class="flex items-center gap-2">
+ <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+ <button id="mod-scope-cumulative" onclick="setModuleStatsScope('cumulative')" class="px-3 py-1 rounded-lg bg-cyan-600 text-white transition">Historial Acumulado</button>
+ <button id="mod-scope-session" onclick="setModuleStatsScope('session')" class="px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 transition">Sesión Actual</button>
+ </div>
+ <button aria-label="Cerrar" onclick="toggleModuleStatsModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+ </button>
+ </div>
+ </div>
+ <div id="module-stats-grid" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+ </div>
+ </div>
+
+ <!-- MODAL: Mode & Session Setup -->
+ <div id="setup-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+ <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+ <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+ <h3 class="text-lg font-bold">Configurar Sesión de Estudio</h3>
+ <button aria-label="Cerrar" onclick="closeSetupModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+ </button>
+ </div>
+
+ <div class="space-y-4 my-5">
+ <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+ <div>
+ <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Usuario</label>
+ <select id="setup-user" class="w-full px-3 py-2.5 rounded-xl text-sm font-bold bg-indigo-500/10 border border-indigo-500/30 text-indigo-800 dark:text-indigo-200 focus:outline-none"></select>
+ </div>
+ <div class="sm:col-span-2">
+ <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Asignatura</label>
+ <select id="setup-subject" onchange="onSetupSubjectChange(this.value)" class="w-full px-3 py-2.5 rounded-xl text-sm font-bold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+ <option value="aso">🖥️ Administración de Sistemas Operativos</option>
+ <option value="redes">🌐 CCNA1</option>
+ <option value="sad">🛡️ CyberOps Associate</option>
+ </select>
+ </div>
+ </div>
+ <div>
+ <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Modo de funcionamiento</label>
+ <div class="grid grid-cols-2 gap-2.5">
+ <label class="cursor-pointer">
+ <input type="radio" name="setup-mode" value="practice" checked class="peer sr-only" onchange="toggleExamOptionsUI()">
+ <div class="p-3 rounded-xl border-2 border-slate-200 dark:border-slate-800 peer-checked:border-cyan-500 peer-checked:bg-cyan-500/10 transition h-full">
+ <div class="font-bold text-xs sm:text-sm">Modo Práctica</div>
+ <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Corrección inmediata tras cada pregunta.</div>
+ </div>
+ </label>
+ <label class="cursor-pointer">
+ <input type="radio" name="setup-mode" value="exam" class="peer sr-only" onchange="toggleExamOptionsUI()">
+ <div class="p-3 rounded-xl border-2 border-slate-200 dark:border-slate-800 peer-checked:border-cyan-500 peer-checked:bg-cyan-500/10 transition h-full">
+ <div class="font-bold text-xs sm:text-sm">Simulacro</div>
+ <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Nota sobre 100%, reloj y guardado en historial.</div>
+ </div>
+ </label>
+ </div>
+ </div>
+
+ <div>
+ <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Cantidad / Selección por Temas o Puntos Débiles</label>
+ <select id="setup-count" onchange="toggleCustomRangeUI()" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+ <option value="smart50" selected>🧠 Bloque inteligente de 50 preguntas (Refuerza puntos débiles)</option>
+ <option value="50">🎲 Bloque aleatorio uniforme de 50 preguntas (Todos los temas)</option>
+ <option value="smart25">🧠 Bloque inteligente de 25 preguntas (Refuerza puntos débiles)</option>
+ <option value="25">🎲 Bloque aleatorio uniforme de 25 preguntas</option>
+ <option value="all">📚 Todas las preguntas del temario activo</option>
+ <option value="match_only">🔗 Solo preguntas de Emparejar / Ordenar (Match)</option>
+ <option value="hist_wrong">🎯 Mis fallos históricos (preguntas por dominar)</option>
+ <option value="traps">⚠️ Mis preguntas trampa marcadas</option>
+ <option value="unseen">🆕 Preguntas nunca vistas (pendientes)</option>
+ <option value="topic">📖 Practicar un Tema / Módulo específico</option>
+ <option value="range">🔢 Rango personalizado por número de pregunta</option>
+ </select>
+ </div>
+
+ <div id="setup-topic-box" class="hidden p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60">
+ <label class="block text-xs font-medium mb-1">Selecciona el Tema / Módulo</label>
+ <select id="setup-topic-select" class="w-full px-3 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></select>
+ </div>
+
+ <div id="setup-range-box" class="hidden grid-cols-2 gap-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60">
+ <div>
+ <label class="block text-xs font-medium mb-1">Desde pregunta Nº</label>
+ <input type="number" id="setup-range-start" min="1" max="192" value="1" class="w-full px-3 py-1.5 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+ </div>
+ <div>
+ <label class="block text-xs font-medium mb-1">Hasta pregunta Nº</label>
+ <input type="number" id="setup-range-end" min="1" max="192" value="50" class="w-full px-3 py-1.5 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+ </div>
+ </div>
+
+ <div class="space-y-2.5 pt-1">
+ <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 cursor-pointer">
+ <div>
+ <span class="text-sm font-medium block">Ordenar sesión agrupada por Temas (Tema 1 → Final)</span>
+ <span class="text-[11px] text-slate-500 dark:text-slate-400">Si se desmarca, las preguntas seleccionadas se muestran mezcladas.</span>
+ </div>
+ <input type="checkbox" id="setup-group-topic" class="w-4 h-4 accent-cyan-600 rounded">
+ </label>
+ <div id="setup-timer-row" class="hidden flex-col gap-3 p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/30">
+ <div class="flex items-center justify-between gap-2">
+ <span class="text-sm font-medium">Temporizador (minutos, 0 = sin límite)</span>
+ <input type="number" id="setup-timer-mins" min="0" max="300" value="60" class="w-20 px-2.5 py-1 rounded-lg text-sm text-right bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+ </div>
+ <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-purple-500/20">
+ <div>
+ <span class="text-sm font-semibold text-purple-900 dark:text-purple-200 block">Penalización por fallo (tipo test)</span>
+ <span class="text-[11px] text-slate-600 dark:text-slate-400">Solo resta en fallos 0% (los parciales ◐ nunca restan).</span>
+ </div>
+ <select id="setup-exam-penalty" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+ <option value="0">Sin penalización (0)</option>
+ <option value="0.25">-0,25 ptos / fallo</option>
+ <option value="0.33">-0,33 ptos / fallo</option>
+ <option value="0.5">-0,50 ptos / fallo</option>
+ </select>
+ </div>
+ <label class="flex items-start gap-2 pt-2 cursor-pointer select-none">
+ <input type="checkbox" id="setup-exam-penalize-multi" class="mt-0.5 w-4 h-4 rounded accent-purple-600">
+ <span class="text-[11px] text-slate-600 dark:text-slate-400"><strong class="text-purple-900 dark:text-purple-200 text-xs sm:text-sm">Penalizar opciones erróneas en preguntas múltiples</strong><br>Opcional: en un parcial ◐ resta la penalización proporcional por cada opción incorrecta marcada (por defecto desactivado).</span>
+ </label>
+ </div>
+ </div>
+ </div>
+
+ <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+ <button aria-label="Cerrar" onclick="closeSetupModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancelar</button>
+ <button onclick="applySessionSetup()" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition shadow-sm">Iniciar Sesión</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- MODAL: Question Map / Quick Navigation Grouped by Topic -->
+ <div id="nav-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+ <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+ <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+ <div>
+ <h3 class="text-lg font-bold">Mapa de Preguntas (Agrupado por Tema / Módulo)</h3>
+ <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1">
+ <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Correcta</span>
+ <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span> Parcial ◐</span>
+ <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Incorrecta</span>
+ <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-400 inline-block"></span> En blanco</span>
+ <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-500 inline-block"></span> Respondida</span>
+ <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm ring-2 ring-amber-400 inline-block"></span> Marcada</span>
+ <span class="flex items-center gap-1"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg> Trampa</span>
+ </div>
+ </div>
+ <button aria-label="Cerrar" onclick="toggleNavModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+ </button>
+ </div>
+ <div id="nav-grid" class="p-5 overflow-y-auto space-y-5"></div>
+ </div>
+ </div>
+
+
+ <!-- MODAL: Confirm Submit Exam (Pre-Grading Check) -->
+ <div id="submit-exam-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+ <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+ <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+ <h3 class="text-lg font-extrabold flex items-center gap-2">
+ <span>Confirmar entrega del simulacro</span>
+ </h3>
+ <button aria-label="Cerrar" onclick="closeSubmitExamModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+ </button>
+ </div>
+
+ <div class="my-4 space-y-3">
+ <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Revisa el estado de tu examen antes de calificarlo definitivamente:</p>
+
+ <div class="grid grid-cols-3 gap-2.5 text-center">
+ <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+ <div class="text-2xl font-extrabold font-mono text-slate-800 dark:text-slate-100" id="submit-exam-blank-count">0</div>
+ <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">En blanco</div>
+ </div>
+ <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
+ <div class="text-2xl font-extrabold font-mono text-amber-600 dark:text-amber-400" id="submit-exam-partial-count">0</div>
+ <div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Multi / Match a medias</div>
+ </div>
+ <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+ <div class="text-2xl font-extrabold font-mono text-cyan-600 dark:text-cyan-400" id="submit-exam-flagged-count">0</div>
+ <div class="text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 mt-0.5">Marcadas</div>
+ </div>
+ </div>
+
+ <div id="submit-exam-warning-banner" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-200 leading-relaxed"></div>
+
+ <div class="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/25 text-xs text-purple-800 dark:text-purple-200 flex items-center justify-between">
+ <span>Criterio de calificación:</span>
+ <strong id="submit-exam-penalty-info">Sin penalización</strong>
+ </div>
+ </div>
+
+ <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+ <button id="btn-jump-pending-exam" onclick="jumpToFirstPendingOrFlagged()" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition">
+ Ir a pendiente / marcada
+ </button>
+ <button aria-label="Cerrar" onclick="closeSubmitExamModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+ Seguir revisando
+ </button>
+ <button onclick="confirmFinishExam()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+ ✓ Entregar y Calificar
+ </button>
+ </div>
+ </div>
+ </div>
+
+ <!-- MODAL: Cross-Profile Backup Import Protection -->
+ <div id="import-backup-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+ <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+ <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+ <h3 class="text-lg font-extrabold text-amber-600 dark:text-amber-400 flex items-center gap-2">
+ <span>🛡️ Protección de Perfil al Importar Backup</span>
+ </h3>
+ <button aria-label="Cerrar" onclick="closeImportBackupModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+ </button>
+ </div>
+
+ <div class="my-4 space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+ <p>El archivo de respaldo pertenece a <strong id="import-backup-source-name" class="text-indigo-600 dark:text-indigo-300">—</strong>, pero actualmente tienes abierto el perfil de <strong id="import-backup-target-name" class="text-cyan-600 dark:text-cyan-300">—</strong>.</p>
+ <p>¿Dónde deseas restaurar estos datos para evitar sobrescribir por error el progreso de <span id="import-backup-target-name-2">—</span>?</p>
+ </div>
+
+ <div class="flex flex-col gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+ <button onclick="confirmImportBackup('source')" class="w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition text-left flex items-center justify-between">
+ <span>✓ Restaurar en el perfil de <span id="import-btn-source-label">—</span> (sin tocar a <span id="import-btn-safe-label">—</span>)</span>
+ <span>→</span>
+ </button>
+ <button onclick="confirmImportBackup('active')" class="w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-200 border border-amber-500/35 transition text-left">
+ ⚠️ Sobrescribir el perfil activo actual (<span id="import-btn-active-label">—</span>)
+ </button>
+ <button aria-label="Cerrar" onclick="closeImportBackupModal()" class="w-full px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+ Cancelar
+ </button>
+ </div>
+ </div>
+ </div>
+
+ <!-- MODAL: Custom Confirm Reset -->
+ <div id="confirm-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+ <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+ <h3 class="text-lg font-bold text-rose-600 dark:text-rose-400 mb-2">¿Qué deseas reiniciar para <span id="reset-user-name">—</span>?</h3>
+ <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">Puedes limpiar solo la sesión activa manteniendo el historial acumulado, notas y trampas de este usuario, o borrar todo su historial (los demás usuarios no se ven afectados).</p>
+ <div class="flex flex-col sm:flex-row justify-end gap-2">
+ <button onclick="closeResetConfirm()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancelar</button>
+ <button onclick="confirmResetSessionOnly()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition">Solo sesión actual</button>
+ <button onclick="confirmResetAll()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Borrar perfil de este usuario</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- v12.4 MODAL: Confirmación genérica con el estilo del simulador (sustituye a window.confirm) -->
+ <div id="app-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="app-confirm-title" aria-describedby="app-confirm-msg" class="fixed inset-0 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" style="z-index:85">
+ <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+ <h3 id="app-confirm-title" class="text-lg font-bold mb-2">¿Seguro?</h3>
+ <p id="app-confirm-msg" class="text-sm text-slate-600 dark:text-slate-300 mb-5 whitespace-pre-line leading-relaxed"></p>
+ <div class="flex flex-col sm:flex-row justify-end gap-2">
+ <button type="button" id="app-confirm-cancel" onclick="closeAppConfirm(false)" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancelar</button>
+ <button type="button" id="app-confirm-ok" onclick="closeAppConfirm(true)" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Aceptar</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- v12.4 APP: Pantalla de Inicio (solo dentro de la APK) -->
+ <div id="app-home" class="hidden" role="region" aria-label="Inicio">
+  <div id="app-home-body" class="home-wrap"></div>
+ </div>
+
+ <!-- v12.4 APP: Ajustes de la app (sección propia, solo dentro de la APK) -->
+ <div id="app-settings-modal" role="dialog" aria-modal="true" aria-labelledby="app-settings-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+   <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+    <h3 id="app-settings-title" class="text-lg font-bold">⚙️ Ajustes de la app</h3>
+    <button type="button" aria-label="Cerrar" onclick="toggleAppSettingsModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+   </div>
+   <div id="app-settings-body" class="p-5 overflow-y-auto space-y-4"></div>
+  </div>
+ </div>
+
+ <!-- v2.10: Planificación de la asignatura (fecha de examen, temas estudiados y plan por semanas) -->
+ <div id="planner-modal" role="dialog" aria-modal="true" aria-labelledby="planner-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+   <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+    <h3 id="planner-title" class="text-lg font-bold">🗓️ Planificación</h3>
+    <button type="button" aria-label="Cerrar" onclick="togglePlannerModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+   </div>
+   <div id="planner-body" class="p-5 overflow-y-auto space-y-4"></div>
+  </div>
+ </div>
+
+ <!-- MODAL: Help & Complete User Guide -->
+ <div id="help-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+ <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+ <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+ <div>
+ <h3 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+ <span>❓ Guía de Ayuda — Cómo funciona Nodo</span>
+ </h3>
+ <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Explicación completa de cada sección, modo de estudio, perfiles independientes y atajos.</p>
+ </div>
+ <div class="flex items-center gap-2">
+ <button onclick="toggleHelpModal(false);
+ closeAllHeaderDropdowns(); startInteractiveTour(true);" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+ <span>▶️ Repetir Tour Interactivo</span>
+ </button>
+ <button aria-label="Cerrar" onclick="toggleHelpModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+ </button>
+ </div>
+ </div>
+
+ <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+ <!-- Intro Banner -->
+ <div class="p-4 rounded-2xl bg-gradient-to-r from-cyan-500/10 to-indigo-500/10 border border-cyan-500/30">
+ <p class="font-semibold text-slate-900 dark:text-white mb-1">👋 ¡Bienvenido/a a Nodo, tu app para estudiar cualquier asignatura con tus propios apuntes!</p>
+ <p class="text-xs text-slate-600 dark:text-slate-300">Esta herramienta funciona 100% en tu navegador sin necesidad de conexión ni servidores externos. Todo tu progreso se guarda automáticamente en local en tu dispositivo.</p>
+ <button type="button" onclick="sbStartDemo(false)" class="mt-2 px-3 py-1.5 rounded-xl text-xs font-bold border border-cyan-500/50 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/10 transition">Ver cómo se crea una asignatura (1 minuto)</button>
+ </div>
+
+ <!-- v2.10: Planificación y paletas -->
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div class="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 space-y-1.5">
+ <h4 class="font-bold text-slate-900 dark:text-white">🗓️ Planificación del examen (Inicio de cada asignatura)</h4>
+ <ul class="list-disc pl-4 text-xs space-y-1">
+ <li>Pon la <strong>fecha del examen</strong> y verás cuántos días te quedan.</li>
+ <li>Marca los temas que ya has estudiado. También se marcan <strong>solos</strong> cuando en prácticas y simulacros has acertado <strong>todas</strong> las preguntas de un tema <strong>al menos 2 veces</strong>.</li>
+ <li>Los temas pendientes se reparten <strong>por semanas</strong> hasta el examen. Si quedan 3 semanas o más, la última es de repaso y simulacros. Toca un tema para practicarlo.</li>
+ </ul>
+ </div>
+ <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-1.5">
+ <h4 class="font-bold text-slate-900 dark:text-white">🎨 Paletas de colores</h4>
+ <p class="text-xs">En <strong>⚙️ Ajustes → Experiencia</strong> puedes elegir entre 10 paletas (Menta, Turquesa, Océano, Lavanda…). Funcionan en modo claro y oscuro. El verde, el rojo y el ámbar siguen marcando aciertos, fallos y avisos.</p>
+ </div>
+ </div>
+
+ <!-- Grid of Sections -->
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+ <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><span>1️⃣ Selector de Asignatura (Arriba a la izquierda)</span></h4>
+ <p class="text-xs">Permite cambiar al instante entre bancos de preguntas independientes:</p>
+ <ul class="list-disc pl-4 text-xs space-y-1">
+ <li>Las tres asignaturas que trae Nodo son <strong>de prueba</strong>: sirven para ver cómo queda una asignatura completa (preguntas, chuletas, glosario y planificación).</li>
+ <li><strong>🖥️ Administración de Sistemas Operativos:</strong> asignatura básica de prueba con <span data-n="aso-q">119</span> preguntas tipo test y de emparejar sobre CPD, RAID, Windows Server, Active Directory, LDAP, FSMO, DHCP, GPO, perfiles y DNS.</li>
+ <li><strong>🌐 CCNA1:</strong> de prueba, para preparar la certificación de Cisco. <span data-n="red-q">150</span> preguntas propias sobre OSI, Ethernet, IPv4/IPv6, subnetting, ICMP, transporte, aplicación y configuración básica de routers y switches.</li>
+ <li><strong>🛡️ CyberOps Associate:</strong> de prueba, para preparar la certificación de Cisco. <span data-n="sec-q">150</span> preguntas propias en 28 módulos, con chuletas de repaso.</li>
+ <li><strong>Derechos de autor:</strong> no importes material de Cisco con derechos de autor (temarios, presentaciones, exámenes o preguntas oficiales). Usa solo tus propios apuntes.</li>
+ </ul>
+ </div>
+
+ <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+ <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><span>2️⃣ Perfiles Independientes (👤 uno por persona)</span></h4>
+ <p class="text-xs">En la barra superior derecha puedes elegir tu nombre en el desplegable <strong>👤</strong>:</p>
+ <ul class="list-disc pl-4 text-xs space-y-1">
+ <li>Cada usuario tiene su propio historial, porcentaje global, preguntas falladas, marcas de trampa y notas personales totalmente separados.</li>
+ <li>Pulsando en el <strong>porcentaje azul</strong> junto a tu nombre abres tu <strong>Perfil de Estudio</strong>, donde puedes ver tu cobertura del temario, lanzar repasos de tus fallos históricos y exportar o importar tu respaldo <code>.json</code>.</li>
+ </ul>
+ </div>
+
+ <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+ <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><span>3️⃣ Modos de Estudio (⚙️ Modo / Configurar)</span></h4>
+ <ul class="list-disc pl-4 text-xs space-y-1">
+ <li><strong>Modo Práctica:</strong> Corrige cada pregunta al momento mostrando la explicación detallada del tema.</li>
+ <li><strong>Simulacro de Examen:</strong> Sin pistas inmediatas, con temporizador opcional, nota final sobre 100%, desglose por tema y guardado automático en tu historial.</li>
+ <li><strong>Bloque Inteligente (25 o 50):</strong> Algoritmo que prioriza las preguntas que has fallado, las marcadas como trampa, las que aún no has visto y las que llevas más días sin repasar (repaso espaciado: incluso las dominadas vuelven a salir si hace tiempo que no las ves).</li>
+ </ul>
+ </div>
+
+ <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+ <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><span>4️⃣ Herramientas dentro de cada Pregunta</span></h4>
+ <ul class="list-disc pl-4 text-xs space-y-1">
+ <li><strong>💡 Pista (Tecla H):</strong> Muestra un resumen directo de los apuntes sobre el concepto exacto de esa pregunta sin revelar la letra correcta.</li>
+ <li><strong>⚠️ Trampa (Tecla T):</strong> Marca preguntas rebuscadas o con enunciados engañosos para filtrarlas y repasarlas antes del examen.</li>
+ <li><strong>📝 Nota (Tecla N):</strong> Guarda tu propia regla mnemotécnica o recordatorio personal en esa pregunta.</li>
+ <li><strong>🚩 Marcar (Tecla M):</strong> Señala preguntas dudosas durante un simulacro para revisarlas antes de entregar.</li>
+ <li><strong>Para editar</strong>: marca una pregunta para corregirla más tarde (en cualquier asignatura): la tendrás arriba del todo en <em>Ajustes de la asignatura → Editar preguntas y respuestas</em>, con el filtro «Marcadas para editar». Si prefieres corregirla al momento, pulsa <strong>Editar</strong>. Los cambios en ASO, Seguridad y Redes se guardan en este dispositivo y se pueden deshacer.</li>
+ <li><strong>❌ Por qué es incorrecta:</strong> al fallar, cada opción equivocada explica por qué no es la buena (también en tus asignaturas creadas desde apuntes).</li>
+ </ul>
+ </div>
+
+ <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+ <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><span>5️⃣ Barra de Filtros, Ámbito y Exportación</span></h4>
+ <ul class="list-disc pl-4 text-xs space-y-1">
+ <li><strong>📚 Temario Completo Activo:</strong> Incluye los <span data-n="sec-m">28</span> módulos de CyberOps Associate y los <span data-n="aso-m">11</span> temas completos de Administración de Sistemas Operativos.</li>
+ <li><strong>Filtros combinables:</strong> Filtra por Tema/Módulo, Tipo de pregunta, Historial (<em>Nunca vistas</em>, <em>Fallos históricos</em>, <em>Dominadas</em>) o busca por palabra/número.</li>
+ <li><strong>📄 Exportar fallos (.md):</strong> Descarga un documento Markdown listo para imprimir o repasar con tus preguntas falladas y tus notas.</li>
+ </ul>
+ </div>
+
+ <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+ <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><span>6️⃣ Chuleta, % por Tema y Mapa</span></h4>
+ <ul class="list-disc pl-4 text-xs space-y-1">
+ <li><strong>📖 Chuleta (Tecla G):</strong> Buscador instantáneo de siglas, conceptos, fórmulas y trampas de examen de cada asignatura.</li>
+ <li><strong>📊 % Tema:</strong> Muestra tu porcentaje de acierto desglosado tema por tema; haz clic en cualquier tema para practicarlo al instante.</li>
+ <li><strong>🗺️ Mapa:</strong> Vista general de todas las preguntas de la sesión agrupadas por tema para saltar directamente a cualquiera.</li>
+ <li><strong>🔤 Glosario:</strong> Términos y siglas aparte de las chuletas, por bloques o de la A a la Z, con buscador. Puedes importar tu propio glosario en <code>.md</code> y exportarlo.</li>
+ <li><strong>🔄 Ampliar desde mis apuntes:</strong> en Chuletas o en el Glosario, vuelve a leer tus apuntes (también los que subas después) y añade solo los conceptos y siglas nuevos. Salen marcados como «📄 De tus apuntes» y puedes borrar los que no te sirvan.</li>
+ </ul>
+ </div>
+
+ <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5 md:col-span-2">
+ <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><span>7️⃣ Mis apuntes y asignaturas propias</span></h4>
+ <ul class="list-disc pl-4 text-xs space-y-1">
+ <li><strong>📚 Mis apuntes:</strong> sube tus apuntes en Word (<code>.docx</code>) o PDF y se ordenan solos por tema o módulo para leerlos sin conexión. Cada vez que añades apuntes, Nodo amplía solo las chuletas y el glosario de esa asignatura (también en las asignaturas de prueba), y en tus asignaturas propias añade además preguntas nuevas al banco, sin repetir las que ya tienes.</li>
+ <li><strong>✨ Nueva asignatura:</strong> desde el selector de asignatura, crea una asignatura con tus apuntes: los títulos pasan a ser módulos y Nodo genera preguntas tipo test, chuletas y glosario con tus definiciones y siglas. Puedes elegir entre muchos iconos.</li>
+ <li><strong>✏️ Editar asignatura:</strong> cambia el nombre, el icono y los módulos, y en el <em>Banco de preguntas</em> corrige, añade o borra preguntas.</li>
+ <li><span class="nt-beta">Beta</span> <strong>PDF:</strong> solo se admiten PDFs con texto seleccionable (que puedas copiar y pegar). Los escaneados o hechos de fotos necesitan OCR y no se pueden leer. Con Word los títulos y el formato salen más fieles, y de los PDF no se importan las imágenes.</li>
+ </ul>
+ </div>
+ </div>
+
+ <!-- Keyboard Shortcuts Summary -->
+ <div id="help-kbd-box" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+ <span class="font-bold text-slate-800 dark:text-slate-100">⌨️ Atajos de teclado rápidos:</span>
+ <div class="flex flex-wrap gap-2">
+ <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono">1-6</kbd> Elegir opción</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono">Enter</kbd> Comprobar / Siguiente</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono">← / →</kbd> Navegar</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono">L</kbd> Idioma ES/EN</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono">H</kbd> Pista</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono">T</kbd> Trampa</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono">M</kbd> Marcar</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono">N</kbd> Nota</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono">G</kbd> Chuleta</span>
+ <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono">?</kbd> Ayuda</span>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- INTERACTIVE FIRST-TIME TOUR POPOVER -->
+ <div id="tour-backdrop" class="fixed inset-0 z-[60] hidden bg-slate-950/60 transition-opacity"></div>
+ <div id="tour-card" class="fixed z-[70] hidden w-[92vw] max-w-md bg-white dark:bg-slate-900 border-2 border-cyan-500 rounded-2xl p-5 shadow-2xl transition-all duration-200">
+ <div class="flex items-center justify-between gap-2 mb-2">
+ <span id="tour-step-badge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
+ Paso 1 de 9
+ </span>
+ <button onclick="endInteractiveTour(true)" class="text-xs font-semibold text-slate-400 hover:text-rose-500 transition">
+ Saltar tour ✕
+ </button>
+ </div>
+ <h4 id="tour-title" class="text-base font-extrabold text-slate-900 dark:text-white mb-1.5"></h4>
+ <p id="tour-desc" class="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300 mb-4"></p>
+ <button id="tour-demo-btn" type="button" onclick="sbStartDemo(true)" class="hidden w-full mb-4 px-3.5 py-2 rounded-xl text-xs font-bold border border-cyan-500/50 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/10 transition">Ver cómo se crea una asignatura (1 minuto)</button>
+ <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+ <button id="tour-btn-prev" onclick="prevTourStep()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition">
+ ← Anterior
+ </button>
+ <div id="tour-dots" class="flex items-center gap-1"></div>
+ <button id="tour-btn-next" onclick="nextTourStep()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white shadow-sm transition">
+ Siguiente →
+ </button>
+ </div>
+ </div>
+
+ <!-- MODAL: Zoom de Diagramas / Exhibits (v12) -->
+ <div id="exhibit-zoom-modal" role="dialog" aria-modal="true" onclick="toggleExhibitZoomModal(false)" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6 cursor-zoom-out">
+  <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col shadow-2xl cursor-default">
+   <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+    <span class="text-xs sm:text-sm font-bold text-cyan-600 dark:text-cyan-400 font-mono uppercase tracking-wider">🔍 Vista Ampliada — Exhibit / Ilustración</span>
+    <button type="button" aria-label="Cerrar vista ampliada" onclick="toggleExhibitZoomModal(false)" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 hover:text-rose-500 text-xs font-bold transition">Cerrar (Esc) ✕</button>
+   </div>
+   <div id="exhibit-zoom-body" class="p-6 overflow-auto flex justify-center items-center min-h-[260px] w-full"></div>
+  </div>
+ </div>
+
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/exam.js"></script>
+<script src="js/cheatsheet.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/setup.js"></script>
+<script src="js/patches.js"></script>
+<script src="js/review.js"></script>
+<script src="js/android.js"></script>
+<script src="js/app.js"></script>
+
+<!-- MIS APUNTES -->
+<div id="notes-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="nt-title">
+ <div class="nt-panel">
+  <div class="nt-head">
+   <div class="min-w-0">
+    <h3 id="nt-title">📚 Mis apuntes</h3>
+    <p id="nt-sub"></p>
+   </div>
+   <div class="nt-head-actions">
+    <label class="nt-btn nt-btn-primary" title="Añadir apuntes en Word (.docx) o PDF (beta: solo PDFs con texto seleccionable, sin OCR)">➕ Añadir .docx / .pdf <span class="nt-beta">PDF beta</span>
+     <input id="nt-file" type="file" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf" multiple class="hidden" onchange="notesImportFiles(this.files); this.value='';">
+    </label>
+    <button type="button" id="nt-del-all" class="nt-btn nt-btn-danger hidden" onclick="notesDeleteAll()" title="Eliminar todos los apuntes de esta asignatura" aria-label="Borrar todos los apuntes">🗑️<span class="nt-del-lbl"> Borrar todos</span></button>
+    <button type="button" class="nt-close" onclick="toggleNotesModal(false)" aria-label="Cerrar apuntes">✕</button>
+   </div>
+  </div>
+  <div class="nt-body">
+   <aside id="nt-list" class="nt-list"></aside>
+   <section id="nt-reader" class="nt-reader"></section>
+  </div>
+ </div>
+</div>
+<div id="pdf-view-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pdf-view-title">
+ <div class="pdfv-panel">
+  <div class="pdfv-head">
+   <b id="pdf-view-title" class="pdfv-title"></b>
+   <button type="button" class="nt-close" onclick="notesPdfClose()" aria-label="Cerrar visor">✕</button>
+  </div>
+  <div id="pdf-view-body" class="pdfv-body"><canvas id="pdf-view-canvas"></canvas></div>
+  <div class="pdfv-foot">
+   <button type="button" id="pdf-view-prev" class="nt-btn" onclick="notesPdfStep(-1)">← Anterior</button>
+   <span id="pdf-view-pg"></span>
+   <button type="button" id="pdf-view-next" class="nt-btn" onclick="notesPdfStep(1)">Siguiente →</button>
+  </div>
+ </div>
+</div>
+<script src="js/notes.js"></script>
+<script src="js/subject-builder.js"></script>
+<script src="js/home.js"></script>
+<script src="js/subject-editor.js"></script>
+<script src="js/decks.js"></script>
+<script src="js/jszip.min.js"></script>
+<script src="js/subject-pack.js"></script>
+<script src="js/progress-backup.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/search.js"></script>
+<script src="js/extras.js"></script>
+<script>document.documentElement.classList.add('nodo-ready');document.documentElement.style.background='';</script>
+</body>
+</html>
