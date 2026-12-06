@@ -31,7 +31,7 @@ function openSubjectEditor(sid, qid) {
  if (typeof sbEnsureStyles === 'function') sbEnsureStyles();
  seEnsureModal();
  const modNames = {};
- for (let n = 1; n <= s.maxAllModule; n++) modNames[n] = String((s.moduleNames || {})[n] || `Módulo ${n}`).replace(/^Módulo\s+\d+:\s*/, '');
+ for (let n = 1; n <= s.maxAllModule; n++) modNames[n] = String((s.moduleNames || {})[n] || `Módulo ${n}`).replace(/^(?:Módulo|Tema)\s+\d+:\s*/, '');
  // Si hay preguntas marcadas «para editar», se abre directamente en ellas
  const hasMarks = seEditMarks(sid).some(id => s.questions.some(q => q.id === id));
  seState = { sid, view: qid ? 'edit' : 'main', qid: qid || null, filterMod: hasMarks ? 'marked' : 'all', filterOrigin: 'all', search: '', name: s.shortName, icon: s.icon || '📘', modNames, err: '' };
@@ -190,7 +190,7 @@ function seRender() {
   ${seAiSectionHtml(s)}
   ${!s.custom ? '' : `<details class="se-sec se-fold" ${seState.modsOpen ? 'open' : ''} ontoggle="seState.modsOpen=this.open">
    <summary><h4>Nombres de los módulos (${mods.length})</h4></summary>
-   <div class="se-mods">${mods.map(n => `<div class="se-mod"><span class="sb-mod-n">M${n}</span><input class="se-in" maxlength="90" value="${escapeHtml(seState.modNames[n])}" oninput="seState.modNames[${n}]=this.value; seSyncDirty();" aria-label="Nombre del módulo ${n}"></div>`).join('')}</div>
+   <div class="se-mods">${mods.map(n => `<div class="se-mod"><span class="sb-mod-n">T${n}</span><input class="se-in" maxlength="90" value="${escapeHtml(seState.modNames[n])}" oninput="seState.modNames[${n}]=this.value; seSyncDirty();" aria-label="Nombre del módulo ${n}"></div>`).join('')}</div>
    <div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px">
     <span class="se-note se-dirty" style="margin:0 auto 0 0" ${seSettingsDirty() ? '' : 'hidden'}>● Cambios sin guardar</span>
     <button type="button" class="nt-btn nt-btn-primary" onclick="seSaveSettings()">💾 Guardar cambios</button>
@@ -203,7 +203,7 @@ function seRender() {
     <select class="se-sel" onchange="seState.filterMod=this.value; seRenderList();" aria-label="Filtrar por módulo">
      <option value="all">Todos los módulos</option>
      <option value="marked" ${seState.filterMod === 'marked' ? 'selected' : ''}>🔧 Marcadas para editar (${seEditMarks(s.id).filter(id => s.questions.some(q => q.id === id)).length})</option>
-     ${mods.map(n => `<option value="${n}" ${String(seState.filterMod) === String(n) ? 'selected' : ''}>M${n} · ${escapeHtml(seState.modNames[n]).slice(0, 40)}</option>`).join('')}
+     ${mods.map(n => `<option value="${n}" ${String(seState.filterMod) === String(n) ? 'selected' : ''}>T${n} · ${escapeHtml(seState.modNames[n]).slice(0, 40)}</option>`).join('')}
     </select>
     <select class="se-sel" onchange="seState.filterOrigin=this.value; seRenderList();" aria-label="Filtrar por origen">
      <option value="all">Todo origen</option>
@@ -239,7 +239,7 @@ function seRenderList() {
  list.sort((a, b) => (marks.has(b.id) ? 1 : 0) - (marks.has(a.id) ? 1 : 0));
  box.innerHTML = list.length ? list.map(q => `
   <div class="se-q ${marks.has(q.id) ? 'is-marked' : ''}">
-   <div class="se-q-txt"><span class="se-q-meta">Q#${q.id} · M${q.module} · ${seTypeLabel(q)}${marks.has(q.id) ? '<span class="se-mark-tag">🔧 Para editar</span>' : ''}</span>${escapeHtml(seStripNum(q.q).slice(0, 200))}</div>
+   <div class="se-q-txt"><span class="se-q-meta">Q#${q.id} · T${q.module} · ${seTypeLabel(q)}${marks.has(q.id) ? '<span class="se-mark-tag">🔧 Para editar</span>' : ''}</span>${escapeHtml(seStripNum(q.q).slice(0, 200))}</div>
    <div class="se-q-btns">
     <button type="button" class="se-mini" onclick="seState.view='edit'; seState.qid=${q.id}; seState.err=''; seState.qSnapFor=null; seRender(); document.getElementById('se-body').scrollTop=0;">✏️ Editar</button>
     ${marks.has(q.id) ? `<button type="button" class="se-mini is-on" onclick="seSetMark('${safeAttrId(s.id)}', ${q.id}, false); seRender();" title="Quitar la marca «Para editar»" aria-label="Quitar la marca de la pregunta ${q.id}">✓ Hecha</button>` : ''}
@@ -281,7 +281,7 @@ function seRenderQuestion(body, s) {
  body.innerHTML = `
   <div class="se-sec" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
    <button type="button" class="nt-btn" onclick="seBack()">← Volver a la lista</button>
-   <span class="sb-muted">Q#${q.id} · M${q.module} · ${seTypeLabel(q)}</span>
+   <span class="sb-muted">Q#${q.id} · T${q.module} · ${seTypeLabel(q)}</span>
   </div>
   <div class="se-sec"><h4>Enunciado</h4><textarea id="se-q" class="se-ta" style="min-height:90px">${escapeHtml(seStripNum(q.q))}</textarea></div>
   ${answersHtml}
@@ -449,7 +449,7 @@ function seAiSectionHtml(s) {
     ${r && r.error ? `<div class="se-err">${escapeHtml(r.error)}</div>` : ''}
     ${r && !r.error ? `<div class="se-ai-res">
       <p><b>${r.ok.length}</b> pregunta${r.ok.length === 1 ? '' : 's'} válida${r.ok.length === 1 ? '' : 's'}${r.bad.length ? ` · <b>${r.bad.length}</b> descartada${r.bad.length === 1 ? '' : 's'}` : ''}</p>
-      ${r.ok.length ? `<div class="se-list">${r.ok.slice(0, 40).map(q => `<div class="se-q"><div class="se-q-txt"><span class="se-q-meta">M${q.module} · ${seTypeLabel(q)}</span>${qLine(q)}</div></div>`).join('')}${r.ok.length > 40 ? `<div class="se-empty">… y ${r.ok.length - 40} más</div>` : ''}</div>` : ''}
+      ${r.ok.length ? `<div class="se-list">${r.ok.slice(0, 40).map(q => `<div class="se-q"><div class="se-q-txt"><span class="se-q-meta">T${q.module} · ${seTypeLabel(q)}</span>${qLine(q)}</div></div>`).join('')}${r.ok.length > 40 ? `<div class="se-empty">… y ${r.ok.length - 40} más</div>` : ''}</div>` : ''}
       ${r.bad.length ? `<details class="se-fold" style="margin-top:8px"><summary><h4 style="font-size:.85rem">Descartadas (${r.bad.length})</h4></summary>${r.bad.slice(0, 60).map(b => `<div class="se-note">• Nº ${b.i + 1}${b.q ? ` «${escapeHtml(String(b.q).slice(0, 80))}»` : ''}: ${escapeHtml(b.why)}</div>`).join('')}</details>` : ''}
       ${r.ok.length ? `<div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="nt-btn nt-btn-primary" onclick="seAiAdd()">${ni('plus')} Añadir ${r.ok.length} pregunta${r.ok.length === 1 ? '' : 's'}</button></div>` : ''}
      </div>` : ''}
@@ -470,7 +470,7 @@ function seAiModsHtml(s, ai) {
  return `<p class="se-note" style="margin:8px 0 6px"><b>Módulos de esta tanda</b>: elige 2–4 para que las instrucciones lleven tus apuntes completos y la IA no corte la respuesta.</p>
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
    <button type="button" class="nt-btn ${!sel ? 'nt-btn-primary' : ''}" onclick="seAiToggleMod(0)">Todos</button>
-   ${list.map(m => `<button type="button" class="nt-btn ${sel && sel.includes(m.n) ? 'nt-btn-primary' : ''}" title="${escapeHtml(m.name)}" onclick="seAiToggleMod(${m.n})">M${m.n}</button>`).join('')}
+   ${list.map(m => `<button type="button" class="nt-btn ${sel && sel.includes(m.n) ? 'nt-btn-primary' : ''}" title="${escapeHtml(m.name)}" onclick="seAiToggleMod(${m.n})">T${m.n}</button>`).join('')}
   </div>`;
 }
 function seAiToggleMod(n) {
@@ -747,7 +747,7 @@ function seAiAdd() {
  const s = seSubject();
  const r = seState && seState.ai && seState.ai.result;
  if (!s || !r || !r.ok || !r.ok.length) return;
- const modName = n => String((s.moduleNames || {})[n] || `Módulo ${n}`).replace(/^Módulo\s+\d+:\s*/, '');
+ const modName = n => String((s.moduleNames || {})[n] || `Módulo ${n}`).replace(/^(?:Módulo|Tema)\s+\d+:\s*/, '');
  let maxId = (s.questions || []).reduce((m, q) => Math.max(m, Number(q.id) || 0), 0);
  const now = Date.now();
  const added = r.ok.map(q => { maxId++; return { ...q, id: maxId, q: `${maxId}. ${q.q}`, topic: modName(q.module), fromAiAt: now, ...(s.custom ? {} : { _beAdded: true }) }; });
@@ -785,8 +785,8 @@ function seSaveSettings() {
  s.icon = seState.icon;
  Object.keys(seState.modNames).forEach(n => {
   const v = String(seState.modNames[n]).replace(/\s+/g, ' ').trim();
-  s.moduleNames[n] = `Módulo ${n}: ${v}`;
-  (s.cheatSheet || []).forEach(c => { if (c.mod === `Mód. ${n}`) c.term = v; });
+  s.moduleNames[n] = `Tema ${n}: ${v}`;
+  (s.cheatSheet || []).forEach(c => { if (c.mod === `Mód. ${n}` || c.mod === `Tema ${n}`) c.term = v; });
  });
  if (!sePersist(s)) return false;
  seState.savedSnap = seSettingsSnap();

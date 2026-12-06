@@ -319,7 +319,7 @@ function renderModuleStatsGrid() {
  card.innerHTML = `
  <div class="flex items-start justify-between gap-2 mb-2">
  <div class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
- <span class="text-cyan-600 dark:text-cyan-400 font-mono">M${item.module}</span> • ${escapeHtml(item.name)}
+ <span class="text-cyan-600 dark:text-cyan-400 font-mono">T${item.module}</span> • ${escapeHtml(item.name)}
  </div>
  <span class="px-2 py-0.5 rounded-lg font-mono text-xs font-bold shrink-0 ${badgeClass}">
  ${hasData ? formatPctEs(pct) : 'Sin evaluar'}
