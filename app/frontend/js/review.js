@@ -209,11 +209,37 @@ function computeTodayPlanAll(mods, goal) {
   // Niveles: 0 = fallos, trampas o tema de «Esta semana»; 1 = preguntas sin ver; 2 = solo consolidar ×2.
   // El bonus de «a punto de cerrarse» solo desempata dentro de su nivel.
   const tier = (fOpen > 0 || tOpen > 0 || inWeek) ? 0 : (unseenN > 0 ? 1 : 2);
-  return { ...m, failIds: failIdsOpen, trapIds: trapIdsOpen, unseenIds, unseen: unseenN, score: actionable ? score : 0, reasons, inWeek, tier };
+  // Preguntas que este tema aporta hoy al plan (sirve para llenar la cuota diaria)
+  const avail = new Set([...failIdsOpen, ...trapIdsOpen, ...unseenIds, ...((st && !st.off) ? [] : (m.dueIds || [])), ...(m.reviewIds || [])]).size;
+  return { ...m, failIds: failIdsOpen, trapIds: trapIdsOpen, unseenIds, unseen: unseenN, avail, score: actionable ? score : 0, reasons, inWeek, tier };
  }).filter(m => m.score > 0).sort((a, b) => a.tier - b.tier || b.score - a.score);
  return scored;
 }
-function computeTodayPlan(mods, goal) { return computeTodayPlanAll(mods, goal).slice(0, 2); }
+// Plan de hoy: los temas por orden de prioridad que caben hasta llenar lo que queda de la cuota diaria
+// (mínimo PLAN_MIN_TOPICS, máximo PLAN_MAX_TOPICS). Con menos de 14 días al examen se reserva al menos 1 hueco
+// para un tema con preguntas sin ver (en la víspera y el día del examen no se empiezan preguntas nuevas).
+const PLAN_MIN_TOPICS = 2, PLAN_MAX_TOPICS = 8, PLAN_RESERVE_DAYS = 14;
+function rvPlanQuotaLeft() {
+ try { const ds = rvDailyState(); return Math.max(0, ds.target - ds.done); } catch (e) { return 10; }
+}
+function computeTodayPlan(mods, goal, allIn) {
+ const all = allIn || computeTodayPlanAll(mods, goal);
+ const quota = rvPlanQuotaLeft();
+ const sel = [];
+ let sum = 0;
+ for (const m of all) {
+  if (sel.length >= PLAN_MAX_TOPICS) break;
+  if (sel.length >= PLAN_MIN_TOPICS && sum >= quota) break;
+  sel.push(m); sum += Math.max(1, m.avail || 0);
+ }
+ let dl = null;
+ try { dl = plDaysLeft(plGet()); } catch (e) { dl = null; }
+ if (dl !== null && dl > 1 && dl < PLAN_RESERVE_DAYS && sel.length && !sel.some(m => m.unseen > 0)) {
+  const extra = all.find(m => !sel.includes(m) && m.unseen > 0);
+  if (extra) sel[sel.length - 1] = { ...extra, reserved: true };
+ }
+ return sel;
+}
 
 const SR_DAILY_MAX = 10; // repasos espaciados como máximo por tanda del plan (evita la avalancha con datos antiguos)
 
@@ -258,7 +284,8 @@ function rvPracticeModule(m) {
 }
 
 const PLAN_MIN_BLOCK = 8; // una tanda del plan nunca baja de ~8 preguntas si quedan más en otros temas
-function rvPlanIds(plan) {
+function rvPlanIds(plan, target) {
+ const goalN = target || 10;
  let ids = [];
  plan.forEach(m => { ids.push(...m.failIds, ...m.trapIds); });
  ids = Array.from(new Set(ids));
@@ -271,9 +298,9 @@ function rvPlanIds(plan) {
  const studied = (getSubjProfile().planner || {}).studied || {};
  // Solo las que tocan hoy (repaso espaciado), las más atrasadas primero y como mucho SR_DAILY_MAX
  const pending = shuffleArray([...plan.filter(m => !(studied[m.module] && !studied[m.module].off)).flatMap(m => m.dueIds || []), ...plan.flatMap(m => m.reviewIds || [])]).sort((a, b) => lastTs(a) - lastTs(b)).slice(0, SR_DAILY_MAX);
- while (ids.length < 10 && (unseen.length || pending.length)) {
+ while (ids.length < goalN && (unseen.length || pending.length)) {
   if (pending.length) ids.push(pending.shift());
-  if (ids.length < 10 && unseen.length) ids.push(unseen.shift());
+  if (ids.length < goalN && unseen.length) ids.push(unseen.shift());
  }
  return ids;
 }
@@ -281,10 +308,15 @@ function rvStartPlan() {
  const goal = getSubjectGoal();
  const all = computeTodayPlanAll(computeModuleReview(), goal);
  if (!all.length) { showToast('¡No hay nada pendiente! Todo está por encima de tu objetivo.'); return; }
- // Se empieza con los 2 temas más urgentes y se añaden los siguientes hasta llegar a ~8 preguntas
- let k = Math.min(2, all.length), ids = rvPlanIds(all.slice(0, k));
- while (ids.length < PLAN_MIN_BLOCK && k < all.length) { k++; ids = rvPlanIds(all.slice(0, k)); }
- const plan = all.slice(0, k);
+ // Los mismos temas que enseña la lista de Inicio (llenan la cuota que queda de hoy); tanda de 10 a 25 preguntas
+ const sel = computeTodayPlan(null, goal, all);
+ const tanda = Math.max(10, Math.min(25, rvPlanQuotaLeft()));
+ let k = sel.length, plan = sel, ids = rvPlanIds(plan, tanda);
+ // Si aun así no llega a ~8 preguntas se añaden los siguientes temas
+ while (ids.length < PLAN_MIN_BLOCK && k < all.length) { k++; plan = sel.concat(all.filter(m => !sel.some(x => x.module === m.module)).slice(0, k - sel.length)); ids = rvPlanIds(plan, tanda); }
+ // Hueco reservado: al menos 3 preguntas sin ver del tema reservado entran en la tanda
+ const res = plan.find(m => m.reserved);
+ if (res) ids = Array.from(new Set([...shuffleArray(res.unseenIds).slice(0, 3), ...ids]));
  if (!ids.length) {
   // Víspera y día del examen: nada de preguntas nuevas, ni siquiera de relleno
   const dl = plDaysLeft(plGet()), qs0 = getSubjProfile().questionStats || {};
@@ -326,7 +358,10 @@ function rvPlanStudiedNoteText(n) {
  const plan = computeTodayPlan(computeModuleReview(), getSubjectGoal());
  const k = typeof n === 'number' ? n : plan.length;
  const head = plan.some(m => m.inWeek) ? 'Prioriza los temas de esta semana y tus fallos' : (k === 1 ? 'Tu tema más urgente' : `Tus ${k} temas más urgentes`);
- return `${head}; en los ya estudiados, solo fallos y preguntas nuevas.`;
+ const left = rvPlanQuotaLeft();
+ const cuota = left > 0 ? ` (cuota de hoy: ≈${left} preg.)` : '';
+ const res = plan.some(m => m.reserved) ? ' Incluye un tema con preguntas sin ver.' : '';
+ return `${head}${cuota}; en los ya estudiados, solo fallos y preguntas nuevas.${res}`;
 }
 
 function getRecentFails(limit = 10) {
