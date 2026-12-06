@@ -317,6 +317,7 @@ function sePersist(s) {
   catch (e) { showToast('⚠️ No hay espacio para guardar los cambios en este dispositivo.', 6000); return false; }
   SUBJECTS_DB[s.id] = s;
  }
+ if (typeof plResyncAfterEdit === 'function') plResyncAfterEdit(s.id);
  if (typeof sbWhyCache !== 'undefined') delete sbWhyCache[s.id];
  sbSyncSelects();
  document.querySelectorAll(`select option[data-custom][value="${s.id}"]`).forEach(o => { o.textContent = `${s.icon} ${s.shortName}`; });

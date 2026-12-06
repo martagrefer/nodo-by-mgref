@@ -274,6 +274,7 @@ async function importProgressFromParsed(parsed) {
   try { localStorage.setItem(STORAGE_KEY + '_pre_import_' + up.id, JSON.stringify(up)); } catch (e) { /* sin espacio */ }
  }
  const r = restoreProgressIntoAccount(up, data);
+ if (typeof plResyncAll === 'function') plResyncAll('force'); // copia antigua o sin logicV: plan a la lógica actual
  saveState();
  refreshAfterProgressImport();
  showToast(`✓ Progreso restaurado en ${r.restored.length} asignatura(s)` + (r.pending.length ? ` · ${r.pending.length} pendiente(s) de importar su asignatura` : ''), 6000);
