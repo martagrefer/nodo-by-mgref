@@ -1647,6 +1647,18 @@ html.dark #btn-app-settings{border-color:var(--pN-700) !important;color:var(--pA
 }
 /* Nombres largos de asignatura (p. ej. «Administración de Sistemas Operativos»): dos líneas antes que cortarse */
 header.sticky #subject-selector-label{white-space:normal !important;display:-webkit-box !important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15 !important;overflow:hidden}
+/* Tablet en horizontal (1024-1279 px): los accesos se acortan (Chuletas solo icono, «Modo», «%») para que el nombre de la asignatura quepa sin solaparse con el perfil */
+@media (min-width:1024px) and (max-width:1279px){
+ #subject-dropdown-wrapper{min-width:200px !important}
+ header.sticky #brand-icon{display:none !important}
+ #btn-global-search,#btn-cheatsheet,#btn-setup,#btn-mod-stats,#btn-map,#btn-help{padding-left:8px !important;padding-right:8px !important}
+ #header-user-name{max-width:64px}
+ #btn-cheatsheet > span{display:none !important}
+ #btn-setup > span.hidden{display:none !important}
+ #btn-setup > span.sm\:hidden{display:inline !important}
+ #btn-mod-stats > span.hidden{display:none !important}
+ #btn-mod-stats > span.lg\:hidden{display:inline !important}
+}
 #filter-subbar{margin:0 8px !important}
 @media (max-width:639px){header.sticky{margin:6px 6px 0 !important;top:6px !important;border-radius:10px 10px 0 0 !important}#filter-subbar{margin:0 6px !important}}
 
