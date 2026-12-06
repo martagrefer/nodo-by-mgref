@@ -526,6 +526,57 @@ function plGet() {
  if (!sp.planner.studied || typeof sp.planner.studied !== 'object') sp.planner.studied = {};
  return sp.planner;
 }
+// Versión de la lógica del plan: al subirla, el reparto y la cuota guardados se rehacen una vez en cada dispositivo
+const PL_LOGIC_V = 1;
+// Huella del banco de una asignatura (preguntas por tema y nombres de tema): si cambia, el plan guardado queda desfasado
+function plBankSig(sid) {
+ try {
+  const cfg = SUBJECTS_DB[sid];
+  if (!cfg) return '';
+  const n = {};
+  (cfg.questions || []).forEach(q => { n[q.module] = (n[q.module] || 0) + 1; });
+  const s = Object.keys(n).sort().map(m => `${m}:${n[m]}:${(cfg.moduleNames && cfg.moduleNames[m]) || ''}`).join('|');
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+ } catch (e) { return ''; }
+}
+// Rehace lo derivado del plan (reparto por bloques y cuota de hoy). No toca fecha, días de estudio, repaso final ni temas marcados a mano.
+// modo: 'force' siempre; 'logic' solo si cambió la versión de la lógica; sin modo: si cambió la lógica o el banco.
+function plResync(sid, mode) {
+ try {
+  const up = getUserProfile();
+  const id = sid || getCurrentSubjectConfig().id;
+  const sp = up.subjects && up.subjects[id];
+  if (!sp || !sp.planner || typeof sp.planner !== 'object') return false;
+  const pl = sp.planner;
+  const sig = plBankSig(id);
+  const stale = pl.logicV !== PL_LOGIC_V || (mode !== 'logic' && pl.sig !== sig);
+  if (mode !== 'force' && !stale) return false;
+  const had = !!(pl.split || pl.daily);
+  delete pl.split; delete pl.daily;
+  pl.logicV = PL_LOGIC_V;
+  if (mode !== 'logic') pl.sig = sig;
+  if (id === getCurrentSubjectConfig().id) plAutoSync();
+  saveState();
+  return had;
+ } catch (e) { return false; }
+}
+function plResyncAll(mode) {
+ try { Object.keys(getUserProfile().subjects || {}).forEach(id => plResync(id, mode)); } catch (e) { /* no crítico */ }
+}
+// Tras cambiar el banco o los temas de una asignatura: recalcula solo si de verdad cambió y avisa
+function plResyncAfterEdit(sid) {
+  const had = plResync(sid);
+  if (had && typeof showToast === 'function') showToast('🔄 Plan actualizado con tus cambios');
+  return had;
+}
+function plResyncManual() {
+ plResync(null, 'force');
+ try { renderPlanner(); } catch (e) { /* nada */ }
+ try { if (typeof isAppHomeOpen === 'function' && isAppHomeOpen()) renderAppHome(); } catch (e) { /* nada */ }
+ showToast('🔄 Plan recalculado');
+}
 // Días de estudio concretos (0 = domingo … 6 = sábado, como Date.getDay). Sin ajustar = todos.
 // Las copias antiguas solo guardaban cuántos días por semana (weekDays): se traducen a días fijos.
 const PL_WD_DEFAULT = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] };
@@ -995,6 +1046,11 @@ function renderPlanner() {
    <p class="pl-note" style="margin:0 0 10px"><b>Marcar / desmarcar:</b> marcar a mano un ${unit} lo da por estudiado y el plan de hoy solo le pide fallos y preguntas nuevas. Desmarcarlo lo devuelve al plan completo y no se vuelve a marcar solo hasta que respondas preguntas suyas nuevas. Lo que acabas de responder no vuelve en la siguiente tanda del mismo día: las falladas vuelven mañana y las acertadas, cuando les toque su repaso.</p>
    <p class="pl-note" style="margin:0 0 10px"><b>Progreso:</b> ${escapeHtml(rvProgressCountsText(mods, getSubjectGoal()))}</p>
    <div class="pl-topics">${topicsHtml}</div>
+  </section>
+  <section class="pl-sec">
+   <h4>🔄 Recalcular plan</h4>
+   <p class="pl-note" style="margin:0 0 8px">Rehace el reparto de temas por fechas y la cuota de hoy con tu banco actual. Se hace solo al importar o ampliar preguntas y al actualizar la app; usa el botón si algo no te cuadra. No cambia la fecha, los días de estudio ni los temas que marcaste a mano.</p>
+   <button type="button" class="pl-btn" onclick="plResyncManual()">🔄 Recalcular plan</button>
   </section>
   ${plAllExamsHtml()}`;
  restoreScroll();

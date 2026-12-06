@@ -287,6 +287,7 @@ function applyBackupToTargetUser(targetUserId, targetDisplayName, accountObj) {
  };
  appStore.activeUserId = targetUserId;
  syncCyberopsBilingualProfiles();
+ if (typeof plResyncAll === 'function') plResyncAll('force'); // copia antigua o sin logicV: plan a la lógica actual
  saveState();
  if (typeof refreshAfterProgressImport === 'function') refreshAfterProgressImport();
  else { syncSetupUserSelect(); populateTopicSelectors(); renderUserProfileModal(); renderAll(); }

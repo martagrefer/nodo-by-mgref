@@ -407,6 +407,7 @@ function initApp() {
   initA11y();
   loadState();
   if (typeof topicsApplyAll === 'function') topicsApplyAll();
+  if (typeof plResyncAll === 'function') plResyncAll('logic'); // app actualizada con otra lógica del plan: se rehace una vez
   syncCyberopsBilingualProfiles();
 
   Object.values(appStore.users || {}).forEach(u => {

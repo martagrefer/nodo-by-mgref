@@ -24,8 +24,9 @@ function topicsSave(data, sid) {
  const up = getUserProfile();
  if (!up.subjects[id]) up.subjects[id] = createDefaultSubjectProfile(id);
  up.subjects[id].topics = data;
- if (typeof saveState === 'function') saveState();
  topicsApply(id);
+ if (typeof plResyncAfterEdit === 'function') plResyncAfterEdit(id);
+ if (typeof saveState === 'function') saveState();
 }
 
 // Nombres base (los del banco) guardados una vez, sin enumerar para que no acaben en copias de la asignatura

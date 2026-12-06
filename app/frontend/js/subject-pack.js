@@ -21,6 +21,7 @@ function packInstall(sid, subject) {
  if (orig) { subject.shortName = orig.shortName; subject.fullName = orig.fullName; if (orig.icon) subject.icon = orig.icon; }
  SUBJECTS_DB[sid] = subject;
  glResetBuiltinCache(sid);
+ if (typeof plResync === 'function') plResync(sid); // banco nuevo: plan al día (no hace nada si no cambió)
 }
 async function glResetBuiltinCache(sid) { try { if (typeof glBuiltinCache === 'object') delete glBuiltinCache[sid]; } catch (e) { /* nada */ } }
 async function packRestoreBase(sid) {

@@ -270,6 +270,9 @@ function sanitizeSubjectProgress(sid, s, ss) {
    const sd = [...new Set(s.planner.studyDays.filter(n => Number.isInteger(n) && n >= 0 && n <= 6))].sort((a, b) => a - b);
    if (sd.length >= 1 && sd.length <= 6) pl.studyDays = sd;
   }
+  // Versión de la lógica del plan y huella del banco con que se calculó (si faltan o difieren, el plan se rehace solo)
+  if (Number.isInteger(s.planner.logicV) && s.planner.logicV >= 0) pl.logicV = s.planner.logicV;
+  if (typeof s.planner.sig === 'string' && s.planner.sig.length <= 16) pl.sig = s.planner.sig;
   // Reparto fijo de temas por bloques de fechas (si no es válido se rehace solo)
   const spl = s.planner.split, reD = /^\d{4}-\d{2}-\d{2}$/;
   if (isObj(spl) && typeof spl.key === 'string' && spl.key.length <= 24 && Array.isArray(spl.b) && spl.b.length >= 1 && spl.b.length <= 60) {
