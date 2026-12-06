@@ -139,7 +139,7 @@ logAttemptToHistory = function(isExamMode) {
 // Avance del plan: lo hecho hoy y el avance real hacia «estudiado»
 // Texto claro de «dominadas»: acertadas PLAN_AUTO_HITS veces seguidas en días distintos
 function rvConsolText(n, tot) {
- return `Dominas ${n} de ${tot} preguntas (${PLAN_AUTO_HITS} aciertos seguidos en días distintos)`;
+ return `Dominadas: ${n} de ${tot} (${PLAN_AUTO_HITS} aciertos seguidos, en días distintos)`;
 }
 function rvProgressCountsText(mods, goal) {
  const tot = mods.reduce((a, m) => a + m.total, 0);
@@ -329,8 +329,8 @@ function srNextDueText(mods) {
 function rvPlanStudiedNoteText(n) {
  const plan = computeTodayPlan(computeModuleReview(), getSubjectGoal());
  const k = typeof n === 'number' ? n : plan.length;
- const head = plan.some(m => m.inWeek) ? 'Prioriza los temas de esta semana y tus fallos' : (k === 1 ? 'Tu tema más urgente' : `Tus ${k} temas más urgentes`);
- return `${head}; en los ya estudiados, solo fallos y preguntas nuevas.`;
+ const head = plan.some(m => m.inWeek) ? 'tus temas de esta semana' : (k === 1 ? 'tu tema más urgente' : `tus ${k} temas más urgentes`);
+ return `Hoy: ${head} (fallos y preguntas nuevas)`;
 }
 
 function getRecentFails(limit = 10) {
@@ -382,7 +382,7 @@ function renderReviewPanel() {
  const plan = computeTodayPlan(mods, goal);
  const planHtml = plan.length
   ? `<ul class="space-y-1.5 my-2">${plan.map(m => `<li class="text-xs sm:text-sm"><strong class="font-mono text-indigo-700 dark:text-indigo-300">${reviewModuleTag(m.module)}</strong> ${escapeHtml(m.name)} <span class="text-slate-500 dark:text-slate-400">— ${escapeHtml(m.reasons.join(' · '))}</span></li>`).join('')}</ul>
-     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl ${rvDailyState().met ? 'bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100' : 'bg-indigo-600 hover:bg-indigo-500 text-white'} text-xs font-bold shadow-sm transition">${rvDailyState().met ? '➕ Hacer bloque extra de hoy' : '▶ Empezar el plan de hoy'}</button><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>${rvStatusP(mods, plan, goal)}`
+     <div class="flex items-center gap-3"><button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl ${rvDailyState().met ? 'bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100' : 'bg-indigo-600 hover:bg-indigo-500 text-white'} text-xs font-bold shadow-sm transition">${rvDailyState().met ? '➕ Hacer bloque extra de hoy' : '▶ Empezar el plan de hoy'}</button><p class="text-[11px] text-slate-500 dark:text-slate-400 flex-1">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p></div>${rvStatusP(mods, plan, goal)}`
   : `<p class="text-xs text-slate-600 dark:text-slate-300 my-1">🎉 ${rvPlanDoneToday().preg ? '¡Plan de hoy al día!' : 'No hay nada pendiente: todos los temas están por encima de tu objetivo (' + goal + '%).'}${srNextDueText(mods) ? ' ' + escapeHtml(srNextDueText(mods)) : ''}</p>${rvStatusP(mods, plan, goal)}`;
 
  // --- Semáforo ---
