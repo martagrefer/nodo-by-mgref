@@ -1914,3 +1914,6 @@ html:not(.dark) #tour-card{background-color:#fff}
  .cs-actions > button, .gl-foot > .nt-btn, #cr-foot > .nt-btn { flex: 1 1 calc(50% - 8px); font-size: .76rem; padding-left: 8px; padding-right: 8px; line-height: 1.2; }
  #cr-foot > .nt-btn-primary { flex-basis: 100%; }
 }
+.nt-btn.cr-btn { background: rgba(244,63,94,.15); border-color: rgba(244,63,94,.35); color: #be123c; }
+.dark .nt-btn.cr-btn { color: #fda4af; }
+.nt-btn.cr-btn:hover { background: rgba(244,63,94,.25); border-color: rgba(244,63,94,.55); }
