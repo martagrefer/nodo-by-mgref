@@ -411,6 +411,7 @@ function appHomeGo(action) {
   showToast('⚡ Simulacro rápido de 25 preguntas iniciado');
   return;
  }
+ if (action === 'bank') { toggleBankModal(true); return; }
  if (action === 'plan') { rvStartPlan(); return; }
  if (action === 'fails') { if (getRecentFails(10).length) rvStartRecentFails(); else showToast('No tienes fallos pendientes 👏'); return; }
  if (action === 'progress') { toggleUserProfileModal(true); return; }
