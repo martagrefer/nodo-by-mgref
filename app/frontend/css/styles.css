@@ -1843,6 +1843,20 @@ html.dark #question-container > div:first-child{background:var(--pN-950) !import
 #filter-subbar > div > div:last-child > .relative { flex: 1 1 auto; width: auto; }
 
 /* Término buscado resaltado en un apunte (buscador global) */
+.nt-search { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 14px; border-bottom:1px solid rgba(var(--pN-500r, 100, 116, 139),.2); }
+.nt-search.hidden, .nt-find.hidden, .nt-search-clear.hidden { display:none; }
+.nt-search-box { flex:1 1 220px; min-width:0; display:flex; align-items:center; gap:6px; padding:0 8px 0 10px; border-radius:12px; background:rgba(var(--pN-500r, 100, 116, 139),.1); border:1px solid rgba(var(--pN-500r, 100, 116, 139),.3); }
+.nt-search-box:focus-within { border-color:var(--pA-500, #06b6d4); }
+.nt-search-box input { flex:1; min-width:0; height:40px; background:transparent; border:0; outline:0; color:inherit; font-size:16px; }
+.nt-search-clear { width:32px; height:32px; border-radius:10px; color:inherit; background:rgba(var(--pN-500r, 100, 116, 139),.15); }
+.nt-find { display:flex; align-items:center; gap:6px; }
+.nt-find .nt-btn { min-width:40px; min-height:40px; justify-content:center; }
+.nt-find-n { min-width:84px; text-align:center; font-size:.8rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.nt-item-count { font-size:.7rem; font-weight:800; color:var(--pA-600, #0891b2); }
+.dark .nt-item-count { color:var(--pA-300, #67e8f9); }
+.nt-item-snip { font-size:.74rem; line-height:1.35; opacity:.8; }
+.nt-item-snip mark.nt-hit { background:rgba(252,211,77,.55); color:inherit; border-radius:3px; padding:0 1px; }
+.nt-doc mark.nt-hit-cur { background:#f59e0b; color:#1f1300; outline:2px solid #b45309; }
 .nt-doc mark.nt-hit { background: rgba(252, 211, 77, .55); color: inherit; border-radius: 3px; padding: 0 2px; }
 .dark .nt-doc mark.nt-hit { background: rgba(251, 191, 36, .35); }
 
@@ -1850,6 +1864,21 @@ html.dark #question-container > div:first-child{background:var(--pN-950) !import
 html.dark #tour-card{background-color:var(--pN-800, #1e293b)}
 html:not(.dark) #tour-card{background-color:#fff}
 
+/* Arreglos UX v1.25: botones táctiles ≥32 px y pie fijo en Ajustes de sesión */
+.tap-min{min-height:32px;display:inline-flex;align-items:center;justify-content:center}
+.setup-footer-sticky{position:sticky;bottom:-1.5rem;margin-bottom:-1.5rem;padding-bottom:1.5rem;margin-top:.5rem;background:inherit;z-index:2}
+/* Gestionar temas (Mis apuntes) */
+.nt-btn-sm { padding: 5px 9px; font-size: .75rem; }
+.nt-topic-act .nt-btn-sm { min-width: 36px; min-height: 36px; padding: 0; justify-content: center; }
+.nt-btn:disabled { opacity: .4; cursor: not-allowed; }
+.nt-cover { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nt-group-note { font-size: .72rem; padding: 0 4px 6px; }
+.nt-topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.nt-topic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid rgba(var(--pN-500r, 100, 116, 139),.2); }
+.nt-topic-act { flex: 1 0 100%; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.nt-topic-act .nt-topic-meta { margin-right: auto; }
+.nt-topic-input { flex: 1 1 140px; min-width: 0; padding: 8px 10px; border-radius: 12px; font-size: .85rem; background: rgba(var(--pN-500r, 100, 116, 139),.1); border: 1px solid rgba(var(--pN-500r, 100, 116, 139),.3); color: inherit; }
+.nt-topic-meta { font-size: .7rem; opacity: .7; white-space: nowrap; }
 /* Modo estudio */
 #sm-modal{position:fixed;inset:0;z-index:59;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(var(--pN-950r,2,6,23),.75);backdrop-filter:blur(4px)}
 #sm-modal.flex{display:flex}
@@ -1894,3 +1923,66 @@ html:not(.dark) #tour-card{background-color:#fff}
 .sm-pill{cursor:pointer}
 #sm-add-box{display:flex;flex-direction:column;gap:8px}
 @media (max-width:760px){#sm-modal{padding:0}#sm-modal .nt-panel{height:100%;max-height:100%}}
+
+/* Inicio · Estudiar ahora: Modo estudio arriba; Practicar, Simulacro y Repasar fallos debajo */
+
+#app-home .home-primary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#app-home .home-primary-grid .home-act{min-width:0;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;min-height:96px}
+#app-home .home-primary-grid .home-act small{overflow-wrap:anywhere}
+#app-home .home-primary-grid .home-act:nth-child(3){grid-column:1/-1;order:-1;flex-direction:row;align-items:center;gap:12px;min-height:0;padding:14px 16px}
+#app-home .home-primary-grid .home-act:nth-child(3) .ni{width:1.5rem;height:1.5rem}
+
+#app-home .home-primary-grid .home-act:nth-child(3){background:rgba(var(--pB-600r),.12);border-color:var(--pB-400)}
+#app-home .home-primary-grid .home-act:nth-child(3) .ni{color:var(--pB-600)}
+html.dark #app-home .home-primary-grid .home-act:nth-child(3) .ni{color:var(--pB-300)}
+#app-home .home-primary-grid .home-act:nth-child(2){background:var(--pB-800);border-color:var(--pB-800);color:#fff}
+#app-home .home-primary-grid .home-act:nth-child(2) .ni,#app-home .home-primary-grid .home-act:nth-child(2) small{color:#fff;opacity:.8}
+html.dark #app-home .home-primary-grid .home-act:nth-child(2){background:var(--pB-700);border-color:var(--pB-500)}
+#app-home .home-primary-grid .home-act:nth-child(4){background:color-mix(in srgb,var(--am) 16%,var(--pN-50));border-color:color-mix(in srgb,var(--am) 55%,transparent)}
+html.dark #app-home .home-primary-grid .home-act:nth-child(4){background:color-mix(in srgb,var(--am) 16%,transparent)}
+#app-home .home-primary-grid .home-act:nth-child(4) .ni{color:var(--am)}
+#app-home .home-primary-grid .home-act:nth-child(4) small{color:inherit;opacity:.75}
+
+/* mezcla: abajo texto a la derecha del icono; Modo estudio con franja izquierda */
+#app-home .home-primary-grid .home-act:nth-child(n+1):not(:nth-child(3)){flex-direction:row;align-items:center;gap:8px;padding:12px 10px;min-height:64px}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) .ni{flex:none}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) span{min-width:0}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) b{font-size:.92rem}
+#app-home .home-primary-grid .home-act:nth-child(3){background:rgba(var(--pN-500r),.08);border-color:var(--pN-300);border-left:5px solid var(--pA-600)}
+html.dark #app-home .home-primary-grid .home-act:nth-child(3){border-color:var(--pN-700);border-left:5px solid var(--pA-500)}
+#app-home .home-primary-grid .home-act:nth-child(3) .ni{color:var(--pA-600)}
+@media(max-width:560px){
+#app-home .home-primary-grid .home-act:not(:nth-child(3)){padding:12px 8px;gap:6px}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) .ni{width:1.1rem;height:1.1rem}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) b{font-size:.84rem}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) small{display:none}
+#app-home .home-primary-grid .home-act.is-alert:not(:nth-child(3)) small{display:block;font-size:.7rem}
+}
+@media(max-width:560px){
+#app-home .home-primary-grid{gap:8px}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)){padding:12px 14px 12px 10px;gap:6px}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) .ni{width:1rem;height:1rem}
+#app-home .home-primary-grid .home-act:not(:nth-child(3)) b{font-size:.8rem}
+}
+/* Revisión de glosario y chuletas */
+#cr-modal { position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; padding: 16px; background: rgba(var(--pN-950r, 2, 6, 23),.75); backdrop-filter: blur(4px); }
+#cr-modal.hidden { display: none; } #cr-modal.flex { display: flex; }
+#cr-modal .nt-panel { max-width: 760px; }
+.cr-row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.cr-row input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.cr-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.cr-why { font-size: .75rem; opacity: .7; }
+.cr-msg { padding: 8px 12px; margin-bottom: 10px; border-radius: 10px; background: rgba(34,197,94,.14); font-size: .85rem; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+#cr-foot .nt-btn[disabled] { opacity: .45; pointer-events: none; }
+/* Botones de Chuletas/Glosario/Revisión: reparto a lo ancho; pasan a otra fila si no caben */
+.cs-actions { flex: 1 1 100%; }
+.cs-actions > button, .gl-foot > .nt-btn, #cr-foot > .nt-btn { flex: 1 1 auto; justify-content: center; text-align: center; }
+.cs-actions > button { justify-content: center; }
+.cs-actions > .hidden { display: none; }
+@media (max-width: 560px) {
+ .cs-actions > button, .gl-foot > .nt-btn, #cr-foot > .nt-btn { flex: 1 1 calc(50% - 8px); font-size: .76rem; padding-left: 8px; padding-right: 8px; line-height: 1.2; }
+ #cr-foot > .nt-btn-primary { flex-basis: 100%; }
+}
+.nt-btn.cr-btn { background: rgba(244,63,94,.15); border-color: rgba(244,63,94,.35); color: #be123c; }
+.dark .nt-btn.cr-btn { color: #fda4af; }
+.nt-btn.cr-btn:hover { background: rgba(244,63,94,.25); border-color: rgba(244,63,94,.55); }
