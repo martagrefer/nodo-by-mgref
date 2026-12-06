@@ -763,6 +763,13 @@ table{text-indent:0;border-color:inherit;border-collapse:collapse}
   .pl-week.is-late { border-color: rgba(244,63,94,.5); }
   .pl-week-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .8rem; font-weight: 800; margin-bottom: 6px; }
   .pl-week-h span { font-weight: 600; opacity: .7; font-size: .74rem; }
+  .pl-days { margin-top: 8px; font-size: .78rem; }
+  .pl-days summary { cursor: pointer; font-weight: 800; opacity: .85; padding: 4px 0; }
+  .pl-days ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+  .pl-day { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 6px 8px; border-radius: 8px; background: rgba(127,127,127,.08); }
+  .pl-day > span:first-child { font-weight: 700; text-transform: capitalize; }
+  .pl-day.is-today { outline: 1.5px solid rgba(20,184,166,.6); }
+  .pl-day.is-rest { opacity: .6; }
   .pl-week-now { font-size: .64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border-radius: 999px; background: var(--pA-500, #06b6d4); color: #fff; margin-left: 6px; }
   .pl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .pl-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 10px; border-radius: 10px; font-size: .8rem; font-weight: 600; color: inherit;
