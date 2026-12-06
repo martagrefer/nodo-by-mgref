@@ -2025,3 +2025,15 @@ html.dark #app-home .home-primary-grid .home-act:nth-child(3){border-color:var(-
 .bank-foot { padding:12px 20px; border-top:1px solid rgba(148,163,184,.3); }
 .bank-cta { width:100%; min-height:44px; border-radius:12px; background:#06b6d4; color:#042f3a; font-weight:700; font-size:.9rem; }
 .bank-cta:disabled { opacity:.5; }
+
+/* Revisión de preguntas: atajos y selección múltiple */
+.cr-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.cr-quick .nt-btn { flex: 1 1 200px; justify-content: center; }
+.cr-quick .nt-btn[disabled] { opacity: .45; pointer-events: none; }
+.cr-hint { font-size: .75rem; opacity: .7; margin: 4px 0 8px; }
+.se-selbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; position: sticky; top: 0; z-index: 2; padding: 6px 0; background: inherit; }
+.se-selbar .nt-btn { flex: 1 1 auto; justify-content: center; }
+.se-selbar .nt-btn[disabled] { opacity: .45; pointer-events: none; }
+.se-sel-chk { width: 20px; height: 20px; flex: none; margin: 2px 10px 0 0; }
+.se-q:has(.se-sel-chk) { display: flex; align-items: flex-start; }
+.se-q:has(.se-sel-chk) .se-q-txt { flex: 1; min-width: 0; }

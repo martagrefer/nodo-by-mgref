@@ -211,16 +211,18 @@ function seRender() {
     </select>
     <input class="se-in" type="search" placeholder="Buscar en las preguntas…" value="${escapeHtml(seState.search)}" oninput="seState.search=this.value; seRenderList();" aria-label="Buscar preguntas">
    </div>
-   ${s.questions.some(q => q.fromNotesAt) ? `<div class="se-tools" style="margin:8px 0">
-    <button type="button" class="nt-btn" onclick="seCleanGenerated('dup')">🧹 Quitar duplicadas (${seDuplicateGenerated(s).length})</button>
-    <button type="button" class="nt-btn" onclick="seCleanGenerated('cut')">🧹 Quitar generadas cortadas (${s.questions.filter(q => q.fromNotesAt && sbQuestionLooksCut(q)).length})</button>
-    <button type="button" class="nt-btn nt-btn-danger" onclick="seCleanGenerated('all')">🗑️ Quitar todas las generadas (${s.questions.filter(q => q.fromNotesAt).length})</button>
-   </div>` : ''}
+   <div class="se-tools" style="margin:8px 0">
+    <button type="button" class="nt-btn cr-btn" onclick="crOpenQuestions()" title="Revisa repetidas y cortadas en todas las preguntas">🧹 Revisar repetidas/cortadas (${crQuestionScan(s).length})</button>
+    ${s.questions.some(seIsGenerated) ? `<button type="button" class="nt-btn nt-btn-danger" onclick="seCleanGenerated('all')">🗑️ Quitar todas las generadas (${s.questions.filter(seIsGenerated).length})</button>` : ''}
+    <button type="button" class="nt-btn ${seState.selMode ? 'nt-btn-primary' : ''}" onclick="seToggleSel()">${seState.selMode ? '✖ Salir de selección' : '☑️ Seleccionar varias'}</button>
+   </div>
+   ${seState.selMode ? seSelBarHtml() : ''}
    <div id="se-list" class="se-list"></div>
   </div>`;
  seRenderList();
 }
 
+let seShown = [];
 function seRenderList() {
  const box = document.getElementById('se-list');
  const s = seSubject();
@@ -239,13 +241,16 @@ function seRenderList() {
  list.sort((a, b) => (marks.has(b.id) ? 1 : 0) - (marks.has(a.id) ? 1 : 0));
  box.innerHTML = list.length ? list.map(q => `
   <div class="se-q ${marks.has(q.id) ? 'is-marked' : ''}">
+   ${seState.selMode ? `<input type="checkbox" class="se-sel-chk" ${(seState.sel || []).includes(q.id) ? 'checked' : ''} onchange="seTogglePick(${q.id}, this.checked)" aria-label="Seleccionar la pregunta ${q.id}">` : ''}
    <div class="se-q-txt"><span class="se-q-meta">Q#${q.id} · T${q.module} · ${seTypeLabel(q)}${marks.has(q.id) ? '<span class="se-mark-tag">🔧 Para editar</span>' : ''}</span>${escapeHtml(seStripNum(q.q).slice(0, 200))}</div>
-   <div class="se-q-btns">
+   <div class="se-q-btns" ${seState.selMode ? 'style="display:none"' : ''}>
     <button type="button" class="se-mini" onclick="seState.view='edit'; seState.qid=${q.id}; seState.err=''; seState.qSnapFor=null; seRender(); document.getElementById('se-body').scrollTop=0;">✏️ Editar</button>
     ${marks.has(q.id) ? `<button type="button" class="se-mini is-on" onclick="seSetMark('${safeAttrId(s.id)}', ${q.id}, false); seRender();" title="Quitar la marca «Para editar»" aria-label="Quitar la marca de la pregunta ${q.id}">✓ Hecha</button>` : ''}
     ${(s.custom || q._beAdded) ? `<button type="button" class="se-mini is-danger" onclick="seDeleteQuestion(${q.id})" title="Eliminar la pregunta" aria-label="Eliminar la pregunta ${q.id}">${ni('trash')}</button>` : (beIsEdited(s, q.id) ? `<button type="button" class="se-mini" onclick="beRestoreQuestion(${q.id})" title="Volver a la versión original de la pregunta" aria-label="Restaurar la pregunta ${q.id}">Original</button>` : '')}
    </div>
   </div>`).join('') : '<div class="se-empty">No hay preguntas con ese filtro.</div>';
+ seShown = list.map(q => q.id);
+ seUpdateSelBar();
 }
 
 function seRenderQuestion(body, s) {
@@ -899,7 +904,9 @@ function seResetQuestionProgress(sid, ids, removed) {
 }
 
 // Origen de una pregunta: banco original, importada con IA o generada desde «Mis apuntes»
-function seOrigin(q) { return q.fromNotesAt ? 'notes' : q.fromAiAt ? 'ai' : 'orig'; }
+// Generada desde apuntes: lleva la marca fromNotesAt o, si es antigua y no la tiene, el texto típico «En tus apuntes de…»
+function seIsGenerated(q) { return !!q && (!!q.fromNotesAt || (!q.fromAiAt && /^En tus apuntes de\b/.test(seStripNum(q.q).trim()))); }
+function seOrigin(q) { return seIsGenerated(q) ? 'notes' : q.fromAiAt ? 'ai' : 'orig'; }
 
 // Generadas desde apuntes que repiten otra pregunta (mismo enunciado) ya presente antes en el banco; se conserva la primera
 function seDuplicateGenerated(s) {
@@ -910,7 +917,7 @@ function seDuplicateGenerated(s) {
  const seen = new Set(), dups = [];
  (s.questions || []).forEach(q => {
   const k = key(q);
-  if (seen.has(k)) { if (q.fromNotesAt) dups.push(q); } else seen.add(k);
+  if (seen.has(k)) { if (seIsGenerated(q)) dups.push(q); } else seen.add(k);
  });
  return dups;
 }
@@ -919,7 +926,7 @@ function seDuplicateGenerated(s) {
 async function seCleanGenerated(mode) {
  const s = seSubject();
  if (!s) return;
- const gone = mode === 'dup' ? seDuplicateGenerated(s) : s.questions.filter(q => q.fromNotesAt && (mode === 'all' || sbQuestionLooksCut(q)));
+ const gone = mode === 'dup' ? seDuplicateGenerated(s) : s.questions.filter(q => seIsGenerated(q) && (mode === 'all' || sbQuestionLooksCut(q)));
  if (!gone.length) { showToast('No hay preguntas que quitar'); return; }
  if (gone.length >= s.questions.length) { showToast('⚠️ La asignatura tiene que conservar al menos una pregunta.', 5000); return; }
  const ok = await showConfirmDialog({ title: mode === 'all' ? `¿Quitar las ${gone.length} preguntas generadas desde apuntes?` : mode === 'dup' ? `¿Quitar ${gone.length} pregunta${gone.length === 1 ? '' : 's'} duplicada${gone.length === 1 ? '' : 's'}? Se conserva la primera de cada una.` : `¿Quitar ${gone.length} pregunta${gone.length === 1 ? '' : 's'} cortada${gone.length === 1 ? '' : 's'}?`,
@@ -959,3 +966,41 @@ async function seDeleteQuestion(qid) {
   return r;
  };
 })();
+
+// ---------- Selección múltiple para eliminar varias preguntas a la vez ----------
+function seSelBarHtml() {
+ return `<div class="se-selbar" id="se-selbar"></div>`;
+}
+function seUpdateSelBar() {
+ const bar = document.getElementById('se-selbar');
+ if (!bar) return;
+ const n = (seState.sel || []).length;
+ bar.innerHTML = `<button type="button" class="nt-btn" onclick="seSelAll(true)">Marcar las ${seShown.length} que se ven</button>
+  <button type="button" class="nt-btn" onclick="seSelAll(false)">Desmarcar</button>
+  <button type="button" class="nt-btn nt-btn-danger" ${n ? '' : 'disabled'} onclick="seDeleteSelected()">🗑️ Eliminar ${n} seleccionada${n === 1 ? '' : 's'}</button>`;
+}
+function seToggleSel() { seState.selMode = !seState.selMode; seState.sel = []; seRender(); }
+function seTogglePick(id, on) {
+ const set = new Set(seState.sel || []);
+ on ? set.add(id) : set.delete(id);
+ seState.sel = [...set]; seUpdateSelBar();
+}
+function seSelAll(on) { seState.sel = on ? seShown.slice() : []; seRenderList(); }
+async function seDeleteSelected() {
+ const s = seSubject();
+ const ids = (seState.sel || []).filter(id => s.questions.some(q => q.id === id));
+ if (!s || !ids.length) return;
+ if (ids.length >= s.questions.length) { showToast('⚠️ La asignatura tiene que conservar al menos una pregunta.', 5000); return; }
+ const nOrig = s.questions.filter(q => ids.includes(q.id) && seOrigin(q) === 'orig').length;
+ const ok = await showConfirmDialog({ title: `¿Eliminar ${ids.length} pregunta${ids.length === 1 ? '' : 's'}?`,
+  message: `Se quitan de la asignatura junto con su progreso, notas y marcas.${nOrig ? ` Incluye ${nOrig} del banco original.` : ''} No se puede deshacer.`, confirmText: 'Eliminar' });
+ if (!ok) return;
+ const set = new Set(ids);
+ s.questions = s.questions.filter(q => !set.has(q.id));
+ seResetQuestionProgress(s.id, ids, true);
+ if (!sePersist(s)) return;
+ ids.forEach(id => seSetMark(s.id, id, false));
+ seState.sel = []; seState.selMode = false;
+ seRender();
+ showToast(`🗑️ ${ids.length} pregunta${ids.length === 1 ? '' : 's'} eliminada${ids.length === 1 ? '' : 's'}`);
+}
