@@ -1838,11 +1838,9 @@ html.dark #question-container > div:first-child{background:var(--pN-950) !import
 html.dark #tour-card{background-color:var(--pN-800, #1e293b)}
 html:not(.dark) #tour-card{background-color:#fff}
 
-<<<<<<< ours
 /* Arreglos UX v1.25: botones táctiles ≥32 px y pie fijo en Ajustes de sesión */
 .tap-min{min-height:32px;display:inline-flex;align-items:center;justify-content:center}
 .setup-footer-sticky{position:sticky;bottom:-1.5rem;margin-bottom:-1.5rem;padding-bottom:1.5rem;margin-top:.5rem;background:inherit;z-index:2}
-=======
 /* Gestionar temas (Mis apuntes) */
 .nt-btn-sm { padding: 5px 9px; font-size: .75rem; }
 .nt-topic-act .nt-btn-sm { min-width: 36px; min-height: 36px; padding: 0; justify-content: center; }
@@ -1855,4 +1853,3 @@ html:not(.dark) #tour-card{background-color:#fff}
 .nt-topic-act .nt-topic-meta { margin-right: auto; }
 .nt-topic-input { flex: 1 1 140px; min-width: 0; padding: 8px 10px; border-radius: 12px; font-size: .85rem; background: rgba(var(--pN-500r, 100, 116, 139),.1); border: 1px solid rgba(var(--pN-500r, 100, 116, 139),.3); color: inherit; }
 .nt-topic-meta { font-size: .7rem; opacity: .7; white-space: nowrap; }
->>>>>>> theirs
