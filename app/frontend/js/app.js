@@ -105,7 +105,7 @@ function renderAppHome() {
        : (m.unseen > 0 ? `<span class="home-plan-pill">${m.unseen} sin ver</span>` : `<span class="home-plan-pill">por consolidar ×${PLAN_AUTO_HITS}</span>`));
      return `<button type="button" class="home-plan-item" onclick="rvPracticeModule(${escapeHtml(JSON.stringify(m.module))})">
       <span class="home-plan-main"><span class="home-plan-tag">${reviewModuleTag(m.module)}</span><span class="home-plan-name">${escapeHtml(m.name)}</span></span>
-      <span class="home-plan-meta">${pctChip}${extraChip}<span class="home-plan-go" aria-hidden="true">${ni('arrowR')}</span></span>
+      <span class="home-plan-meta">${pctChip}${extraChip}${typeof smDoubtPill === 'function' ? smDoubtPill(m) : ''}<span class="home-plan-go" aria-hidden="true">${ni('arrowR')}</span></span>
      </button>`;
     }).join('')}</div>
     <div class="home-plan-actions">${rvDailyState().met ? `<button type="button" class="home-btn" onclick="appHomeGo('plan')">➕ Hacer bloque extra de hoy</button>` : `<button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('plan')">${ni('play')} Empezar el plan</button>`}</div>${statusNote}<p class="home-plan-note" style="margin:6px 0 0;font-size:.8rem;line-height:1.4;opacity:.75">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>`
@@ -176,7 +176,9 @@ function renderAppHome() {
    ${tile('cheats', 'book', 'Chuletas', 'Siglas, conceptos, fórmulas', 'is-compact')}
    ${tile('glossary', 'list', 'Glosario', (() => { const n = typeof glCount === 'function' ? glCount() : 0; return n ? `${n} términos y siglas` : 'Términos y siglas'; })(), 'is-compact')}
    ${tile('questions', 'grid', 'Todas las preguntas', 'Ir a la sesión actual', 'is-compact')}
+   ${tile('studyMode', 'book', 'Modo estudio', (() => { const d = typeof smGetDoubtsSummary === 'function' ? smGetDoubtsSummary(cfg.id) : null; if (d && d.total) return `${d.total} punto${d.total > 1 ? 's' : ''} o concepto${d.total > 1 ? 's' : ''} con dudas`; const n = typeof notesCountForCurrent === 'function' ? notesCountForCurrent() : null; return n ? `${n} apunte${n > 1 ? 's' : ''} para estudiar por temas` : 'Estudia tus apuntes punto por punto'; })(), 'is-compact')}
    ${tile('notes', 'books', 'Mis apuntes', (() => { const n = typeof notesCountForCurrent === 'function' ? notesCountForCurrent() : null; return n ? `${n} apunte${n > 1 ? 's' : ''} de ${escapeHtml(cfg.shortName)}, por tema` : 'Añade .docx o .pdf y se ordenan por temas'; })(), 'is-compact')}
+   ${tile('search', 'search', 'Búsqueda global', 'Preguntas, chuletas, glosario y apuntes', 'is-compact')}
   </div>
   <div class="home-foot-actions">
    <button type="button" class="home-foot-btn" onclick="appHomeGo('settings')">${ni('gear')} ${IS_ANDROID_APP ? 'Ajustes de la app' : 'Ajustes'}</button>
@@ -194,6 +196,7 @@ function apkHandleBack() {
  if (typeof isSubjectEditorOpen === 'function' && isSubjectEditorOpen()) { seBack(); return true; }
  if (typeof isGlobalSearchOpen === 'function' && isGlobalSearchOpen()) { closeGlobalSearch(); return true; }
  if (typeof isGlossaryOpen === 'function' && isGlossaryOpen()) { closeGlossary(); return true; }
+ if (typeof isStudyModeOpen === 'function' && isStudyModeOpen()) { closeStudyMode(); return true; }
  const notesM = document.getElementById('notes-modal');
  if (notesM && !notesM.classList.contains('hidden')) {
   if (notesSelectedId && window.matchMedia('(max-width: 760px)').matches) { notesBackToList(); return true; }

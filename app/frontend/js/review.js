@@ -50,7 +50,8 @@ function computeModuleReviewRaw() {
   } else { r.unseen++; r.unseenIds.push(q.id); }
   if (sp.trapQuestions && sp.trapQuestions[q.id]) { r.traps++; r.trapIds.push(q.id); }
  });
- return Object.values(map).map(r => ({ ...r, pct: r.evaluated > 0 ? Math.round((r.points / r.evaluated) * 1000) / 10 : null }));
+ const dsum = typeof smGetDoubtsSummary === 'function' ? smGetDoubtsSummary(cfg.id) : null; // dudas de Modo estudio por tema
+ return Object.values(map).map(r => ({ ...r, doubts: dsum ? (dsum.byModule[r.module] || 0) : 0, pct: r.evaluated > 0 ? Math.round((r.points / r.evaluated) * 1000) / 10 : null }));
 }
 
 function reviewModuleTag(m) {
@@ -190,7 +191,7 @@ function computeTodayPlanAll(mods, goal) {
   const canAdvance = fOpen > 0 || unseenN > 0 || pend > 0;
   const nearClose = !(st && !st.off) && canAdvance && missing > 0 && missing <= 3;
   const closeBonus = nearClose ? (4 - missing) * 1.5 * urg : 0;
-  const score = fOpen * 3 + tOpen * 2 + weak + spacing + Math.min(3, unseenN * 0.5) * (daysLeft !== null && daysLeft <= 7 ? urg : 1) + Math.min(2, pend * 0.3) + Math.min(2, rev * 0.3) + (inWeek ? PLAN_WEEK_BONUS : 0) + closeBonus;
+  const score = fOpen * 3 + tOpen * 2 + weak + spacing + Math.min(3, unseenN * 0.5) * (daysLeft !== null && daysLeft <= 7 ? urg : 1) + Math.min(2, pend * 0.3) + Math.min(2, rev * 0.3) + (inWeek ? PLAN_WEEK_BONUS : 0) + closeBonus + Math.min(3, (m.doubts || 0) * 0.5);
   const reasons = [];
   if (inWeek) reasons.push('toca esta semana');
   if (nearClose) reasons.push(missing === 1 ? 'te falta 1 pregunta para darlo por estudiado' : `te faltan ${missing} preguntas para darlo por estudiado`);
@@ -198,6 +199,7 @@ function computeTodayPlanAll(mods, goal) {
   if (m.pct !== null && m.pct < goal) reasons.push(`${formatPctEs(m.pct)} de acierto (último intento)`);
   if (tOpen) reasons.push(`${tOpen} trampa(s)`);
   if (m.lastTs && days >= 3) reasons.push(`sin repasar desde hace ${Math.floor(days)} días`);
+  if (m.doubts) reasons.push(`${m.doubts} duda${m.doubts === 1 ? '' : 's'} en apuntes`);
   if (unseenN) reasons.push(`${unseenN} sin ver`);
   if (pend) reasons.push(`${pend} por consolidar hoy`);
   if (rev) reasons.push(`${rev} consolidada${rev === 1 ? '' : 's'} que repasar antes del examen`);
@@ -391,7 +393,7 @@ function renderReviewPanel() {
     <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate"><span class="font-mono text-cyan-600 dark:text-cyan-400">${reviewModuleTag(m.module)}</span> ${escapeHtml(m.name)}</span>
    </div>
    <div class="flex items-center gap-2 shrink-0">
-    <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${formatPctEs(m.pct)} · ✕ ${m.fails}${m.unseen ? ` · 🆕 ${m.unseen}` : ''}</span>
+    ${typeof smDoubtPill === 'function' ? smDoubtPill(m) : ''}<span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${formatPctEs(m.pct)} · ✕ ${m.fails}${m.unseen ? ` · 🆕 ${m.unseen}` : ''}</span>
     <button type="button" onclick="rvPracticeModule(${m.module})" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold transition">Practicar</button>
    </div>
   </div>`;

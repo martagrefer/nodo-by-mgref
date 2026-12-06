@@ -10,13 +10,24 @@
 6. **Releases y versiones (NO publicar):**
    - NUNCA publiques una Release en GitHub (`gh release create`) ni crees etiquetas (`git tag`) directamente.
    - Solo cuando te pida preparar una versión nueva: actualiza `versionName` y `versionCode` (+1) en `app/build.gradle` (y en la web si aplica), fusiónalo en `main` y devuélveme únicamente la URL directa prerrellenada en GitHub con el título y las notas de los últimos PRs fusionados codificadas en `body`, para que yo pulse «Publish release» a mano:
-     `https://github.com/martagrefer/nodo-by-mgref/releases/new?tag=vX.YY&target=main&title=vX.YY&body=...`
+     `https://github.com/martagrefer/nodo-by-mgref/releases/new?tag=vX.Y.Z&target=main&title=vX.Y.Z&body=...`
    - Redacta siempre el texto de `body` en español claro para estudiantes (lista corta con guiones `- `, sin jerga técnica ni bloques `What's Changed` en inglés).
+   - **Regla de versionado:** No subas la versión de la app en cada PR individual; hazlo únicamente cuando te pida preparar una nueva versión o release. Al subir versión en `app/build.gradle`, incrementa por defecto el tercer dígito de `versionName` (ej. de 1.27 a 1.27.1, o de 1.27.1 a 1.27.2) y suma +1 a `versionCode`. Reserva el segundo dígito (ej. 1.28) solo cuando te indique explícitamente que es una actualización grande.
+   - Indica siempre en el resumen de la PR el tag exacto de GitHub (ej. `v1.27.1`) que debo usar al publicar la Release.
 7. **Sin pruebas extra no pedidas:**
    - No ejecutes simulaciones en `/tmp`, ni compilaciones APK, ni comandos ADB salvo que te lo pida explícitamente.
 8. **Firma de APK para instalación local (ADB):**
    - La app instalada en la tablet está firmada con el keystore de producción (nunca instales `assembleDebug`, porque dará `INSTALL_FAILED_UPDATE_INCOMPATIBLE`).
    - Si te pido compilar o instalar un APK por ADB, localiza primero el archivo `.jks` y `keystore.properties` dentro de `C:\Users\Usuario\.simulador-apk-tools` (excluidos en `.gitignore`), asegúrate de que están en la raíz del proyecto sin trackear en Git, compila `assembleRelease` firmado e instálalo con `adb install -r`.
+
+## Herramientas locales (Windows, no están en Git)
+Todo vive en `C:\Users\Usuario\.simulador-apk-tools` y ya está en el PATH de usuario:
+- JDK 17: `jdk\jdk-17.0.21.1+2` (`JAVA_HOME`)
+- Gradle 8.7: `gradle\gradle-8.7\bin` (también hay `gradlew.bat` en la raíz del repo)
+- Android SDK: `sdk` (`ANDROID_HOME`); `sdk\platform-tools` (adb) y `sdk\build-tools\34.0.0\apksigner.bat`
+- `GRADLE_USER_HOME` = `C:\Users\Usuario\.simulador-apk-tools\gradle-home` (sin esta variable no resuelve los plugins de Android)
+- Firma: `keystore\simulador-asir-release.jks` y `keystore.properties` en la raíz (ignorados por Git); copia de seguridad del `.jks` en `C:\Users\Usuario\Documents\backup keystore asir apk`
+- Huella SHA-256 esperada del certificado: `96055f3b448fce2035cbde8a86c4b3ef4973b1ad0b56bf14fddafb26cfd54973` (comprobar con `apksigner verify --print-certs`)
 
 ## Mapa de arquitectura
 

@@ -13,7 +13,7 @@
 // ============================================================================
 const PROGRESS_SCHEMA = 'nodo-progress';
 const PROGRESS_SCHEMA_VERSION = 1;
-const PROGRESS_FIELDS = ['questionStats', 'trapQuestions', 'attemptsHistory', 'planner', 'goal'];
+const PROGRESS_FIELDS = ['questionStats', 'trapQuestions', 'attemptsHistory', 'planner', 'goal', 'studyMode'];
 const PROGRESS_PENDING_MAX = 40;
 
 function progressIsObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
@@ -37,6 +37,7 @@ function progressBackupSubjHasData(s) {
  if (progressSubjHasActivity(s)) return true;
  const pl = s.planner;
  if (progressIsObj(pl) && (pl.examDate || (progressIsObj(pl.studied) && Object.keys(pl.studied).length))) return true;
+ if (progressIsObj(s.studyMode) && (Object.keys(s.studyMode.points || {}).length || Object.keys(s.studyMode.concepts || {}).length)) return true;
  const ss = s.sessions;
  return progressIsObj(ss) && progressIsObj(ss.answers) && Object.keys(ss.answers).length > 0;
 }
@@ -213,6 +214,8 @@ function applySubjectProgress(acc, sid, data) {
  else if (data.planner !== undefined) delete next.planner;
  // Nota objetivo de la asignatura: si la copia no la trae se conserva la actual
  if (data.goal != null && r.subject.goal != null) next.goal = r.subject.goal;
+ // Modo estudio: si la copia no lo trae se conserva el actual
+ if (data.studyMode !== undefined && r.subject.studyMode) next.studyMode = r.subject.studyMode;
  delete next.sessions;
  acc.subjects[sid] = next;
  if (data.sessions) acc.sessions[sid] = r.session;
