@@ -1,0 +1,2715 @@
+{
+ "id": "aso",
+ "shortName": "Administración de Sistemas Operativos",
+ "fullName": "Administración de Sistemas Operativos",
+ "icon": "🖥️",
+ "hasStudiedScopeToggle": false,
+ "defaultMaxModule": 11,
+ "maxAllModule": 11,
+ "moduleNames": {
+  "1": "Tema 1: CPD, Hardware de Servidores y RAID/NAS/SAN",
+  "2": "Tema 2: Arquitectura de SO (Windows NT, Unix y GNU/Linux)",
+  "3": "Tema 3: Redes en Windows Server y Estructura de Active Directory",
+  "4": "Tema 4: Instalación de Windows Server y Promoción/Degradación de DC",
+  "5": "Tema 5: OUs, Nombres Distintivos LDAP, Cuentas, Grupos y AGDLP",
+  "6": "Tema 6: Delegación de Control, Clientes, DC Adicional y Árboles",
+  "7": "Tema 7: Maestros de Operaciones (FSMO) y Catálogo Global",
+  "8": "Tema 8: Servicio DHCP, Proceso DORA, Failover y Copias de Seguridad",
+  "9": "Tema 9: Políticas de Grupo (GPO), Herencia, Filtrado y Auditoría",
+  "10": "Tema 10: Perfiles de Usuario (Locales, Móviles, Obligatorios y Temporales)",
+  "11": "Tema 11: Servidor DNS, Registros RR, Zonas, Caché y Delegación"
+ },
+ "questions": [
+  {
+   "id": 1,
+   "module": 1,
+   "topic": "1.1 CPD y Climatización",
+   "type": "single",
+   "q": "1. En el diseño y climatización de un Centro de Procesamiento de Datos (CPD), ¿qué rango de temperatura debe mantenerse y cómo se organiza la circulación del aire?",
+   "opts": [
+    "Entre 21 °C y 23 °C, organizando los armarios en pasillos fríos (entrada frontal de aire frío) y pasillos calientes (expulsión trasera).",
+    "Entre 25 °C y 28 °C, manteniendo todos los racks orientados en la misma dirección para crear un flujo laminar único.",
+    "Entre 18 °C y 20 °C, usando ventiladores domésticos de 14 cm a bajas revoluciones para evitar turbulencias.",
+    "Entre 15 °C y 17 °C, introduciendo aire frío por la parte trasera de los racks y extrayéndolo por el frontal."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 1 (CPD): La temperatura óptima en un CPD debe mantenerse entre 21 °C y 23 °C. Los racks se disponen formando pasillos fríos y pasillos calientes, entrando el aire frío por el frontal y saliendo caliente por la parte trasera.",
+   "hint": "Apuntes ASO T1 (El CPD - Ventilación): Temperatura entre 21 y 23 grados centígrados; el aire frío entra por el frontal (pasillo frío) y sale caliente por detrás (pasillo caliente)."
+  },
+  {
+   "id": 2,
+   "module": 1,
+   "topic": "1.1 CPD y Seguridad Física",
+   "type": "single",
+   "q": "2. ¿Qué tipo de agente emplea el sistema de extinción antiincendios de un CPD para proteger el equipamiento informático?",
+   "opts": [
+    "Gases con agentes de extinción que secuestran el oxígeno del ambiente.",
+    "Espuma ignífuga conductora de baja densidad.",
+    "Polvo químico seco ABC por su rápida capacidad de enfriamiento.",
+    "Agua pulverizada mediante rociadores automáticos de techo."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 1 (CPD): No se emplea ni agua ni polvo porque dañarían irreversiblemente los equipos electrónicos; se utilizan gases que secuestran el oxígeno.",
+   "hint": "Apuntes ASO T1 (Sistema antiincendios): Nunca agua ni polvo; se usan gases con agentes de extinción que secuestran el oxígeno."
+  },
+  {
+   "id": 3,
+   "module": 1,
+   "topic": "1.2 Armarios Rack y Medidas",
+   "type": "multi",
+   "select": 2,
+   "q": "3. Respecto a las medidas estandarizadas de los armarios Rack en un CPD, ¿cuáles dos afirmaciones son correctas? (Elige dos.)",
+   "opts": [
+    "La altura habitual estándar de un armario rack completo es de 24U.",
+    "El estándar europeo ETSI es más estrecho (17 pulgadas) que el estándar americano.",
+    "Una unidad de rack 'U' mide 19 pulgadas de alto por 42 mm de ancho.",
+    "Una unidad de altura 'U' equivale exactamente a 44,45 mm (1,75 pulgadas).",
+    "El estándar europeo ETSI define un ancho de rack de 21 pulgadas, frente a las 19 pulgadas del estándar más extendido."
+   ],
+   "ans": [
+    3,
+    4
+   ],
+   "exp": "Tema 1 (Armarios Rack): 1U = 44,45 mm, la altura habitual de un armario completo es 42U, el ancho estándar más extendido es 19\" y el estándar europeo ETSI mide 21\" de ancho.",
+   "hint": "Chuleta ASO T1: 1U = 44,45 mm | Armario habitual = 42U | Estándar mundial = 19\" | Estándar europeo ETSI = 21\"."
+  },
+  {
+   "id": 4,
+   "module": 1,
+   "topic": "1.3 Formatos de Servidor",
+   "type": "match",
+   "q": "4. Empareja cada formato físico de servidor con su característica principal.",
+   "choices": [
+    "Servidor Torre",
+    "Servidor Rack",
+    "Servidor Blade"
+   ],
+   "pairs": [
+    {
+     "prompt": "Formato tradicional de sobremesa; no encaja en raíles de CPD pero sirve en pequeñas empresas sin armarios.",
+     "ans": "Servidor Torre"
+    },
+    {
+     "prompt": "Formato más utilizado en CPDs; se atornilla en raíles estandarizados y su altura se mide en 1U, 2U o 4U.",
+     "ans": "Servidor Rack"
+    },
+    {
+     "prompt": "Contiene solo CPU, RAM y buses; se inserta en una carcasa compartida que le da energía y red para ahorrar espacio y consumo.",
+     "ans": "Servidor Blade"
+    }
+   ],
+   "exp": "Tema 1 (Formatos físicos): Torre (sobremesa/PYME), Rack (más usado en CPD, medido en U) y Blade (alta densidad en chasis compartido).",
+   "hint": "Apuntes ASO T1: Torre = sobremesa sin raíles; Rack = más usado en CPD (1U, 2U, 4U); Blade = solo CPU+RAM+buses dentro de una carcasa común."
+  },
+  {
+   "id": 5,
+   "module": 1,
+   "topic": "1.3 Redundancia Eléctrica",
+   "type": "single",
+   "q": "5. ¿Cuál es la mejor estrategia para conseguir máxima redundancia eléctrica a nivel de hardware en un servidor de CPD?",
+   "opts": [
+    "Equipar el servidor con dos fuentes de alimentación redundantes conectadas a dos líneas eléctricas independientes.",
+    "Conectar ambas fuentes redundantes del servidor a la misma regleta conectada a un único SAI.",
+    "Usar una única fuente de alimentación de doble voltaje conectada a un generador diésel.",
+    "Configurar los ventiladores del servidor en modo ahorro energético para evitar picos de tensión."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 1 (Alimentación): La mejor redundancia se logra equipando al servidor con fuentes de alimentación redundantes conectadas cada una a una línea eléctrica independiente (idealmente de dos proveedores o circuitos distintos).",
+   "hint": "Apuntes ASO T1: Tener dos fuentes redundantes sirve de poco si van al mismo enchufe; lo óptimo es conectar cada fuente a una línea eléctrica independiente."
+  },
+  {
+   "id": 6,
+   "module": 1,
+   "topic": "1.4 Almacenamiento RAID",
+   "type": "single",
+   "q": "6. Dispones de 4 discos duros físicos de 1 TB cada uno y configuras un volumen RAID 5. ¿Cuál será la capacidad útil total del volumen y cuántos discos pueden averiarse sin perder información?",
+   "opts": [
+    "3 TB útiles y tolera el fallo de un único disco.",
+    "4 TB útiles y tolera el fallo de un único disco.",
+    "2 TB útiles y tolera el fallo de un único disco.",
+    "3 TB útiles y tolera el fallo simultáneo de hasta 2 discos."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 1 (RAID 5): El tamaño útil de RAID 5 es (N - 1) × tamaño de disco = (4 - 1) × 1 TB = 3 TB (1 TB se destina a paridad distribuida) y tolera el fallo de 1 solo disco.",
+   "hint": "Fórmula RAID 5: Capacidad = (N - 1) × disco. Mínimo 3 discos, tolera 1 disco averiado. ¡Ojo! Durante el rebuild otro fallo rompe el array."
+  },
+  {
+   "id": 7,
+   "module": 1,
+   "topic": "1.4 Almacenamiento RAID",
+   "type": "single",
+   "q": "7. Si montas un RAID 0 con un disco de 500 GB y otro disco de 1 TB, ¿qué tamaño total tendrá el volumen resultante y qué ocurre con el espacio sobrante?",
+   "opts": [
+    "1 TB en total (500 GB de cada disco), desperdiciando los 500 GB restantes del disco de 1 TB.",
+    "1,5 TB en total, sumando ambas capacidades sin desperdiciar espacio.",
+    "500 GB en total, ya que funciona en modo espejo.",
+    "2 TB en total gracias a la compresión por hardware de la controladora."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 1 (RAID 0): Si se usan discos de distinto tamaño en RAID 0 o RAID 1, el disco más pequeño condiciona el tamaño por disco. Con 500 GB + 1 TB se crea un volumen de 1 TB (500 GB + 500 GB) desperdiciando 500 GB.",
+   "hint": "Trampa clásica de RAID 0/1: Cuando los discos son de distinto tamaño, el más pequeño limita la aportación de cada disco (500 GB × 2 = 1 TB)."
+  },
+  {
+   "id": 8,
+   "module": 1,
+   "topic": "1.4 RAID 01 vs RAID 10",
+   "type": "single",
+   "q": "8. ¿Cuál es la diferencia fundamental en tolerancia a fallos entre RAID 01 y RAID 10 usando 4 discos?",
+   "opts": [
+    "Ambos toleran el fallo de hasta 3 discos simultáneamente.",
+    "RAID 10 ofrece el 75% de capacidad útil, mientras que RAID 01 ofrece el 50%.",
+    "RAID 01 (espejo de divisiones) solo tolera el fallo de 1 disco, mientras que RAID 10 (división de espejos) tolera que falle 1 disco en cada espejo RAID 1.",
+    "RAID 01 requiere 3 discos y tolera 2 fallos, mientras que RAID 10 requiere 4 discos y no tolera fallos."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 1 (RAID Anidados): Ambos necesitan un mínimo de 4 discos y ofrecen N/2 de capacidad, pero RAID 01 solo tolera 1 disco averiado (porque rompe todo un bloque RAID 0), mientras que RAID 10 tolera el fallo de todos los discos menos uno dentro de cada división RAID 1.",
+   "hint": "Apuntes ASO T1: RAID 01 = espejo de RAID 0 (solo aguanta 1 fallo). RAID 10 = RAID 0 sobre espejos RAID 1 (aguanta 1 fallo por cada espejo)."
+  },
+  {
+   "id": 9,
+   "module": 1,
+   "topic": "1.4 Hot Spare, NAS y SAN",
+   "type": "match",
+   "q": "9. Relaciona cada concepto de almacenamiento empresarial con su definición correcta.",
+   "choices": [
+    "NAS",
+    "JBOD",
+    "SAN",
+    "Hot Spare"
+   ],
+   "pairs": [
+    {
+     "prompt": "Unión de varios discos en una unidad lógica sumando capacidades sin mejorar velocidad ni redundancia (volumen distribuido).",
+     "ans": "JBOD"
+    },
+    {
+     "prompt": "Disco de reserva conectado en el array que permanece inactivo hasta que se detecta la avería de otro disco para reconstruirlo automáticamente.",
+     "ans": "Hot Spare"
+    },
+    {
+     "prompt": "Almacenamiento conectado a la red TCP/IP que comparte archivos mediante protocolos como NFS, CIFS o FTP (ej. Synology, QNAP, OpenMediaVault).",
+     "ans": "NAS"
+    },
+    {
+     "prompt": "Red de área de almacenamiento dedicada de alta velocidad para acceso a bloques de almacenamiento.",
+     "ans": "SAN"
+    }
+   ],
+   "exp": "Tema 1 (Almacenamiento): JBOD suma discos sin redundancia; Hot Spare es el disco de reemplazo automático en caliente; NAS comparte ficheros por LAN (CIFS/NFS); SAN es una red dedicada de almacenamiento.",
+   "hint": "Apuntes ASO T1: JBOD = Just a Bunch Of Drives (volumen distribuido en Windows). Hot Spare = disco de reserva en espera. NAS = almacenamiento en red por ficheros."
+  },
+  {
+   "id": 10,
+   "module": 1,
+   "topic": "1.5 RAID por Software en Windows",
+   "type": "single",
+   "q": "10. En la herramienta 'Espacios de almacenamiento' (Storage Spaces) de Windows 10, ¿qué tipo de resiliencia equivale a un RAID 5 (requiriendo 3 o más discos)?",
+   "opts": [
+    "Simple.",
+    "Two-way mirror.",
+    "Three-way mirror (o paridad con 3+ discos).",
+    "Volumen seccionado básico."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 1 (Práctica Storage Spaces): Según el manual, 'Simple' equivale a JBOD, 'Two-way mirror' equivale a RAID 1 y 'Three-way mirror' (con 3 o más discos) se corresponde en el esquema del temario con RAID 5.",
+   "hint": "Apuntes ASO T1 (Storage Spaces): Simple = JBOD | Two-way mirror = RAID 1 | Three-way mirror (3+ discos) = equivalente a RAID 5 en los apuntes."
+  },
+  {
+   "id": 11,
+   "module": 1,
+   "topic": "1.5 RAID 5 en Windows Server",
+   "type": "single",
+   "q": "11. Al crear un volumen RAID 5 por software en 'Administración de discos' de Windows Server, ¿qué requisito previo deben cumplir los 3 discos físicos?",
+   "opts": [
+    "Solo pueden crearse sobre discos básicos con tabla MBR sin convertirlos.",
+    "Deben formatearse previamente en FAT32 como particiones activas.",
+    "Deben ser inicializados y convertidos de discos Básicos a discos Dinámicos.",
+    "Deben pertenecer a un grupo de trabajo diferente al controlador de dominio."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 1 (Práctica RAID 5): Para crear volúmenes reflejados (RAID 1), seccionados (RAID 0) o RAID-5 en Administración de discos de Windows, primero hay que inicializarlos y convertirlos a discos Dinámicos.",
+   "hint": "Práctica RAID 5: Discos Básicos solo permiten particiones simples; los volúmenes RAID por software en Administración de discos exigen convertir a Discos Dinámicos."
+  },
+  {
+   "id": 12,
+   "module": 2,
+   "topic": "2.1 Arquitectura Windows NT",
+   "type": "single",
+   "q": "12. En la arquitectura modular de Windows NT, ¿qué función cumple la HAL (Hardware Abstraction Layer)?",
+   "opts": [
+    "Ejecuta las aplicaciones de usuario en modo sin privilegios para evitar pantallazos azules.",
+    "Es el intérprete de comandos compatible con scripts bash de Linux.",
+    "Gestiona exclusivamente las contraseñas de Active Directory en la base de datos NTDS.",
+    "Actúa como interfaz entre el software y el hardware físico, ocultando detalles de cachés, buses e interrupciones para que el SO sea independiente del hardware."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 2 (Windows NT): La HAL abstrae las particularidades del hardware (buses de E/S, cachés, interrupciones) ofreciendo una plataforma uniforme al núcleo y al resto del SO.",
+   "hint": "Apuntes ASO T1 (Windows NT): HAL = Capa de Abstracción de Hardware; permite portabilidad e independencia respecto al hardware subyacente."
+  },
+  {
+   "id": 13,
+   "module": 2,
+   "topic": "2.1 Capas de Windows NT",
+   "type": "multi",
+   "select": 2,
+   "q": "13. ¿Cuáles son las dos capas principales de privilegio en las que se divide el funcionamiento interno de Windows NT? (Elige dos.)",
+   "opts": [
+    "Capa de Red BIOS (acceso directo a tarjetas de red desde aplicaciones).",
+    "Capa de Kernel (modo privilegiado sin restricciones de acceso a los recursos).",
+    "Capa de Usuario (código limitado que evita manipular erróneamente secciones críticas del sistema).",
+    "Capa POSIX Exclusiva (solo para aplicaciones Unix)."
+   ],
+   "ans": [
+    1,
+    2
+   ],
+   "exp": "Tema 2 (Windows NT): Windows NT separa el Modo Kernel (privilegiado, acceso total) del Modo Usuario (acceso limitado para proteger las zonas críticas del sistema).",
+   "hint": "Apuntes ASO T1: Windows NT divide su ejecución en Capa de Kernel (sin restricciones) y Capa de Usuario (código limitado)."
+  },
+  {
+   "id": 14,
+   "module": 2,
+   "topic": "2.1 Estándar POSIX",
+   "type": "single",
+   "q": "14. ¿Qué es el estándar POSIX y por qué se incorporó en el diseño de Windows NT?",
+   "opts": [
+    "Un algoritmo de cifrado simétrico obligatorio en los controladores de dominio.",
+    "El sistema de archivos transaccional que sustituyó a NTFS en Windows 95.",
+    "Una norma de la IEEE que define una interfaz estándar de SO y entorno (incluida shell) basada en UNIX para facilitar la portabilidad de aplicaciones y cumplir contratos gubernamentales.",
+    "Un protocolo propietario de Microsoft para compartir impresoras en redes NetBIOS."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 2 (Windows NT): POSIX (Portable Operating System Interface, con la X de UNIX) es un estándar IEEE exigido por agencias gubernamentales de EE. UU. para garantizar portabilidad a nivel de código fuente.",
+   "hint": "Apuntes ASO T1: POSIX = Portable Operating System Interface (la X viene de UNIX), escrito por la IEEE."
+  },
+  {
+   "id": 15,
+   "module": 2,
+   "topic": "2.2 Historia y Estructura de Unix",
+   "type": "single",
+   "q": "15. ¿En qué año y en qué lenguaje reescribieron Dennis Ritchie y Ken Thompson el sistema operativo Unix para hacerlo fácilmente portable a distintas arquitecturas?",
+   "opts": [
+    "En 1969, en lenguaje ensamblador para la PDP-7.",
+    "En 1991, en C++ dentro de la Universidad de Helsinki.",
+    "En 1985, en Pascal bajo licencia GPL.",
+    "En 1973, en el lenguaje de programación C."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 2 (Unix): En 1969 lo iniciaron en ensamblador para una PDP-7, pero en 1973 Ritchie y Thompson reescribieron Unix en lenguaje C, otorgándole su célebre portabilidad.",
+   "hint": "Trampa de fechas Unix: 1969 = ensamblador en PDP-7; 1973 = reescritura en lenguaje C (portabilidad)."
+  },
+  {
+   "id": 16,
+   "module": 2,
+   "topic": "2.2 Llamadas al Sistema (System Calls)",
+   "type": "single",
+   "q": "16. En Unix/Linux, ¿qué ocurre cuando un programa en modo usuario necesita realizar una operación privilegiada, como una operación de E/S en disco?",
+   "opts": [
+    "El sistema reinicia el proceso en segundo plano como demonio root.",
+    "La Shell ejecuta directamente las instrucciones de hardware en modo usuario.",
+    "Realiza una llamada al sistema (system call) que conmuta la CPU de modo usuario a modo kernel (supervisor) y transfiere el control al núcleo.",
+    "El programa accede directamente al controlador de disco saltándose el kernel para ganar velocidad."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 2 (Estructura de Unix): El kernel nunca trabaja directamente para el usuario; las aplicaciones solicitan servicios mediante system calls que conmutan de modo usuario a modo núcleo/supervisor.",
+   "hint": "Apuntes ASO T1: Las system calls conmutan la máquina de modo usuario a modo kernel (supervisor), único modo donde se permiten instrucciones de E/S."
+  },
+  {
+   "id": 17,
+   "module": 2,
+   "topic": "2.3 GNU/Linux y Licencia GPL",
+   "type": "multi",
+   "select": 2,
+   "q": "17. Según la filosofía de Richard Stallman, el Proyecto GNU y la licencia GPL, ¿cuáles dos afirmaciones son verdaderas? (Elige dos.)",
+   "opts": [
+    "Si creas y distribuyes un software derivado utilizando código bajo licencia GPL, ese nuevo software también debe licenciarse bajo GPL.",
+    "Linux cumple al 100% la especificación comercial registrada por The Open Group, por lo que es marca UNIX® oficial.",
+    "La licencia GPL prohíbe cobrar cualquier dinero por transferir una copia, dar soporte o formación.",
+    "La licencia GPL ofrece garantía legal total por daños causados por el software.",
+    "'Free Software' significa software libre (libertad 0 a 3: ejecutar, estudiar/adaptar, redistribuir y mejorar), no necesariamente gratuito económicamente."
+   ],
+   "ans": [
+    0,
+    4
+   ],
+   "exp": "Tema 2 (GNU/Linux y GPL): Free = libre (4 libertades, 0 a 3), se puede cobrar por soporte/distribución, tiene efecto copyleft (derivados son GPL), no ofrece garantía y Linux es 'Unix-Like' (como-Unix).",
+   "hint": "Chuleta GPL: 4 libertades (0: ejecutar, 1: estudiar, 2: redistribuir, 3: mejorar). Copyleft: derivados de GPL heredan GPL. Linux = Unix-Like."
+  },
+  {
+   "id": 18,
+   "module": 3,
+   "topic": "3.1 Grupos de Trabajo vs Dominios",
+   "type": "multi",
+   "select": 2,
+   "q": "18. ¿Qué dos inconvenientes presentan los Grupos de Trabajo (Workgroups / redes Peer-to-Peer) frente a un Dominio de Active Directory en una empresa mediana o grande? (Elige dos.)",
+   "opts": [
+    "Requieren obligatoriamente al menos dos Controladores de Dominio para poder arrancar.",
+    "No permiten compartir carpetas ni impresoras entre equipos de la misma subred.",
+    "Cada equipo guarda su propia lista local de usuarios (SAM), obligando a crear y mantener cuentas y contraseñas repetidas en cada ordenador.",
+    "No existe una administración centralizada ni un directorio único donde localizar recursos y aplicar políticas de seguridad unificadas."
+   ],
+   "ans": [
+    2,
+    3
+   ],
+   "exp": "Tema 3 (Grupos de trabajo): En un Workgroup (red P2P) cada equipo gestiona su base de datos SAM local, sin directorio centralizado ni políticas unificadas.",
+   "hint": "Apuntes ASO (Introducción servidores): En Workgroup cada PC guarda su propia SAM local -> pesadilla administrar 50 PCs."
+  },
+  {
+   "id": 19,
+   "module": 3,
+   "topic": "3.1 SMB y NetBIOS",
+   "type": "single",
+   "q": "19. ¿Qué problema técnico presenta el protocolo antiguo NetBIOS en el que tradicionalmente se apoyaba SMB para localizar equipos?",
+   "opts": [
+    "Funciona mediante difusión (broadcast), generando mucho tráfico innecesario ('ruido') en la LAN y siendo incapaz de atravesar routers.",
+    "Bloquea cualquier tráfico TCP en el puerto 445.",
+    "Requiere direcciones IPv6 globales obligatorias en cada tarjeta de red.",
+    "Solo funciona sobre enlaces satelitales cifrados con Kerberos."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 3 (Protocolos base): NetBIOS funciona por broadcast, congestiona la red y no es enrutable (no cruza routers), quedando limitado a la red física local.",
+   "hint": "Apuntes ASO: SMB = protocolo para compartir archivos/impresoras; NetBIOS = obsoleto, usa broadcast (mucho ruido) y no cruza routers."
+  },
+  {
+   "id": 20,
+   "module": 3,
+   "topic": "3.2 Jerarquía de Active Directory",
+   "type": "match",
+   "q": "20. Empareja cada elemento de la jerarquía lógica de Active Directory con su definición.",
+   "choices": [
+    "Dominio (Domain)",
+    "Unidad Organizativa (OU)",
+    "Árbol (Tree)",
+    "Bosque (Forest)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Contenedor lógico más grande y límite máximo de seguridad de toda la infraestructura AD; agrupa uno o más árboles.",
+     "ans": "Bosque (Forest)"
+    },
+    {
+     "prompt": "Agrupación jerárquica de dominios que comparten un mismo espacio de nombres DNS contiguo (ej. empresa.com y ventas.empresa.com).",
+     "ans": "Árbol (Tree)"
+    },
+    {
+     "prompt": "Núcleo de la red y límite administrativo/de replicación con su propia base de datos de seguridad y al menos un DC.",
+     "ans": "Dominio (Domain)"
+    },
+    {
+     "prompt": "Contenedor interno dentro de un dominio usado para organizar objetos, vincular GPOs y delegar administración.",
+     "ans": "Unidad Organizativa (OU)"
+    }
+   ],
+   "exp": "Tema 3 (Estructura AD): Bosque (límite de seguridad) > Árbol (espacio de nombres contiguo) > Dominio (límite administrativo) > Unidad Organizativa (contenedor interno).",
+   "hint": "Jerarquía AD de mayor a menor: Bosque -> Árbol -> Dominio -> Unidad Organizativa (OU)."
+  },
+  {
+   "id": 21,
+   "module": 3,
+   "topic": "3.2 Cálculo de DCs en un Bosque",
+   "type": "single",
+   "q": "21. En una infraestructura de Active Directory tienes un bosque formado por dos árboles: el primero tiene 5 dominios y el segundo tiene 4 dominios. ¿Cuántos Controladores de Dominio (DC) existirán como mínimo en ese bosque?",
+   "opts": [
+    "5 Controladores de Dominio (solo en el árbol raíz).",
+    "2 Controladores de Dominio (uno por cada árbol).",
+    "9 Controladores de Dominio (al menos uno por cada dominio).",
+    "1 Controlador de Dominio único para todo el bosque."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 3 (Estructura AD): Cada dominio debe contar como mínimo con su propio Controlador de Dominio (DC). Con 5 + 4 = 9 dominios, habrá al menos 9 DCs.",
+   "hint": "Ejemplo exacto del PDF (pág. 48): 5 dominios en un árbol + 4 en otro = 9 dominios = mínimo 9 Controladores de Dominio."
+  },
+  {
+   "id": 22,
+   "module": 4,
+   "topic": "4.1 Opciones de Instalación Windows Server",
+   "type": "match",
+   "q": "22. Empareja cada opción de instalación de Windows Server 2016 con su escenario y características.",
+   "choices": [
+    "Nano Server",
+    "Server Core",
+    "Servidor con Experiencia de escritorio"
+   ],
+   "pairs": [
+    {
+     "prompt": "Sin interfaz gráfica completa (no incluye MMC ni Administrador del servidor); se administra por PowerShell o remotamente y usa rama LTSB.",
+     "ans": "Server Core"
+    },
+    {
+     "prompt": "SO desatendido ultracompacto pensado para contenedores y microservicios; no admite rol de Controlador de Dominio y usa Rama actual para empresas.",
+     "ans": "Nano Server"
+    },
+    {
+     "prompt": "Incluye shell gráfico completo estilo Windows 10, MMC y Administrador del servidor local.",
+     "ans": "Servidor con Experiencia de escritorio"
+    }
+   ],
+   "exp": "Tema 4 (Instalación WS2016): Server Core (sin GUI completa, con PowerShell/Administrador de tareas), Nano Server (ultraligero para contenedores, sin AD DS), Experiencia de escritorio (GUI completa).",
+   "hint": "Tabla del temario WS2016: Nano Server = contenedores/microservicios (no vale para DC); Server Core = sin GUI/MMC; Experiencia de escritorio = GUI completa."
+  },
+  {
+   "id": 23,
+   "module": 4,
+   "topic": "4.1 Ediciones de Windows Server",
+   "type": "single",
+   "q": "23. ¿Qué edición de Windows Server 2016 está orientada a pequeñas empresas con un máximo de 25 usuarios (especialmente para su primer servidor), mientras que Foundation limita a 15 usuarios?",
+   "opts": [
+    "Hyper-V Server 2016.",
+    "Windows Server Datacenter.",
+    "Windows Storage Server Workgroup Edition.",
+    "Windows Server Essentials."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 4 (Ediciones WS2016): Essentials = hasta 25 usuarios; Foundation = hasta 15 usuarios (solo OEM); Storage Server Workgroup = hasta 50 usuarios; Datacenter = entornos altamente virtualizados.",
+   "hint": "Límites de usuarios WS2016: Foundation = 15 | Essentials = 25 | Storage Server Workgroup = 50."
+  },
+  {
+   "id": 24,
+   "module": 4,
+   "topic": "4.2 Configuración Inicial por PowerShell",
+   "type": "match",
+   "q": "24. Empareja cada cmdlet de PowerShell con la tarea de configuración inicial del servidor que realiza.",
+   "choices": [
+    "New-NetFirewallRule",
+    "Rename-Computer",
+    "New-NetIPAddress",
+    "Set-DnsClientServerAddress"
+   ],
+   "pairs": [
+    {
+     "prompt": "Cambia el nombre del servidor (requiere reinicio posterior con Restart-Computer).",
+     "ans": "Rename-Computer"
+    },
+    {
+     "prompt": "Asigna una dirección IPv4 estática, prefijo de máscara y puerta de enlace a un adaptador de red.",
+     "ans": "New-NetIPAddress"
+    },
+    {
+     "prompt": "Configura la dirección IP del servidor DNS preferido en una interfaz de red.",
+     "ans": "Set-DnsClientServerAddress"
+    },
+    {
+     "prompt": "Permite crear una regla de entrada en el firewall para responder a peticiones ICMPv4 Echo (ping).",
+     "ans": "New-NetFirewallRule"
+    }
+   ],
+   "exp": "Tema 4 (PowerShell inicial): Rename-Computer, New-NetIPAddress, Set-DnsClientServerAddress y New-NetFirewallRule -Protocol ICMPv4 -IcmpType 8 -Action Allow.",
+   "hint": "Comandos clave práctica WS2016: Rename-Computer, Get-NetAdapter, Get-NetIPAddress, New-NetIPAddress, Set-DnsClientServerAddress, New-NetFirewallRule."
+  },
+  {
+   "id": 25,
+   "module": 4,
+   "topic": "4.3 Instalación de AD DS y Promoción",
+   "type": "single",
+   "q": "25. ¿Qué cmdlet de PowerShell instala el rol de Servicios de Dominio de Active Directory junto con sus consolas gráficas de administración?",
+   "opts": [
+    "Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools",
+    "Install-ADDSForest -DomainName ADMINSOASIR.COM",
+    "Add-Computer -DomainName ADMINSOASIR.COM",
+    "Enable-ADOptionalFeature -Identity ADDS"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 4 (Instalación AD DS): Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools instala los binarios del rol y sus herramientas. Después se promociona con Install-ADDSForest.",
+   "hint": "Dos pasos en PowerShell: 1) Install-WindowsFeature AD-Domain-Services -IncludeManagementTools (instala rol); 2) Install-ADDSForest (promociona a DC)."
+  },
+  {
+   "id": 26,
+   "module": 4,
+   "topic": "4.3 Componentes de AD DS",
+   "type": "match",
+   "q": "26. Durante la promoción de un Controlador de Dominio, relaciona cada elemento con su función.",
+   "choices": [
+    "Contraseña DSRM",
+    "Base de datos NTDS",
+    "Nombre NetBIOS",
+    "Carpeta SYSVOL"
+   ],
+   "pairs": [
+    {
+     "prompt": "Almacena toda la información de objetos del directorio: cuentas de usuario, equipos, grupos y contraseñas (por defecto en C:\\Windows\\NTDS).",
+     "ans": "Base de datos NTDS"
+    },
+    {
+     "prompt": "Carpeta pública replicada entre todos los DCs donde se guardan scripts de inicio de sesión y plantillas de políticas de grupo (GPO).",
+     "ans": "Carpeta SYSVOL"
+    },
+    {
+     "prompt": "Contraseña especial de recuperación offline usada únicamente si se arranca en Modo de Restauración de Servicios de Directorio.",
+     "ans": "Contraseña DSRM"
+    },
+    {
+     "prompt": "Nombre plano sin puntos (ej. ADMINSOASIR) usado para compatibilidad con sistemas antiguos que no resuelven nombres DNS.",
+     "ans": "Nombre NetBIOS"
+    }
+   ],
+   "exp": "Tema 4 (Promoción DC): NTDS (base de datos AD), SYSVOL (scripts y GPOs compartidas), DSRM (contraseña modo restauración, distinta a la del Administrador del dominio) y NetBIOS (nombre plano sin puntos).",
+   "hint": "Trampa DSRM: La contraseña DSRM NO es la contraseña del Administrador del dominio; solo sirve para arrancar en modo reparación de AD."
+  },
+  {
+   "id": 27,
+   "module": 4,
+   "topic": "4.4 Degradación de un Controlador de Dominio",
+   "type": "single",
+   "q": "27. Intentas eliminar un Controlador de Dominio desmarcando directamente el rol 'Servicios de dominio de Active Directory' en el Asistente para quitar roles. ¿Qué ocurre?",
+   "opts": [
+    "Se eliminan solo los usuarios pero se conserva el bosque intacto.",
+    "El servidor desinstala AD DS inmediatamente y se convierte en cliente del dominio.",
+    "Windows Server bloquea el teclado y exige introducir el DVD de instalación.",
+    "El asistente muestra un error de validación indicando que primero debes hacer clic en 'Disminuir el nivel de este controlador de dominio'."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 4 (Degradación DC): No se puede quitar el rol AD DS mientras el equipo sea un DC activo; el asistente exige degradarlo primero ('Disminuir el nivel de este controlador de dominio').",
+   "hint": "Trampa clásica: Primero se degrada (disminuir nivel / Uninstall-ADDSDomainController) y solo después del reinicio se puede quitar el rol AD DS."
+  },
+  {
+   "id": 28,
+   "module": 4,
+   "topic": "4.4 Degradación Forzada y Último DC",
+   "type": "multi",
+   "select": 2,
+   "q": "28. Al degradar un Controlador de Dominio, ¿cuáles dos afirmaciones sobre el proceso son verdaderas? (Elige dos.)",
+   "opts": [
+    "Marcar 'Forzar la eliminación de este controlador de dominio' cuando aún tiene red deja metadatos huérfanos en Active Directory y pierde cambios no replicados.",
+    "Como las cuentas de dominio desaparecen en ese equipo, el asistente obliga a establecer una nueva contraseña para la cuenta de Administrador local.",
+    "En PowerShell, el parámetro -LocalAdministratorPassword del cmdlet Uninstall-ADDSDomainController debe escribirse siempre en texto plano sin comillas.",
+    "Si es el último DC del dominio, basta con tener permisos de 'Operador de cuentas' para eliminar el dominio."
+   ],
+   "ans": [
+    0,
+    1
+   ],
+   "exp": "Tema 4 (Degradación DC): Forzar eliminación sin necesidad deja metadatos huérfanos; al volver a ser equipo independiente exige crear una contraseña para el Administrador local; eliminar el último DC exige ser Administrador de empresas.",
+   "hint": "Apuntes ASO (Degradación): Forzar eliminación = metadatos huérfanos (solo usar si está incomunicado). Al degradar vuelve la SAM local -> pide nueva contraseña de Administrador local."
+  },
+  {
+   "id": 29,
+   "module": 5,
+   "topic": "5.1 Consolas de Administración AD",
+   "type": "single",
+   "q": "29. ¿Cuál es la consola moderna recomendada por Microsoft para gestionar objetos de Active Directory (ejecutable mediante dsac.exe) y qué ventaja exclusiva incluye en su parte inferior?",
+   "opts": [
+    "Usuarios y Equipos de Active Directory (ADUC), que sustituye a PowerShell en Windows Server 2016.",
+    "Centro de Administración de Active Directory (ADAC), que incluye el 'Historial de Windows PowerShell' con los cmdlets exactos ejecutados por debajo.",
+    "Administración de equipos locales (lusrmgr.msc), que permite editar las GPOs del bosque.",
+    "Editor ADSI, que es la única consola con asistente gráfico para crear usuarios."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 5 (Consolas AD): ADAC (dsac.exe) es la consola moderna recomendada por Microsoft e incluye el visor 'Historial de Windows PowerShell'. ADUC (dsa.msc) se mantiene por compatibilidad.",
+   "hint": "Consolas AD: ADAC = dsac.exe (moderna, recomendada, tiene Historial de PowerShell). ADUC = dsa.msc (antigua, pero necesaria para Delegar Control)."
+  },
+  {
+   "id": 30,
+   "module": 5,
+   "topic": "5.2 Contenedores vs Unidades Organizativas",
+   "type": "multi",
+   "select": 2,
+   "q": "30. ¿Cuáles son las dos principales razones por las que un administrador crea Unidades Organizativas (OUs) en Active Directory? (Elige dos.)",
+   "opts": [
+    "Administrar varios objetos a la vez aplicando Políticas de Grupo (GPOs).",
+    "Delegar tareas administrativas concretas de esos objetos a usuarios o grupos no administradores.",
+    "Sustituir la necesidad de tener un servidor DNS en la red.",
+    "Crear límites de seguridad independientes con esquemas distintos dentro del mismo dominio."
+   ],
+   "ans": [
+    0,
+    1
+   ],
+   "exp": "Tema 5 (Unidades Organizativas): Las dos razones principales para crear OUs son: 1) Aplicar GPOs a conjuntos de objetos y 2) Delegar control administrativo.",
+   "hint": "Pregunta literal del temario: Las 2 razones de ser de una OU son aplicar GPOs y delegar tareas de administración."
+  },
+  {
+   "id": 31,
+   "module": 5,
+   "topic": "5.2 Contenedores (CN) vs OUs",
+   "type": "single",
+   "q": "31. ¿Cuál de las siguientes afirmaciones sobre los Contenedores predeterminados (como Users o Computers) frente a las Unidades Organizativas (OUs) es VERDADERA?",
+   "opts": [
+    "Tanto los contenedores como las OUs llevan el prefijo 'ou=' en su Nombre Distintivo LDAP.",
+    "Los contenedores se crean automáticamente al promover el DC, NO admiten políticas de grupo (GPO) enlazadas y NO permiten crear OUs dentro de ellos.",
+    "Las OUs se crean automáticamente al instalar Windows Server y no pueden anidarse unas dentro de otras.",
+    "Se pueden enlazar GPOs directamente sobre el contenedor Users, pero no sobre una OU."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 5 (Contenedores vs OUs): Los contenedores (cn=Users, cn=Computers) son automáticos, llevan prefijo CN, NO aceptan GPOs y NO permiten crear OUs en su interior.",
+   "hint": "Trampa de oro: Contenedores (Users, Computers) -> automáticos, prefijo cn=, NO aceptan GPO, NO admiten OUs dentro."
+  },
+  {
+   "id": 32,
+   "module": 5,
+   "topic": "5.3 Nombres Distintivos (DN) LDAP",
+   "type": "single",
+   "q": "32. ¿Cuál es el Nombre Distintivo (DN) correcto en LDAP para una cuenta de usuario llamada 'Juan' ubicada dentro del contenedor predeterminado 'Users' del dominio 'asir.com'?",
+   "opts": [
+    "cn=Juan,cn=Users,dc=asir,dc=com",
+    "dc=com,dc=asir,cn=Users,cn=Juan",
+    "ou=Juan,cn=Users,dc=asir,dc=com",
+    "cn=Juan,ou=Users,dc=asir,dc=com"
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 5 (LDAP DN): Se escribe de izquierda a derecha (de específico a general) terminando en dc=. Tanto el usuario Juan como el contenedor predeterminado Users son de tipo CN (Common Name).",
+   "hint": "¡Cuidado con la trampa! Users es un contenedor automático, así que lleva cn=Users (nunca ou=Users)."
+  },
+  {
+   "id": 33,
+   "module": 5,
+   "topic": "5.3 Reglas de Sintaxis LDAP DN",
+   "type": "multi",
+   "select": 2,
+   "q": "33. Respecto a las reglas de escritura de los Nombres Distintivos (DN) en LDAP, ¿cuáles dos afirmaciones son correctas? (Elige dos.)",
+   "opts": [
+    "Si el nombre de algún objeto contiene espacios en blanco, la ruta DN debe ir encerrada entre comillas.",
+    "Distinguen estrictamente entre mayúsculas y minúsculas, provocando error si cambia una letra.",
+    "Se ordenan de izquierda a derecha empezando por el componente de dominio (dc=) y terminando por el usuario (cn=).",
+    "No distinguen entre mayúsculas y minúsculas (cn=pedro,dc=asir,dc=com es idéntico a CN=Pedro,DC=ASIR,DC=COM)."
+   ],
+   "ans": [
+    0,
+    3
+   ],
+   "exp": "Tema 5 (LDAP DN): Los DN son insensibles a mayúsculas/minúsculas (case-insensitive), van de específico (izquierda) a general (dc= a la derecha) y requieren comillas si hay espacios.",
+   "hint": "Reglas LDAP DN: 1) Case-insensitive (mayúsculas = minúsculas); 2) Comillas obligatorias si hay espacios; 3) Siempre acaba en dc=... a la derecha."
+  },
+  {
+   "id": 34,
+   "module": 5,
+   "topic": "5.4 Creación de Usuarios por PowerShell",
+   "type": "single",
+   "q": "34. Ejecutas en PowerShell el comando `New-ADUser -Name Ricardo` sin parámetros adicionales. ¿En qué estado y ubicación se crea la cuenta?",
+   "opts": [
+    "Se crea habilitada con una contraseña aleatoria dentro de la primera OU alfabética.",
+    "PowerShell cancela la operación porque es obligatorio indicar el parámetro -Path.",
+    "Se crea dentro del contenedor predeterminado 'Users' y queda DESHABILITADA porque no tiene contraseña asignada.",
+    "Se crea como cuenta local en la base de datos SAM del servidor."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 5 (PowerShell New-ADUser): Sin -Path va a cn=Users, y Active Directory impide habilitar una cuenta de dominio que no tenga contraseña establecida.",
+   "hint": "Trampa PowerShell: New-ADUser sin contraseña crea el usuario en Users en estado DESHABILITADO."
+  },
+  {
+   "id": 35,
+   "module": 5,
+   "topic": "5.4 Parámetro SecureString en PowerShell",
+   "type": "single",
+   "q": "35. Al ejecutar `New-ADUser -Name Ricardo -AccountPassword \"P4ssword\" -Enabled $true`, PowerShell devuelve un error de enlace de parámetro. ¿Cómo se soluciona correctamente?",
+   "opts": [
+    "Sustituyendo -AccountPassword por -PlainPassword.",
+    "Convirtiendo la cadena a tipo SecureString mediante `(ConvertTo-SecureString \"P4ssword\" -AsPlainText -Force)` o pidiéndola con `(Read-Host -AsSecureString)`.",
+    "Escribiendo la contraseña sin comillas ni mayúsculas.",
+    "Ejecutando el comando desde el símbolo del sistema clásico (cmd.exe)."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 5 (PowerShell): -AccountPassword no acepta tipo System.String; exige System.Security.SecureString.",
+   "hint": "Error clásico de examen: String vs SecureString. Usa ConvertTo-SecureString ... -AsPlainText -Force o Read-Host -AsSecureString."
+  },
+  {
+   "id": 36,
+   "module": 5,
+   "topic": "5.5 Grupos de Seguridad vs Distribución",
+   "type": "single",
+   "q": "36. ¿Por qué NO es posible asignar permisos NTFS o de impresión a un Grupo de Distribución en Active Directory?",
+   "opts": [
+    "Porque los grupos de distribución no poseen identificador de seguridad (SID) propio, por lo que no pueden añadirse a las listas de control de acceso (ACL).",
+    "Porque requieren un nivel funcional de bosque Windows Server 2022.",
+    "Porque los grupos de distribución solo pueden contener cuentas de equipo y nunca usuarios.",
+    "Porque los grupos de distribución solo existen en grupos de trabajo (Workgroup)."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 5 (Tipos de Grupo): Los grupos de distribución solo sirven para listas de correo y carecen de SID, a diferencia de los grupos de seguridad que sí tienen SID y pueden entrar en ACLs.",
+   "hint": "Apuntes ASO: Grupo de distribución = sin SID = NO entra en ACLs (solo email). Grupo de seguridad = con SID = SÍ entra en ACLs."
+  },
+  {
+   "id": 37,
+   "module": 5,
+   "topic": "5.5 Ámbitos de Grupo en Active Directory",
+   "type": "match",
+   "q": "37. Empareja cada ámbito de grupo de Active Directory con sus reglas de membresía y permisos.",
+   "choices": [
+    "Grupo Global",
+    "Grupo Universal",
+    "Grupo Local de Dominio"
+   ],
+   "pairs": [
+    {
+     "prompt": "Admite miembros (usuarios, globales y universales) de cualquier dominio del bosque, pero SOLO puede recibir permisos sobre recursos de su propio dominio.",
+     "ans": "Grupo Local de Dominio"
+    },
+    {
+     "prompt": "Solo admite miembros (usuarios, equipos y globales) de su PROPIO dominio, pero puede recibir permisos en cualquier dominio del bosque.",
+     "ans": "Grupo Global"
+    },
+    {
+     "prompt": "Admite miembros (usuarios, globales y universales —nunca locales—) de cualquier dominio y puede recibir permisos en cualquier dominio del bosque.",
+     "ans": "Grupo Universal"
+    }
+   ],
+   "exp": "Tema 5 (Ámbitos de grupo): Local de Dominio (miembros de todo el bosque, permisos solo en su dominio); Global (miembros solo de su dominio, permisos en todo el bosque); Universal (miembros y permisos en todo el bosque, sin grupos locales).",
+   "hint": "Regla mnemotécnica: Global = gente de mi barrio trabajando en todo el mundo. Local de Dominio = turistas de todo el mundo consumiendo solo en mi local."
+  },
+  {
+   "id": 38,
+   "module": 5,
+   "topic": "5.6 Estrategia A-G-DL-P / A-G-U-DL-P",
+   "type": "match",
+   "q": "38. Ordena los pasos de la estrategia recomendada por Microsoft (AGDLP) para conceder permisos sobre un recurso a cuentas de usuario.",
+   "choices": [
+    "Meter las Cuentas de usuario (A) dentro de Grupos Globales (G)",
+    "Incluir los Grupos Globales (G) como miembros de Grupos Locales de Dominio (DL)",
+    "Asignar los Permisos (P) del recurso directamente al Grupo Local de Dominio (DL)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Paso 1 (Agrupación por rol/departamento)",
+     "ans": "Meter las Cuentas de usuario (A) dentro de Grupos Globales (G)"
+    },
+    {
+     "prompt": "Paso 2 (Vinculación al grupo del recurso)",
+     "ans": "Incluir los Grupos Globales (G) como miembros de Grupos Locales de Dominio (DL)"
+    },
+    {
+     "prompt": "Paso 3 (Concesión de acceso en ACL)",
+     "ans": "Asignar los Permisos (P) del recurso directamente al Grupo Local de Dominio (DL)"
+    }
+   ],
+   "exp": "Tema 5 (Estrategia AGDLP): Accounts -> Global Groups -> Domain Local Groups -> Permissions. En entornos multidominio complejos se intercala Universal (AGUDLP).",
+   "hint": "Acrónimo AGDLP: A (Accounts) -> G (Globales) -> DL (Domain Local) -> P (Permisos). Si es multidominio: AGUDLP."
+  },
+  {
+   "id": 39,
+   "module": 5,
+   "topic": "5.7 Políticas de Contraseñas y Buenas Prácticas",
+   "type": "multi",
+   "select": 2,
+   "q": "39. Según el temario de gestión de cuentas y contraseñas en Windows Server, ¿cuáles dos prácticas son recomendables? (Elige dos.)",
+   "opts": [
+    "Utilizar exclusivamente la cuenta 'Administrador' integrada para navegar por Internet y leer el correo.",
+    "Desactivar siempre la complejidad de contraseñas para que los usuarios puedan usar su fecha de nacimiento.",
+    "Todo administrador debe disponer de dos cuentas: una de usuario estándar para tareas cotidianas y otra administrativa usada solo para administrar.",
+    "Establecer el bloqueo de cuenta ante intentos fallidos (por ejemplo, a los 3 intentos) para frenar ataques de fuerza bruta dejando margen a errores tipográficos."
+   ],
+   "ans": [
+    2,
+    3
+   ],
+   "exp": "Tema 5 (Cuentas y contraseñas): Se recomiendan 2 cuentas para administradores (estándar + admin) y bloqueo de cuenta a los 3 intentos fallidos.",
+   "hint": "Apuntes ASO: Bloqueo de cuenta = 3 intentos fallidos. Administrador = 2 cuentas (una normal para el día a día y otra administrativa)."
+  },
+  {
+   "id": 40,
+   "module": 6,
+   "topic": "6.1 Delegación de Control en OUs",
+   "type": "single",
+   "q": "40. Quieres delegar el permiso de 'Restablecer contraseñas' en la OU 'RRHH' para que la responsable del departamento pueda hacerlo. ¿Desde qué consola debes lanzar el asistente y a quién es recomendable delegar?",
+   "opts": [
+    "Desde el Visor de eventos (eventvwr.exe), delegando a un grupo de distribución.",
+    "Desde 'Dominios y confianzas de Active Directory', delegando al grupo Invitados.",
+    "Desde 'Usuarios y equipos de Active Directory' (ADUC), delegando el control a un Grupo Local de Dominio (ej. ResetContrasRRHH) en lugar de a un usuario individual.",
+    "Desde el 'Centro de Administración de Active Directory' (ADAC), delegando directamente a la cuenta personal de la responsable."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 6 (Delegación de control): El asistente de delegación NO está implementado en ADAC; debe hacerse en ADUC (clic derecho en la OU > Delegar control) y asignarse a un grupo ('las cuentas vienen y van, los grupos permanecen').",
+   "hint": "Doble trampa de examen: 1) Delegar solo existe en ADUC (no en ADAC); 2) Delegar siempre a un Grupo Local de Dominio, nunca a usuarios sueltos."
+  },
+  {
+   "id": 41,
+   "module": 6,
+   "topic": "6.1 Comprobación de Permisos Delegados",
+   "type": "single",
+   "q": "41. Tras delegar un permiso sobre una Unidad Organizativa en ADUC, ¿qué opción debes activar previamente en el menú superior de la consola para poder ver la pestaña 'Seguridad' en las Propiedades de la OU?",
+   "opts": [
+    "Ver > Opciones de grupo de trabajo.",
+    "Ver > Características avanzadas.",
+    "Herramientas > Filtrado WMI.",
+    "Acción > Actualizar esquema."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 6 (Delegación): Por defecto ADUC oculta la pestaña Seguridad de las OUs; hay que activar 'Ver > Características avanzadas' y entrar en Propiedades > Seguridad > Opciones avanzadas.",
+   "hint": "Apuntes ASO (Delegación): Menú Ver -> Características Avanzadas -> clic derecho OU -> Propiedades -> Seguridad -> Opciones avanzadas."
+  },
+  {
+   "id": 42,
+   "module": 6,
+   "topic": "6.2 Unión de Clientes al Dominio",
+   "type": "single",
+   "q": "42. Vas a unir un equipo cliente Windows al dominio 'ADMINSOASIR.COM'. ¿Qué configuración de red es imprescindible en el cliente y qué nivel de permisos necesita la cuenta que autoriza la unión?",
+   "opts": [
+    "El servidor DNS preferido del cliente debe apuntar a la IP del Controlador de Dominio, y basta con las credenciales de cualquier usuario estándar del dominio.",
+    "No hace falta configurar DNS porque Windows Server usa NetBIOS sobre internet.",
+    "El servidor DNS del cliente debe apuntar a 8.8.8.8, y es obligatorio usar la cuenta de Administrador de empresas.",
+    "El cliente debe tener activado APIPA (169.254.x.x), y solo puede unirlo el Maestro de Esquema."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 6 (Conexión clientes): El DNS del cliente debe apuntar al DC para resolver el dominio, y por defecto cualquier usuario autenticado del dominio tiene permiso para unir equipos (hasta 10 por defecto) sin ser administrador.",
+   "hint": "Trampa de examen: Para unir un PC cliente al dominio NO hace falta ser Administrador del dominio; vale cualquier usuario estándar del dominio."
+  },
+  {
+   "id": 43,
+   "module": 6,
+   "topic": "6.2 Herencia de Grupos al Unirse al Dominio",
+   "type": "single",
+   "q": "43. ¿Qué modificación automática realiza Windows en los grupos locales de un equipo cliente en el momento en que se une a un dominio?",
+   "opts": [
+    "Añade 'Admins. del dominio' dentro del grupo local 'Administradores' del equipo, y 'Usuarios del dominio' dentro del grupo local 'Usuarios'.",
+    "Bloquea el uso de Ctrl+Alt+Supr en el inicio de sesión.",
+    "Elimina automáticamente todas las cuentas locales del equipo, incluida la de Administrador local.",
+    "Convierte el equipo cliente en un Controlador de Dominio de solo lectura (RODC)."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 6 (Conexión clientes): Al unirse al dominio, 'Admins. del dominio' pasa a ser miembro de 'Administradores' locales y 'Usuarios del dominio' de 'Usuarios' locales. Además, se recomienda eliminar manualmente las cuentas de usuario locales restantes.",
+   "hint": "Apuntes ASO (Herencia de grupos): Admins. del dominio -> Administradores locales; Usuarios del dominio -> Usuarios locales."
+  },
+  {
+   "id": 44,
+   "module": 6,
+   "topic": "6.3 Controlador de Dominio Adicional",
+   "type": "multi",
+   "select": 2,
+   "q": "44. Vas a instalar un segundo Controlador de Dominio (DC adicional) en un dominio ya existente. ¿Cuáles dos afirmaciones son correctas? (Elige dos.)",
+   "opts": [
+    "En el asistente de promoción debes seleccionar 'Agregar un nuevo bosque' con el mismo nombre.",
+    "No es necesario unir previamente la máquina nueva como equipo cliente del dominio antes de promocionarla a DC adicional.",
+    "Debes dejar el servidor DNS del nuevo equipo en blanco para que lo descubra por broadcast.",
+    "Desde Windows Server 2003 no existe jerarquía de DC principal y secundario: todos los DCs funcionan al mismo nivel (arquitectura multimaster) y replican cambios entre sí."
+   ],
+   "ans": [
+    1,
+    3
+   ],
+   "exp": "Tema 6 (DC adicional): Todos los DCs son iguales (multimaster), no hace falta unir el servidor previamente como cliente (basta con configurar IP fija y DNS apuntando al primer DC), y se elige 'Agregar un controlador de dominio a un dominio existente'.",
+   "hint": "Trampas DC adicional: 1) No hay PDC vs BDC reales desde WS2003 (todos al mismo nivel); 2) No se une antes como cliente; 3) DNS apuntando al DC1."
+  },
+  {
+   "id": 45,
+   "module": 6,
+   "topic": "6.4 Dominio Secundario vs Nuevo Árbol",
+   "type": "single",
+   "q": "45. Quieres crear un nuevo dominio 'ventas.adminsoasir.com' que cuelgue del dominio raíz existente 'adminsoasir.com' dentro del mismo bosque. ¿Qué opción y credenciales necesitas?",
+   "opts": [
+    "Elegir 'Agregar un nuevo dominio a un bosque existente' > 'Dominio secundario', usando una cuenta del grupo 'Administradores de empresas'.",
+    "Elegir 'Agregar un nuevo bosque', usando la contraseña DSRM.",
+    "Elegir 'Agregar un nuevo dominio a un bosque existente' > 'Dominio principal', usando un usuario estándar.",
+    "Elegir 'Agregar un controlador de dominio a un dominio existente', usando un Operador de copia de seguridad."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 6 (Dominio en bosque): Al compartir espacio de nombres contiguo es un 'Dominio secundario' (rama del árbol). Si tuviera otro espacio de nombres raíz distinto en el mismo bosque sería 'Dominio principal' (nuevo árbol). En ambos casos se exige ser Administrador de empresas.",
+   "hint": "Apuntes ASO (Dominio en bosque): Mismo espacio de nombres (rama) = Dominio secundario. Distinto espacio de nombres (nuevo árbol) = Dominio principal. Ambos exigen Administradores de empresas."
+  },
+  {
+   "id": 46,
+   "module": 7,
+   "topic": "7.1 Clasificación de Roles FSMO",
+   "type": "match",
+   "q": "46. Clasifica cada Maestro de Operaciones (FSMO) o componente según su ámbito y función en Active Directory.",
+   "choices": [
+    "Maestro de Infraestructura (Uno por cada Dominio)",
+    "Maestro de Nombres de Dominio (Único en todo el Bosque)",
+    "Maestro de Esquema (Único en todo el Bosque)",
+    "Emulador de PDC (Uno por cada Dominio)",
+    "Maestro de RID (Uno por cada Dominio)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Controla las modificaciones del diccionario maestro de clases y atributos del bosque (ej. al instalar Exchange).",
+     "ans": "Maestro de Esquema (Único en todo el Bosque)"
+    },
+    {
+     "prompt": "Autoriza la creación o eliminación de dominios dentro del bosque.",
+     "ans": "Maestro de Nombres de Dominio (Único en todo el Bosque)"
+    },
+    {
+     "prompt": "Procesa cambios de contraseña urgentes, sincroniza la hora (NTP) del dominio y da soporte a BDC antiguos NT 4.0.",
+     "ans": "Emulador de PDC (Uno por cada Dominio)"
+    },
+    {
+     "prompt": "Entrega bloques de identificadores relativos únicos a cada DC para evitar SIDs duplicados al crear objetos.",
+     "ans": "Maestro de RID (Uno por cada Dominio)"
+    },
+    {
+     "prompt": "Actualiza referencias (GUID y SID) cuando un objeto se mueve de un dominio a otro o cambia de nombre.",
+     "ans": "Maestro de Infraestructura (Uno por cada Dominio)"
+    }
+   ],
+   "exp": "Tema 7 (FSMO): 2 roles únicos de Bosque (Esquema y Nombres de Dominio) + 3 roles por cada Dominio (Emulador PDC, RID e Infraestructura).",
+   "hint": "Chuleta FSMO: 2 de Bosque (Esquema + Nombres de dominio) y 3 de Dominio (Emulador PDC + RID + Infraestructura)."
+  },
+  {
+   "id": 47,
+   "module": 7,
+   "topic": "7.2 Transferencia del Maestro de Esquema",
+   "type": "single",
+   "q": "47. Necesitas transferir el rol de Maestro de Esquema a otro Controlador de Dominio, pero el complemento 'Esquema de Active Directory' no aparece en MMC. ¿Qué comando debes ejecutar primero?",
+   "opts": [
+    "dcpromo /forceremoval",
+    "netdom query fsmo",
+    "gpupdate /force",
+    "regsvr32 schmmgmt.dll"
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 7 (Transferencia FSMO): La consola Esquema de Active Directory viene oculta por defecto; hay que registrar la librería ejecutando `regsvr32 schmmgmt.dll` y luego añadir el complemento desde `mmc`.",
+   "hint": "La gran trampa FSMO: Para abrir la consola de Esquema hay que ejecutar antes `regsvr32 schmmgmt.dll` y abrir `mmc`."
+  },
+  {
+   "id": 48,
+   "module": 7,
+   "topic": "7.2 Consolas para Transferir Roles FSMO",
+   "type": "match",
+   "q": "48. Empareja cada rol FSMO con la consola exacta desde la que se transfiere.",
+   "choices": [
+    "Dominios y confianzas de Active Directory",
+    "Usuarios y equipos de Active Directory (ADUC)",
+    "Esquema de Active Directory (tras regsvr32 schmmgmt.dll)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Emulador de PDC, Maestro de RID y Maestro de Infraestructura",
+     "ans": "Usuarios y equipos de Active Directory (ADUC)"
+    },
+    {
+     "prompt": "Maestro de Nombres de Dominio",
+     "ans": "Dominios y confianzas de Active Directory"
+    },
+    {
+     "prompt": "Maestro de Esquema",
+     "ans": "Esquema de Active Directory (tras regsvr32 schmmgmt.dll)"
+    }
+   ],
+   "exp": "Tema 7 (Transferencia de roles): ADUC (3 roles de dominio), Dominios y confianzas (Nombres de dominio), Esquema AD (Esquema).",
+   "hint": "3 consolas para 5 roles: ADUC (RID, PDC, Infraestructura) | Dominios y confianzas (Nombres de dominio) | Esquema AD (Esquema)."
+  },
+  {
+   "id": 49,
+   "module": 7,
+   "topic": "7.3 Catálogo Global (GC)",
+   "type": "single",
+   "q": "49. ¿Qué información almacena un servidor de Catálogo Global (GC) en un bosque multidominio y qué particularidad tiene respecto a los 5 roles FSMO?",
+   "opts": [
+    "Almacena únicamente las concesiones de direcciones IP del servicio DHCP.",
+    "Contiene una réplica completa de todos los dominios del bosque y solo puede existir uno en toda la empresa.",
+    "Solo almacena las contraseñas locales SAM de los equipos clientes.",
+    "Contiene una réplica completa de todos los objetos de su propio dominio y una réplica parcial de los objetos del resto de dominios del bosque, y puede activarse en varios DCs a la vez."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 7 (Catálogo Global): El GC guarda réplica completa de su dominio + réplica parcial del resto del bosque para acelerar inicios de sesión y búsquedas, y es el único que puede residir en múltiples DCs.",
+   "hint": "Apuntes ASO (Catálogo Global): Réplica COMPLETA de su dominio + réplica PARCIAL del resto del bosque. Puede estar en varios DCs simultáneamente."
+  },
+  {
+   "id": 50,
+   "module": 8,
+   "topic": "8.1 Protocolo y Puertos DHCP",
+   "type": "single",
+   "q": "50. ¿Qué protocolo de transporte y qué números de puerto utiliza el servicio DHCP entre servidor y cliente?",
+   "opts": [
+    "UDP, utilizando el puerto 53 en el servidor y el puerto 54 en el cliente.",
+    "TCP, utilizando el puerto 445 en el servidor y el puerto 139 en el cliente.",
+    "TCP, utilizando el puerto 67 en el servidor y el puerto 68 en el cliente.",
+    "UDP, utilizando el puerto 67 en el servidor y el puerto 68 en el cliente."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 8 (DHCP): DHCP funciona sobre UDP (primando rapidez en red local), escuchando el servidor en UDP 67 y el cliente en UDP 68.",
+   "hint": "Apuntes ASO (DHCP): Transporte UDP (nunca TCP). Servidor = puerto 67 | Cliente = puerto 68."
+  },
+  {
+   "id": 51,
+   "module": 8,
+   "topic": "8.1 Proceso DORA y APIPA",
+   "type": "match",
+   "q": "51. Ordena las 4 fases del proceso DORA mediante el cual un cliente DHCP obtiene su configuración de red.",
+   "choices": [
+    "DHCPDISCOVER (Difusión/Broadcast del cliente buscando servidor)",
+    "DHCPOFFER (Oferta de IP reservada temporalmente por el servidor)",
+    "DHCPACK (Confirmación definitiva con opciones de red y tiempo de concesión)",
+    "DHCPREQUEST (Difusión/Broadcast del cliente aceptando una oferta y liberando las demás)"
+   ],
+   "pairs": [
+    {
+     "prompt": "Paso 1 (D)",
+     "ans": "DHCPDISCOVER (Difusión/Broadcast del cliente buscando servidor)"
+    },
+    {
+     "prompt": "Paso 2 (O)",
+     "ans": "DHCPOFFER (Oferta de IP reservada temporalmente por el servidor)"
+    },
+    {
+     "prompt": "Paso 3 (R)",
+     "ans": "DHCPREQUEST (Difusión/Broadcast del cliente aceptando una oferta y liberando las demás)"
+    },
+    {
+     "prompt": "Paso 4 (A)",
+     "ans": "DHCPACK (Confirmación definitiva con opciones de red y tiempo de concesión)"
+    }
+   ],
+   "exp": "Tema 8 (Proceso DORA): 1. Discover (Broadcast), 2. Offer, 3. Request (Broadcast para que otros servidores DHCP liberen sus ofertas), 4. ACK (o NAK si la IP no es válida).",
+   "hint": "DORA: Discover (Broadcast) -> Offer -> Request (Broadcast) -> ACK/NAK. Si nadie responde, Windows asigna APIPA (169.254.x.x)."
+  },
+  {
+   "id": 52,
+   "module": 8,
+   "topic": "8.2 Opciones, Exclusiones y Reservas DHCP",
+   "type": "multi",
+   "select": 2,
+   "q": "52. Has creado un ámbito DHCP en Windows Server (192.168.177.50 a 192.168.177.150), pero los clientes no reciben IP. Además, quieres proteger la IP fija 192.168.177.60 de una impresora. ¿Qué debes hacer? (Elige dos.)",
+   "opts": [
+    "Crear una Reserva sin dirección MAC asociada para bloquear todo el rango.",
+    "Activar el ámbito (por defecto nace 'Inactivo') y verificar que el servidor DHCP esté autorizado en Active Directory.",
+    "Crear una Exclusión para la dirección 192.168.177.10 (que está fuera del rango del ámbito).",
+    "Crear una Exclusión para la dirección 192.168.177.60 dentro del ámbito."
+   ],
+   "ans": [
+    1,
+    3
+   ],
+   "exp": "Tema 8 (Ámbitos DHCP): Los ámbitos nacen Inactivos por defecto y el DHCP debe estar autorizado en AD. Una Exclusión prohíbe repartir IPs estáticas y debe estar obligatoriamente dentro del rango del ámbito.",
+   "hint": "Trampas DHCP: 1) El ámbito nace Inactivo; 2) Sin autorización en AD el servicio DHCP se detiene; 3) Las exclusiones deben estar DENTRO del rango del ámbito."
+  },
+  {
+   "id": 53,
+   "module": 8,
+   "topic": "8.2 Códigos de Opciones DHCP",
+   "type": "match",
+   "q": "53. Relaciona cada código numérico de opción de ámbito DHCP en Windows Server con el parámetro que entrega.",
+   "choices": [
+    "003 Enrutador",
+    "015 Nombre de dominio DNS",
+    "006 Servidores DNS"
+   ],
+   "pairs": [
+    {
+     "prompt": "Puerta de enlace predeterminada (IP del router para salir a Internet)",
+     "ans": "003 Enrutador"
+    },
+    {
+     "prompt": "Direcciones IP de los servidores encargados de resolver nombres (ej. IP del DC)",
+     "ans": "006 Servidores DNS"
+    },
+    {
+     "prompt": "Sufijo de dominio de la red local (ej. adminsoasir.com)",
+     "ans": "015 Nombre de dominio DNS"
+    }
+   ],
+   "exp": "Tema 8 (Opciones de Ámbito): 003 = Enrutador (Gateway), 006 = Servidores DNS, 015 = Nombre de dominio DNS.",
+   "hint": "Opciones DHCP de examen: 003 = Router/Gateway | 006 = DNS | 015 = Sufijo de dominio."
+  },
+  {
+   "id": 54,
+   "module": 8,
+   "topic": "8.3 Tiempos de Renovación T1 y T2",
+   "type": "single",
+   "q": "54. Con el tiempo de concesión DHCP por defecto de Windows Server (8 días), ¿cuándo y cómo intenta renovar su IP el cliente en los instantes T1 y T2?",
+   "opts": [
+    "T1 al 25% (2 días) mediante Broadcast; T2 al 50% (4 días) mediante Unicast.",
+    "T1 al 87,5% (7 días) mediante Unicast; T2 al 100% (8 días) mediante APIPA.",
+    "T1 al 50% (4 días) mediante mensaje Unicast al servidor original; T2 al 87,5% (7 días) mediante mensaje Broadcast a cualquier servidor DHCP.",
+    "Los porcentajes de T1 y T2 pueden modificarse libremente al 10% y 95% en las propiedades del ámbito."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 8 (T1 y T2): Por RFC 2131, los porcentajes son fijos e inamovibles: T1 = 50% (Unicast al servidor origen) y T2 = 87,5% (Broadcast a toda la red).",
+   "hint": "Números fijos RFC 2131: Concesión por defecto = 8 días | T1 = 50% (4 días, Unicast) | T2 = 87,5% (7 días, Broadcast)."
+  },
+  {
+   "id": 55,
+   "module": 8,
+   "topic": "8.4 DHCP Failover y Backups",
+   "type": "multi",
+   "select": 2,
+   "q": "55. Respecto a la alta disponibilidad (DHCP Failover) y las copias de seguridad de DHCP en Windows Server, ¿cuáles dos afirmaciones son correctas? (Elige dos.)",
+   "opts": [
+    "Windows Server realiza automáticamente una copia de seguridad de la base de datos DHCP cada 60 minutos en SystemRoot\\System32\\dhcp\\backup.",
+    "El modo 'Equilibrio de carga' (Load Balance) reparte el trabajo entre ambos servidores (ej. 50%/50%), mientras que 'Espera activa' (Hot Standby) deja al secundario en reserva hasta que cae el primario.",
+    "La restauración de una copia de seguridad DHCP se realiza en caliente sin detener ni reiniciar el servicio DHCP.",
+    "El parámetro MCLT (Maximum Client Lead Time) define el puerto UDP alternativo de replicación."
+   ],
+   "ans": [
+    0,
+    1
+   ],
+   "exp": "Tema 8 (Failover y Backup): Load Balance vs Hot Standby; backup automático cada 60 min; MCLT es el tiempo extra de gracia antes de que el secundario asuma el control total; restaurar obliga a detener y reiniciar el servicio DHCP.",
+   "hint": "Trampa Backup DHCP: Se hace cada 60 min en System32\\dhcp\\backup, pero al RESTAURAR sí detiene y reinicia el servicio DHCP."
+  },
+  {
+   "id": 56,
+   "module": 9,
+   "topic": "9.1 Estructura y Aplicación de GPOs",
+   "type": "single",
+   "q": "56. Si configuras dentro de una misma GPO una directiva en 'Configuración del equipo' y otra contradictoria en 'Configuración del usuario', ¿cuándo se aplica cada una y cuál prevalece?",
+   "opts": [
+    "La de Equipo se aplica al arrancar el sistema y la de Usuario al iniciar sesión; en caso de conflicto, la de Equipo siempre prevalece.",
+    "La de Usuario se aplica al arrancar el sistema y siempre prevalece sobre la de Equipo.",
+    "Ambas se aplican únicamente cuando el usuario pulsa el botón 'Guardar' en GPME.",
+    "Ninguna se aplica si no se enlaza directamente a un grupo de seguridad."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 9 (GPOs): Configuración del equipo se aplica en el arranque del SO y Configuración del usuario al iniciar sesión. En caso de conflicto, Configuración del equipo siempre gana. Además, GPME guarda los cambios al instante sin botón 'Guardar'.",
+   "hint": "Reglas GPO: Equipo = al arrancar (y siempre gana en conflicto). Usuario = al iniciar sesión. En GPME no existe botón Guardar."
+  },
+  {
+   "id": 57,
+   "module": 9,
+   "topic": "9.2 Enlace (Linking) y Orden de Aplicación",
+   "type": "multi",
+   "select": 2,
+   "q": "57. Sobre el enlace (linking) y el orden de precedencia de las Políticas de Grupo (GPO), ¿cuáles dos afirmaciones son verdaderas? (Elige dos.)",
+   "opts": [
+    "Las GPO se enlazan directamente sobre los grupos globales y contenedores predeterminados como Users.",
+    "A pesar de su nombre, las GPO NUNCA se enlazan a grupos de seguridad; solo se vinculan a Sitios, Dominios y Unidades Organizativas (OUs).",
+    "La GPO con Orden de vínculos más alto (ej. el número 5 abajo del todo) siempre machaca a la número 1.",
+    "Las GPO vinculadas a un mismo contenedor se ejecutan de abajo a arriba, por lo que la GPO situada más arriba (Orden de vínculos 1) se aplica al final y prevalece."
+   ],
+   "ans": [
+    1,
+    3
+   ],
+   "exp": "Tema 9 (Enlace y orden GPO): Solo se enlazan a Sitios, Dominios y OUs (nunca a grupos ni contenedores CN). Se procesan de abajo hacia arriba, de modo que la última en aplicarse (Orden 1, arriba) es la que manda.",
+   "hint": "Doble trampa GPO: 1) Nunca se enlazan a grupos (solo Sitios, Dominios y OUs); 2) Se ejecutan de abajo a arriba -> Orden 1 (arriba) es la última y gana."
+  },
+  {
+   "id": 58,
+   "module": 9,
+   "topic": "9.3 Refresco de GPO y Filtrado de Seguridad",
+   "type": "single",
+   "q": "58. ¿Cada cuánto tiempo se refrescan en segundo plano las GPOs en los equipos clientes por defecto y qué comando fuerza su aplicación inmediata?",
+   "opts": [
+    "Solo cuando se reinicia el Controlador de Dominio.",
+    "Cada 15 minutos, y se fuerza con `regsvr32 gpo.dll`.",
+    "Cada 60 minutos exactos sin desfase aleatorio, y se fuerza con `netsh gpo reload`.",
+    "Cada 90 minutos (más un desplazamiento aleatorio de 0 a 30 minutos), y se fuerza inmediatamente con `gpupdate` (o `gpupdate /force`)."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 9 (Refresco GPO): Intervalo por defecto = 90 minutos + desplazamiento aleatorio de 0 a 30 min (para no saturar el DC simultáneamente). Se fuerza con `gpupdate`.",
+   "hint": "Apuntes ASO: Refresco GPO = 90 min + aleatorio 0–30 min. Comando salvavidas = `gpupdate` / `gpupdate /force`."
+  },
+  {
+   "id": 59,
+   "module": 9,
+   "topic": "9.4 Directivas vs Preferencias y Estados",
+   "type": "single",
+   "q": "59. Necesitas mapear automáticamente una unidad de red compartida a los usuarios de un departamento mediante GPO, y por otro lado prohibirles el acceso al símbolo del sistema (cmd.exe). ¿En qué rama debes configurar cada acción?",
+   "opts": [
+    "Mapear la unidad de red en 'Preferencias > Configuración de Windows', y prohibir cmd.exe en 'Directivas > Plantillas administrativas' (estado Habilitada).",
+    "Ambas en 'Preferencias > Configuración de Panel de Control' con estado Deshabilitada.",
+    "Mapear la unidad de red en 'Directivas > Plantillas administrativas' y prohibir cmd.exe en 'Preferencias'.",
+    "Prohibir cmd.exe poniendo la directiva 'Impedir el acceso al símbolo del sistema' en estado 'Deshabilitada'."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Tema 9 (Directivas vs Preferencias): Las prohibiciones/restricciones estrictas van en Directivas > Plantillas administrativas (estado Habilitada para activar la prohibición). Las comodidades como mapear unidades de red van en Preferencias > Configuración de Windows.",
+   "hint": "Trampa de estado: Si la política se llama 'Impedir el acceso al símbolo del sistema', ponerla en 'Habilitada' ACTIVA el impedimento (prohíbe CMD)."
+  },
+  {
+   "id": 60,
+   "module": 9,
+   "topic": "9.5 Directivas de Auditoría y Event ID 4663",
+   "type": "single",
+   "q": "60. Has habilitado la directiva 'Auditar el acceso a objetos' (Correcto y Error) en la Default Domain Policy, pero el Visor de eventos (Seguridad) no registra ningún acceso a la carpeta C:\\CLAVES. ¿Qué segundo paso obligatorio falta?",
+   "opts": [
+    "Mover la carpeta C:\\CLAVES dentro del contenedor cn=Users.",
+    "Ir a Propiedades de la carpeta C:\\CLAVES > Seguridad > Opciones avanzadas > pestaña Auditoría y especificar qué usuarios/grupos (ej. Todos) y qué acciones vigilar, revisando luego el Event ID 4663.",
+    "Ejecutar `regsvr32 schmmgmt.dll` en el cliente.",
+    "Reiniciar el servicio DHCP para que vuelque los logs al Visor de eventos."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 9 (Auditoría en dos pasos): 1) Activar 'Auditar el acceso a objetos' en la GPO; 2) Configurar la pestaña Auditoría en Propiedades avanzadas del objeto/carpeta concreta. Los accesos se registran con Event ID 4663 en Seguridad.",
+   "hint": "Regla de los 2 pasos de Auditoría: 1) GPO 'Auditar el acceso a objetos' + 2) Pestaña Auditoría en la carpeta. Event ID = 4663."
+  },
+  {
+   "id": 61,
+   "module": 1,
+   "topic": "1.1 Funciones del Sysadmin",
+   "type": "multi",
+   "select": 3,
+   "q": "61. Según la introducción del temario de ASO, ¿cuáles tres tareas forman parte de las responsabilidades habituales de un Administrador de Sistemas (Sysadmin)? (Elige tres.)",
+   "opts": [
+    "Instalación y configuración de software (SO, servicios y aplicaciones) y hardware (servidores, red, almacenamiento).",
+    "Gestión de copias de seguridad, políticas de seguridad y seguridad física y lógica.",
+    "Diseño de campañas de marketing digital y gestión de nóminas.",
+    "Administración de usuarios (altas, bajas, modificación, permisos y privilegios).",
+    "Desarrollo exclusivo de videojuegos 3D para clientes externos."
+   ],
+   "ans": [
+    0,
+    1,
+    3
+   ],
+   "exp": "Tema 1 (El Sysadmin): Sus tareas abarcan software, hardware, usuarios/permisos, inicio/apagado, registro de cambios, backups y seguridad física/lógica.",
+   "hint": "Apuntes ASO T1 (El Sysadmin): Responsable de software, hardware, usuarios, mantenimiento (inicio/apagado/cambios) y seguridad."
+  },
+  {
+   "id": 62,
+   "module": 1,
+   "topic": "1.1 Ubicación de un CPD",
+   "type": "single",
+   "q": "62. ¿Cuáles son los tres grandes factores que deben equilibrarse al elegir la ubicación geográfica de un CPD?",
+   "opts": [
+    "Licencias de software gratuito, número de empleados comerciales y proximidad a centros comerciales.",
+    "Disponibilidad de agua corriente para refrigeración directa por inundación, clima tropical húmedo y acceso público abierto.",
+    "Coste económico (terreno, impuestos, seguros), infraestructuras cercanas (energía, carreteras, telecomunicaciones, bomberos) y riesgo (inundaciones, incendios, terremotos, robos).",
+    "Cercanía a playas turísticas, altura sobre el nivel del mar superior a 3.000 metros y ausencia de carreteras."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 1 (El CPD): El diseño geográfico equilibra Coste económico, Infraestructuras cercanas y Riesgo ambiental/físico.",
+   "hint": "Apuntes ASO T1: 3 factores de ubicación del CPD -> Coste económico + Infraestructuras cercanas + Riesgo."
+  },
+  {
+   "id": 63,
+   "module": 1,
+   "topic": "1.1 Cableado en el CPD",
+   "type": "single",
+   "q": "63. ¿Por dónde discurre habitualmente el cableado eléctrico y de datos dentro de un CPD para facilitar su mantenimiento y ventilación?",
+   "opts": [
+    "Únicamente de forma inalámbrica mediante Wi-Fi.",
+    "Por el interior de las tuberías de extinción de gases.",
+    "Suelto por el suelo de los pasillos fríos cubierto con alfombrillas.",
+    "Por un falso suelo técnico o mediante bandejas en el techo, utilizando líneas redundantes."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 1 (CPD - Cableado): El cableado discurre por falso suelo técnico o bandejas superiores en el techo con líneas redundantes de datos y electricidad.",
+   "hint": "Apuntes ASO T1: Cableado por falso suelo o bandejas en el techo, siempre con líneas redundantes."
+  },
+  {
+   "id": 64,
+   "module": 1,
+   "topic": "1.4 Almacenamiento HDD vs SSD",
+   "type": "single",
+   "q": "64. En la elección de discos para un servidor, ¿qué característica diferencia a los discos SSD frente a los HDD mecánicos según el temario?",
+   "opts": [
+    "Los SSD se emplean exclusivamente para archivo histórico frío y nunca para datos frecuentes.",
+    "Los SSD son mucho más rápidos y robustos al carecer de partes móviles, pero sus celdas tienen ciclos de escritura limitados y su precio es entre 3 y 10 veces superior.",
+    "Los HDD son más rápidos en lectura/escritura y resistentes a golpes que los SSD.",
+    "Los SSD son más baratos por gigabyte y tienen ciclos de escritura infinitos."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 1 (Almacenamiento): Los SSD aportan velocidad y robustez sin partes móviles, pero tienen límite de ciclos de escritura y cuestan entre 3 y 10 veces más que los HDD.",
+   "hint": "Apuntes ASO T1: SSD = rápidos/robustos, ciclos de escritura limitados, 3–10x más caros. HDD = baratos, gran capacidad, partes mecánicas frágiles."
+  },
+  {
+   "id": 65,
+   "module": 1,
+   "topic": "1.4 Cálculo de Capacidad RAID",
+   "type": "match",
+   "q": "65. Dispones de 4 discos idénticos de 2 TB cada uno. Empareja cada nivel RAID con la capacidad útil total resultante.",
+   "choices": [
+    "4 TB ((N / 2) × tamaño)",
+    "2 TB (tamaño de 1 disco)",
+    "8 TB (N × tamaño)",
+    "6 TB ((N - 1) × tamaño)"
+   ],
+   "pairs": [
+    {
+     "prompt": "RAID 0 (Striping)",
+     "ans": "8 TB (N × tamaño)"
+    },
+    {
+     "prompt": "RAID 1 (Mirroring)",
+     "ans": "2 TB (tamaño de 1 disco)"
+    },
+    {
+     "prompt": "RAID 5 (Striping con paridad distribuida)",
+     "ans": "6 TB ((N - 1) × tamaño)"
+    },
+    {
+     "prompt": "RAID 10 (División de espejos)",
+     "ans": "4 TB ((N / 2) × tamaño)"
+    }
+   ],
+   "exp": "Tema 1 (Fórmulas RAID con 4 discos de 2 TB): RAID 0 = 4×2 = 8 TB; RAID 1 = 2 TB; RAID 5 = (4-1)×2 = 6 TB; RAID 10 = (4/2)×2 = 4 TB.",
+   "hint": "Fórmulas con N discos: RAID 0 = N | RAID 1 = 1 | RAID 5 = N-1 | RAID 01/10 = N/2."
+  },
+  {
+   "id": 66,
+   "module": 1,
+   "topic": "1.4 Bit de Paridad en RAID 5",
+   "type": "single",
+   "q": "66. En el ejemplo del temario sobre paridad par en RAID 5, si el dato original es `0111001` (que contiene 4 unos, un número par), ¿qué cadena de 8 bits se almacena al añadir el bit de paridad?",
+   "opts": [
+    "10001100 (se invierten todos los bits).",
+    "01110010 (se añade un 0 porque ya es par).",
+    "01110011 (se añade un 1 al final para indicar que originalmente tiene un número par de unos).",
+    "0111001 (no se añade ningún bit en RAID 5)."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 1 (RAID 5 - Paridad): Según el ejemplo exacto de la página 14 del PDF, al tener 0111001 un número par de unos (4 unos), se añade un 1 al final formando 01110011.",
+   "hint": "Ejemplo literal del PDF (pág. 14): 0111001 tiene 4 unos (par) -> se añade un 1 al final -> 01110011."
+  },
+  {
+   "id": 67,
+   "module": 1,
+   "topic": "1.4 Soluciones NAS Software y Hardware",
+   "type": "single",
+   "q": "67. ¿Cuál de las siguientes opciones menciona exclusivamente soluciones SOFTWARE libres/especializadas para montar un NAS sobre hardware de PC o servidor?",
+   "opts": [
+    "QNAP, Synology y Active Directory.",
+    "FreeNAS, XigmaNAS y OpenMediaVault.",
+    "Hyper-V, VMware y VirtualBox.",
+    "Nano Server, Server Core y MS-DOS."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 1 (Almacenamiento NAS): FreeNAS, XigmaNAS y OpenMediaVault son distribuciones software para NAS; QNAP y Synology son fabricantes de hardware NAS dedicado.",
+   "hint": "Apuntes ASO T1: NAS Software = FreeNAS, XigmaNAS, OpenMediaVault. NAS Hardware dedicado = QNAP, Synology."
+  },
+  {
+   "id": 68,
+   "module": 2,
+   "topic": "2.1 Historia de Windows",
+   "type": "single",
+   "q": "68. ¿Qué versión de Windows introdujo por primera vez los Grupos de Trabajo (Workgroups) para interoperabilidad en LAN, y qué versión posterior abandonó el nombre 'NT' manteniendo dos líneas (clientes/PYMES y servidores)?",
+   "opts": [
+    "Windows 95 introdujo los Workgroups, y Windows XP abandonó el nombre NT.",
+    "Windows 3.11 para trabajo en grupo introdujo los Workgroups, y Windows 2000 (sucesor de NT 4.0) abandonó el nombre NT.",
+    "Windows 1.0 introdujo los Workgroups, y Windows Server 2016 abandonó el nombre NT.",
+    "Windows ME introdujo los Workgroups, y Windows NT 3.51 abandonó el nombre NT."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 2 (Familia Windows): Windows 3.11 (Windows for Workgroups) añadió soporte de red local; Windows 2000 (lanzado en febrero de 2000 tras NT 4.0) abandonó la marca NT.",
+   "hint": "Apuntes ASO T1: Windows 3.11 = trabajo en grupo; Windows 95 = 32 bits + Plug & Play; Windows 2000 = abandona el nombre NT."
+  },
+  {
+   "id": 69,
+   "module": 2,
+   "topic": "2.1 Niveles de Windows NT",
+   "type": "single",
+   "q": "69. ¿Cuáles son los cuatro niveles arquitectónicos de Windows NT que le permiten mantener una visión uniforme del hardware subyacente (CISC, RISC, mono o multiprocesador)?",
+   "opts": [
+    "BIOS, MS-DOS, Shell y Explorador de archivos.",
+    "Núcleo (Kernel), Capa de abstracción de hardware (HAL), Servicios del sistema y Subsistemas.",
+    "Bosque, Árbol, Dominio y Unidad Organizativa.",
+    "TCP, IP, NetBIOS y SMB."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 2 (Windows NT): Los cuatro niveles son: Núcleo, Capa de abstracción de hardware (HAL), Servicios del sistema y Subsistemas.",
+   "hint": "Apuntes ASO T1 (pág. 21): 4 niveles de NT -> Núcleo + HAL + Servicios del sistema + Subsistemas."
+  },
+  {
+   "id": 70,
+   "module": 2,
+   "topic": "2.2 Características de Unix",
+   "type": "single",
+   "q": "70. ¿Qué característica de Unix permite acceder de forma uniforme a cualquier fichero o periférico sin importar dónde se encuentre físicamente?",
+   "opts": [
+    "Licencia propietaria cerrada.",
+    "Independencia respecto a los dispositivos.",
+    "Dependencia exclusiva del hardware PDP-7.",
+    "Ejecución monotarea monousuario."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 2 (Características de Unix): Interactivo, Multitarea, Multiusuario, Independencia respecto a los dispositivos (tratamiento uniforme), Portabilidad (escrito en C) y Facilidad de trabajo en red (NFS/RFS).",
+   "hint": "Apuntes ASO T1 (pág. 24): En Unix todo se trata de forma uniforme como ficheros -> Independencia respecto a los dispositivos."
+  },
+  {
+   "id": 71,
+   "module": 4,
+   "topic": "4.1 Requisitos Mínimos WS2016",
+   "type": "single",
+   "q": "71. ¿Cuáles son los requisitos mínimos de hardware establecidos en el temario para instalar Windows Server 2016?",
+   "opts": [
+    "Procesador de 64 bits a 3,0 GHz, 16 GB de RAM y 500 GB de disco duro.",
+    "Procesador de 64 bits a 1,4 GHz, 512 MB de RAM y 32 GB de espacio en disco duro.",
+    "Procesador de 32 bits a 2,0 GHz, 4 GB de RAM y 120 GB de disco duro.",
+    "Procesador ARM de 1,0 GHz, 256 MB de RAM y 10 GB de disco duro."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 4 (Introducción WS2016): Requisitos mínimos oficiales: 32 GB de disco duro, procesador de 64 bits a 1,4 GHz y 512 MB de RAM.",
+   "hint": "Dato exacto del PDF (pág. 49): 32 GB disco + CPU 64 bits 1,4 GHz + 512 MB RAM."
+  },
+  {
+   "id": 72,
+   "module": 4,
+   "topic": "4.2 Versión Inicial en Prácticas",
+   "type": "single",
+   "q": "72. En las prácticas de introducción a servidores de tus apuntes, ¿con qué edición específica de Windows Server se parte antes de promocionar a dominio y por qué viene configurada en Workgroup?",
+   "opts": [
+    "Hyper-V Server 2016 con interfaz gráfica completa.",
+    "Windows 10 Home, que incluye el rol AD DS preinstalado.",
+    "Windows Server 2016 Datacenter, que no admite Active Directory.",
+    "Windows Storage Server 2016 Workgroup Edition, que funciona como un appliance de almacenamiento de perfil bajo (1 core, hasta 32 GB RAM y 50 usuarios) y puede unirse a dominio pero no ser DC."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 4 (Apuntes ASO): Windows Storage Server 2016 Workgroup Edition es un appliance de almacenamiento que viene en Workgroup por defecto, soporta hasta 50 usuarios y puede unirse a un dominio pero no soporta otros roles como DC.",
+   "hint": "Apuntes ASO (Instalación WS): Storage Server 2016 Workgroup Edition -> storage appliance, hasta 50 usuarios, viene en Grupo de Trabajo."
+  },
+  {
+   "id": 73,
+   "module": 4,
+   "topic": "4.3 Roles vs Características",
+   "type": "single",
+   "q": "73. En el Administrador del Servidor de Windows Server, ¿cuál es la diferencia conceptual entre un 'Rol de servidor' y una 'Característica' (o función)?",
+   "opts": [
+    "Los Roles son gratuitos y las Características requieren licencia CAL adicional cada una.",
+    "Un Rol solo se instala en clientes Windows 10 y una Característica solo en Linux.",
+    "Un Rol establece la función principal del servidor (ej. AD DS, DNS, DHCP), mientras que una Característica añade funcionalidades auxiliares (ej. Copias de seguridad, cliente Telnet/FTP).",
+    "No existe ninguna diferencia: 'Servicios de dominio de Active Directory' es una Característica y 'Copias de seguridad' es un Rol."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 4 (Instalación AD): Roles = componentes software que establecen la función principal del servidor (AD DS, DNS); Características = componentes que añaden funcionalidades complementarias.",
+   "hint": "Apuntes ASO (Instalación AD): Rol = función principal (AD DS). Característica/Función = complemento auxiliar (copias de seguridad, cliente FTP)."
+  },
+  {
+   "id": 74,
+   "module": 4,
+   "topic": "4.3 Roles Automáticos en el Primer DC",
+   "type": "single",
+   "q": "74. Tras promocionar el primer Controlador de Dominio en un nuevo bosque (con DNS integrado), ¿qué tres roles aparecen activos en el panel del Administrador del Servidor?",
+   "opts": [
+    "AD DS, WDS y Servicios de Impresión.",
+    "AD DS, Servidor DHCP y Servidor de Fax.",
+    "Hyper-V, Servicios de Escritorio Remoto y Servidor Web IIS.",
+    "AD DS, DNS y Servicios de archivos y almacenamiento (necesario para compartir SYSVOL)."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 4 (Promoción CD): Al promocionar el primer DC con DNS, el servidor desempeña 3 roles: AD DS, DNS y Servicios de archivos y almacenamiento (para compartir la carpeta SYSVOL).",
+   "hint": "Captura del PDF (pág. 64): Roles: 3 -> AD DS + DNS + Servicios de archivos y almacenamiento."
+  },
+  {
+   "id": 75,
+   "module": 5,
+   "topic": "5.3 Nombres Distintivos LDAP Anidados",
+   "type": "single",
+   "q": "75. Dentro del dominio `ADMINSOASIR.COM`, creas la OU `Alumnos`, dentro de ella la OU `Informatica`, y dentro el usuario `Marta`. ¿Cuál es su Nombre Distintivo (DN) exacto?",
+   "opts": [
+    "ou=Marta,ou=Informatica,ou=Alumnos,dc=ADMINSOASIR,dc=COM",
+    "cn=Marta,ou=Informatica,ou=Alumnos,dc=ADMINSOASIR,dc=COM",
+    "cn=Marta,ou=Alumnos,ou=Informatica,dc=ADMINSOASIR,dc=COM",
+    "cn=Marta,cn=Informatica,cn=Alumnos,dc=ADMINSOASIR,dc=COM"
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 5 (LDAP DN): Se lee de lo más específico a lo más general (de abajo hacia arriba en el árbol): primero el usuario (cn=Marta), luego la OU hija (ou=Informatica), luego la OU padre (ou=Alumnos) y al final los componentes de dominio (dc=ADMINSOASIR,dc=COM).",
+   "hint": "Orden DN: De dentro hacia fuera -> cn=Marta -> ou=Informatica -> ou=Alumnos -> dc=ADMINSOASIR,dc=COM."
+  },
+  {
+   "id": 76,
+   "module": 5,
+   "topic": "5.4 Error de Ayuda Online en un DC Nuevo",
+   "type": "single",
+   "q": "76. Al ejecutar `Get-Help New-ADUser -Online` en un Controlador de Dominio recién promocionado, se abre el navegador pero la web de Microsoft no carga. ¿Cuál es la causa?",
+   "opts": [
+    "El comando correcto es `Get-Help New-ADUser -Offline`.",
+    "El firewall de Windows bloquea el puerto 22 de salida.",
+    "PowerShell prohíbe abrir navegadores en cuentas de Administrador.",
+    "Al promocionar el DC, su configuración IP apunta a sí mismo como único servidor DNS y aún no tiene configurados reenviadores DNS para resolver nombres de Internet."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 5 (Apuntes ASO): Un DC recién promovido usa su propia IP (127.0.0.1 / IP local) como servidor DNS autoritativo de su zona y no sabe resolver dominios externos de Internet hasta configurar reenviadores DNS.",
+   "hint": "Apuntes ASO (Trampa de la ayuda PS): El DC apunta a sí mismo como DNS y aún no resuelve Internet; nunca cambies su DNS primario por uno público o romperás AD."
+  },
+  {
+   "id": 77,
+   "module": 5,
+   "topic": "5.5 Anidamiento Recursivo de Grupos",
+   "type": "single",
+   "q": "77. ¿Qué riesgo existe al anidar grupos libremente a partir del nivel funcional de dominio Windows Server 2003 y qué recomienda Microsoft para evitarlo?",
+   "opts": [
+    "Los grupos globales dejan de ser visibles en otros dominios del bosque.",
+    "Windows elimina automáticamente los usuarios que pertenezcan a más de dos grupos.",
+    "Se pueden crear bucles infinitos de membresía (ej. LOCAL1 dentro de LOCAL2 y LOCAL2 dentro de LOCAL1), por lo que no se recomienda meter grupos locales dentro de otros grupos locales.",
+    "Se borran los SIDs de todos los grupos de seguridad."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Tema 5 (Anidamiento de grupos): El anidamiento recursivo puede producir bucles infinitos; buena práctica: seguir AGDLP y evitar anidar grupos locales dentro de grupos locales.",
+   "hint": "Apuntes ASO (Anidamiento): Evita meter un grupo Local de Dominio dentro de otro grupo Local de Dominio para no crear bucles recursivos."
+  },
+  {
+   "id": 78,
+   "module": 6,
+   "topic": "6.2 Inicio de Sesión Dual en Clientes",
+   "type": "single",
+   "q": "78. Una vez unido un PC cliente al dominio, los usuarios aún pueden iniciar sesión de forma local (fuera del dominio) usando cuentas creadas en ese equipo. ¿Qué medida recomienda el temario para evitarlo?",
+   "opts": [
+    "Deshabilitar la combinación de teclas Ctrl+Alt+Supr.",
+    "Convertir todas las cuentas de dominio en cuentas de invitado local.",
+    "Desconectar el cable de red cada vez que se encienda el equipo.",
+    "Eliminar todas las cuentas de usuario locales del equipo cliente y dejar únicamente la cuenta de Administrador local con una contraseña desconocida por los usuarios."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 6 (Conexión clientes): Eliminar todas las cuentas de usuario locales (dejando solo el Administrador local protegido) obliga a los usuarios a iniciar sesión siempre con su cuenta de dominio.",
+   "hint": "Buena práctica de examen (Apuntes ASO): Borrar todas las cuentas de usuario locales del cliente y dejar solo Administrador local con contraseña secreta."
+  },
+  {
+   "id": 79,
+   "module": 6,
+   "topic": "6.3 Prueba Previa para DC Adicional",
+   "type": "single",
+   "q": "79. Antes de lanzar el asistente para promocionar un segundo servidor como Controlador de Dominio adicional de `ADMINSOASIR.COM`, ¿qué comprobación rápida recomienda el temario para verificar que la red y el DNS están bien configurados?",
+   "opts": [
+    "Crear un ámbito DHCP en el servidor nuevo antes de instalar AD DS.",
+    "Ejecutar `gpupdate /force` desde un cliente Windows 7.",
+    "Desinstalar el protocolo TCP/IPv4 en el DC inicial.",
+    "Ejecutar `ping ADMINSOASIR.COM` desde el servidor nuevo y comprobar que responde con la IP del DC inicial."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 6 (DC Adicional): Hacer `ping ADMINSOASIR.COM` confirma que el nuevo servidor resuelve el dominio a través del DNS del primer DC y tiene conectividad directa con él.",
+   "hint": "Apuntes ASO (DC Adicional): La prueba de fuego antes de promocionar es `ping ADMINSOASIR.COM` -> debe devolver la IP del DC1."
+  },
+  {
+   "id": 80,
+   "module": 6,
+   "topic": "6.4 Consola de Comprobación de Árboles y Dominios",
+   "type": "single",
+   "q": "80. Tras crear un dominio secundario (hijo) dentro de un árbol existente en el bosque, ¿qué consola gráfica de Windows Server permite visualizar y comprobar la jerarquía de dominios y sus relaciones de confianza?",
+   "opts": [
+    "Monitor de recursos.",
+    "Directiva de seguridad local.",
+    "Administración de discos.",
+    "Dominios y confianzas de Active Directory."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 6 (Dominio en bosque): La consola 'Dominios y confianzas de Active Directory' muestra los árboles, dominios hijos y relaciones de confianza del bosque.",
+   "hint": "Apuntes ASO (Dominio en bosque): Para comprobar la jerarquía de dominios hijos y confianzas -> consola 'Dominios y confianzas de Active Directory'."
+  },
+  {
+   "id": 81,
+   "module": 8,
+   "topic": "8.1 Respuesta DHCPNAK",
+   "type": "single",
+   "q": "81. Durante el proceso DORA de DHCP, ¿en qué situación envía el servidor un paquete `DHCPNAK` al cliente?",
+   "opts": [
+    "Cuando el servidor DHCP tiene más del 80% de direcciones disponibles.",
+    "Cuando el cliente solicita renovar o usar una IP que no pertenece a esa subred o ya no es válida, obligando al cliente a reiniciar el proceso DORA desde cero.",
+    "Siempre que un cliente solicita por primera vez una dirección IP.",
+    "Cuando el cliente tiene una reserva MAC configurada en el ámbito."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 8 (DORA): DHCPNAK (Negative Acknowledge) deniega la petición cuando la IP solicitada no es válida para esa red (por ejemplo, si el portátil cambió de subred) y obliga al cliente a enviar un nuevo DHCPDISCOVER.",
+   "hint": "Apuntes ASO (DHCP): DHCPNAK = denegación negativa -> el cliente vuelve al paso 1 (DHCPDISCOVER)."
+  },
+  {
+   "id": 82,
+   "module": 8,
+   "topic": "8.2 Filtrado por MAC en DHCP",
+   "type": "single",
+   "q": "82. En el servidor DHCP de Windows Server, ¿cómo vienen configurados por defecto los filtros por dirección MAC (Permitir y Denegar) y qué ocurre si habilitas únicamente la lista 'Permitir' (Allowlist)?",
+   "opts": [
+    "Vienen habilitados por defecto bloqueando todos los equipos nuevos.",
+    "Vienen deshabilitados por defecto; si habilitas solo 'Permitir', únicamente los dispositivos cuyas MAC estén en esa lista podrán recibir IP.",
+    "El filtrado MAC solo funciona en servidores DHCP sobre Linux.",
+    "Si habilitas 'Permitir', se bloquean las MAC de la lista y entran todas las demás."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Tema 8 (Filtrado MAC): Ambos filtros vienen deshabilitados por defecto. Allowlist = solo entran las MAC incluidas; Blocklist = entran todos excepto las MAC bloqueadas.",
+   "hint": "Apuntes ASO (DHCP): Filtros MAC deshabilitados por defecto. Lista de Permiso (Allowlist) = máxima restricción (solo pasan los apuntados)."
+  },
+  {
+   "id": 83,
+   "module": 9,
+   "topic": "9.1 Consola GPMC vs GPME vs gpedit.msc",
+   "type": "match",
+   "q": "83. Relaciona cada herramienta de directivas de Windows con su ámbito de administración.",
+   "choices": [
+    "GPME (Editor de administración de directivas de grupo)",
+    "GPMC (Administración de directivas de grupo)",
+    "gpedit.msc"
+   ],
+   "pairs": [
+    {
+     "prompt": "Gestiona únicamente las directivas locales de una máquina individual fuera de Active Directory.",
+     "ans": "gpedit.msc"
+    },
+    {
+     "prompt": "Consola centralizada de dominio para crear GPOs, enlazarlas a Sitios/Dominios/OUs, ver orden de vínculos y hacer backups.",
+     "ans": "GPMC (Administración de directivas de grupo)"
+    },
+    {
+     "prompt": "Se abre al pulsar 'Editar' sobre una GPO y permite modificar sus ramas internas de Equipo y Usuario.",
+     "ans": "GPME (Editor de administración de directivas de grupo)"
+    }
+   ],
+   "exp": "Tema 9 (Consolas GPO): gpedit.msc (local), GPMC (gestión global y enlaces de GPOs en AD), GPME (edición interna de políticas de una GPO).",
+   "hint": "Chuleta GPO: gpedit.msc = local | GPMC = gestión y enlaces en AD | GPME = editor interno de la GPO."
+  },
+  {
+   "id": 84,
+   "module": 9,
+   "topic": "9.2 Filtrado de Seguridad en GPO",
+   "type": "single",
+   "q": "84. Cuando creas una GPO nueva y la enlazas al dominio, ¿qué grupo aparece añadido por defecto en la sección 'Filtrado de seguridad' de la pestaña Ámbito?",
+   "opts": [
+    "Solo el grupo Administradores de empresas.",
+    "Ninguno (la lista aparece vacía hasta añadir un grupo manualmente).",
+    "Únicamente el grupo Invitados del dominio.",
+    "Usuarios autentificados (por lo que se aplicará a cualquier usuario con cuenta válida en el dominio)."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Tema 9 (Filtrado de seguridad): Por defecto viene incluido 'Usuarios autentificados'. Para excluir a un departamento (ej. técnicos), se quita 'Usuarios autentificados' y se añaden solo los grupos deseados, o se separa en otra OU.",
+   "hint": "Apuntes ASO (Filtrado GPO): Por defecto está 'Usuarios autentificados' -> afecta a todos los usuarios del dominio."
+  },
+  {
+   "id": 85,
+   "module": 9,
+   "topic": "9.4 Estados de una Política en GPME",
+   "type": "match",
+   "q": "85. Empareja cada uno de los tres estados posibles de una configuración dentro de una GPO con su comportamiento real.",
+   "choices": [
+    "No configurada",
+    "Deshabilitada",
+    "Habilitada"
+   ],
+   "pairs": [
+    {
+     "prompt": "Estado por defecto; la GPO no modifica este ajuste y permite que otra GPO o el valor de fábrica decida.",
+     "ans": "No configurada"
+    },
+    {
+     "prompt": "Activa la función o restricción descrita en el título de la política (ej. activa el bloqueo del Panel de control).",
+     "ans": "Habilitada"
+    },
+    {
+     "prompt": "Niega o apaga explícitamente la política, anulando lo que intentara imponer otra GPO de menor prioridad.",
+     "ans": "Deshabilitada"
+    }
+   ],
+   "exp": "Tema 9 (Estados GPO): No configurada (no interviene), Habilitada (aplica la directiva), Deshabilitada (niega explícitamente la directiva).",
+   "hint": "Apuntes ASO (Estados GPO): No configurada = 'paso de ella' | Habilitada = la enciendo | Deshabilitada = la niego explícitamente."
+  },
+  {
+   "id": 86,
+   "module": 4,
+   "topic": "4.5 Limpieza de Metadatos con ntdsutil",
+   "type": "single",
+   "q": "86. Tras forzar la eliminación de un Controlador de Dominio o sufrir un fallo irrecuperable de hardware sin poder degradarlo limpiamente, quedan metadatos huérfanos en el bosque que impiden borrar el dominio hijo. ¿Qué herramienta debes usar y desde qué consola?",
+   "opts": [
+    "El asistente gráfico 'Usuarios y equipos de Active Directory' (dsa.msc) desde un equipo cliente.",
+    "El comando `ipconfig /flushdns` ejecutado desde Windows PowerShell ISE.",
+    "La herramienta `ntdsutil` ejecutada desde el Símbolo del sistema (CMD) como Administrador (nunca desde PowerShell).",
+    "La herramienta `regsvr32 schmmgmt.dll` desde el Administrador de tareas."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Apuntes ASO (ntdsutil): Para limpiar metadatos huérfanos a bajo nivel se emplea `ntdsutil` desde CMD como Administrador (nunca desde PowerShell), eliminando primero el servidor caído y después el dominio huérfano.",
+   "hint": "Apuntes ASO (ntdsutil): Se ejecuta en CMD como Administrador (NUNCA desde PowerShell). Orden obligatorio: primero eliminar el servidor (DC) caído y después el dominio hijo huérfano."
+  },
+  {
+   "id": 87,
+   "module": 4,
+   "topic": "4.5 Limpieza de Metadatos con ntdsutil",
+   "type": "match",
+   "q": "87. Ordena la secuencia clave de comandos dentro de `ntdsutil` para eliminar un Controlador de Dominio huérfano conectado a un servidor raíz sano.",
+   "choices": [
+    "remove selected server",
+    "metadata cleanup",
+    "select operation target -> list domains / select domain NUM / list sites / select site NUM / list servers in site / select server NUM -> quit",
+    "connections -> connect to server SERVIDOR.DOMINIO.EXT -> quit"
+   ],
+   "pairs": [
+    {
+     "prompt": "Paso 1 (Entrar en modo de limpieza)",
+     "ans": "metadata cleanup"
+    },
+    {
+     "prompt": "Paso 2 (Enlazar con un DC raíz sano)",
+     "ans": "connections -> connect to server SERVIDOR.DOMINIO.EXT -> quit"
+    },
+    {
+     "prompt": "Paso 3 (Localizar y marcar dominio, sitio y servidor)",
+     "ans": "select operation target -> list domains / select domain NUM / list sites / select site NUM / list servers in site / select server NUM -> quit"
+    },
+    {
+     "prompt": "Paso 4 (Ejecutar el borrado definitivo del DC)",
+     "ans": "remove selected server"
+    }
+   ],
+   "exp": "Apuntes ASO (ntdsutil - Paso A): metadata cleanup -> connections (connect to server...) -> select operation target (list/select domain, site y server) -> remove selected server.",
+   "hint": "Apuntes ASO (ntdsutil): 1) metadata cleanup -> 2) connections (connect to server...) -> 3) select operation target (domain, site, server) -> 4) remove selected server."
+  },
+  {
+   "id": 88,
+   "module": 4,
+   "topic": "4.5 Limpieza de Metadatos con ntdsutil",
+   "type": "single",
+   "q": "88. En el proceso de limpieza de metadatos huérfanos con `ntdsutil` cuando ha caído el único DC de un dominio hijo (ej. `informatica.fpj23.edu`), ¿qué orden estricto debe seguirse y qué indica un código de error al ejecutar `remove selected server`?",
+   "opts": [
+    "Primero debe eliminarse el servidor (DC) huérfano y en un segundo paso el dominio hijo; un código de error indica que existen otros objetos dependientes en ntdsutil que deben borrarse antes.",
+    "Basta con ejecutar `remove selected domain` directamente sin seleccionar ningún servidor ni sitio previo.",
+    "Un código de error al ejecutar `remove selected server` significa que el servidor caído se ha reparado automáticamente.",
+    "Primero se elimina el dominio raíz del bosque y después el servidor caído; un error significa que debes ejecutarlo en PowerShell."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Apuntes ASO (ntdsutil): Primero se elimina el servidor (`remove selected server`) y luego el dominio (`remove selected domain`). Si surge un código de error, hay objetos dependientes previos que eliminar.",
+   "hint": "Apuntes ASO (ntdsutil): Primero se borra el servidor DC huérfano y luego el dominio hijo. Si sale un código de error, existen objetos dependientes previos que hay que limpiar."
+  },
+  {
+   "id": 89,
+   "module": 10,
+   "topic": "10.1 Perfiles Locales y Ruta por Defecto",
+   "type": "single",
+   "q": "89. En sistemas Windows modernos, ¿en qué ruta local se almacenan por defecto los perfiles de usuario y qué ocurre si en Active Directory dejas en blanco la casilla 'Ruta de acceso al perfil'?",
+   "opts": [
+    "Se guardan en `C:\\Documents and Settings\\<usuario>` y se sincronizan automáticamente con SYSVOL.",
+    "Se guardan en `C:\\Users\\<nombre_usuario>` y el usuario utiliza un perfil local exclusivo de cada máquina cliente donde inicie sesión.",
+    "Se guardan en `C:\\Windows\\System32\\Profiles` y funcionan como perfiles obligatorios de solo lectura.",
+    "El usuario no puede iniciar sesión en el dominio hasta que se configure una ruta UNC obligatoria."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Apuntes ASO T10 (Perfiles Locales): En sistemas modernos se guardan en `C:\\Users\\<nombre_usuario>` (en XP era Documents and Settings). Si la ruta en AD está vacía, se crea un perfil local distinto en cada equipo.",
+   "hint": "Apuntes ASO T10: Ruta moderna = `C:\\Users\\<usuario>` (XP era Documents and Settings). Casilla 'Ruta de acceso al perfil' vacía = Perfil Local independiente en cada PC."
+  },
+  {
+   "id": 90,
+   "module": 10,
+   "topic": "10.1 Inconvenientes de los Perfiles Locales",
+   "type": "multi",
+   "select": 3,
+   "q": "90. ¿Cuáles son los tres problemas principales que presentan los Perfiles de Usuario Locales en un entorno empresarial con muchos equipos? (Elige tres.)",
+   "opts": [
+    "Las copias de seguridad son ineficientes porque obligan a respaldar equipo por equipo.",
+    "Si el usuario cambia de ordenador al día siguiente, se crea un perfil nuevo vacío y no encuentra sus archivos del día anterior.",
+    "Si se avería el disco duro local del equipo, se pierden todos los datos personales guardados en el perfil.",
+    "Saturan continuamente el ancho de banda de la red porque escriben cada archivo en el servidor en tiempo real.",
+    "Impiden que el usuario pueda iniciar sesión con su cuenta de dominio en más de un equipo."
+   ],
+   "ans": [
+    0,
+    1,
+    2
+   ],
+   "exp": "Apuntes ASO T10 (Perfiles Locales): Sus tres inconvenientes en empresa son: perfil vacío al cambiar de PC, pérdida de datos si falla el disco local y backups ineficientes equipo por equipo.",
+   "hint": "Apuntes ASO T10 (Problemas Perfil Local): 1) Escritorio vacío al cambiar de PC; 2) Pérdida de datos si muere el disco local; 3) Backups equipo por equipo."
+  },
+  {
+   "id": 91,
+   "module": 10,
+   "topic": "10.2 Mecánica de los Perfiles Móviles",
+   "type": "single",
+   "q": "91. ¿Cómo funciona exactamente un Perfil de Usuario Móvil (Roaming Profile) durante una sesión de trabajo en un dominio Windows?",
+   "opts": [
+    "El usuario lee y escribe cada archivo directamente sobre la red en tiempo real sin crear nunca ninguna copia local.",
+    "Solo copia los accesos directos del escritorio pero nunca las carpetas Documentos ni la configuración del registro.",
+    "Los cambios realizados durante la sesión se descartan automáticamente al cerrar sesión para mantener el perfil limpio.",
+    "Al iniciar sesión se descarga una copia local en caché al equipo cliente, el usuario trabaja contra esa copia local y al cerrar sesión se sincronizan los cambios de vuelta al servidor."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Apuntes ASO T10 (Trampa de examen - Perfiles Móviles): Para no saturar la red, Windows copia el perfil móvil a una caché local al iniciar sesión, trabaja en local y sube los cambios al servidor al cerrar sesión.",
+   "hint": "Trampa de examen ASO T10: El usuario NO trabaja en tiempo real sobre la red -> al entrar baja copia local, trabaja en local y al cerrar sesión sincroniza hacia el servidor."
+  },
+  {
+   "id": 92,
+   "module": 10,
+   "topic": "10.2 Caída del Servidor y Variable %username%",
+   "type": "multi",
+   "select": 2,
+   "q": "92. Respecto a los Perfiles Móviles en Active Directory, ¿cuáles dos afirmaciones son correctas? (Elige dos.)",
+   "opts": [
+    "Si el servidor cae durante la sesión y el usuario cierra sesión sin red, al volver a conectarse más adelante Windows combina ambos perfiles prevaleciendo los archivos con fecha de modificación más reciente.",
+    "Configurar la ruta como `\\\\servidor\\carpeta\\%username%` hace que Windows cree automáticamente la carpeta del usuario al iniciar sesión por primera vez con permisos exclusivos para él.",
+    "La variable `%username%` solo funciona si se escribe en mayúsculas y seguida de la extensión `.V2`.",
+    "Es recomendable asignar el mismo perfil móvil a una cuenta compartida simultáneamente por 20 alumnos en un aula."
+   ],
+   "ans": [
+    0,
+    1
+   ],
+   "exp": "Apuntes ASO T10: `%username%` crea la carpeta con permisos exclusivos automáticamente. Si hay conflicto de sincronización tras caída del servidor, gana el archivo más reciente (por eso nunca se usan perfiles móviles en cuentas compartidas).",
+   "hint": "Apuntes ASO T10: `\\\\servidor\\recurso\\%username%` crea carpeta y permisos solos. En sincronización tras caída gana el archivo con fecha más reciente -> nunca usar en cuentas compartidas."
+  },
+  {
+   "id": 93,
+   "module": 10,
+   "topic": "10.3 Diagnóstico de Errores en Perfiles Móviles",
+   "type": "match",
+   "q": "93. Empareja cada mensaje de error de perfil móvil en Windows con su causa exacta.",
+   "choices": [
+    "\"Imposible leer el perfil\" (al iniciar sesión)",
+    "\"Imposible grabar/guardar el perfil\" (al cerrar sesión)",
+    "\"No se encuentra el perfil\" (al iniciar sesión)"
+   ],
+   "pairs": [
+    {
+     "prompt": "La ruta UNC escrita en Active Directory es incorrecta, la carpeta compartida no existe o el usuario no tiene permisos para llegar hasta ella.",
+     "ans": "\"No se encuentra el perfil\" (al iniciar sesión)"
+    },
+    {
+     "prompt": "La carpeta de perfil existe en el servidor, pero el usuario carece de permisos de Lectura sobre ella.",
+     "ans": "\"Imposible leer el perfil\" (al iniciar sesión)"
+    },
+    {
+     "prompt": "El usuario no tiene permisos de Escritura en la carpeta de red o el servidor se ha desconectado durante la sesión.",
+     "ans": "\"Imposible grabar/guardar el perfil\" (al cerrar sesión)"
+    }
+   ],
+   "exp": "Apuntes ASO T10 (Diagnóstico de errores): No se encuentra = ruta UNC errónea o sin acceso; Imposible leer = falta permiso de lectura al entrar; Imposible grabar = falta permiso de escritura o caída al salir.",
+   "hint": "Apuntes ASO T10: No se encuentra = ruta mal/no existe; Imposible leer = sin Lectura al entrar; Imposible grabar = sin Escritura o red caída al salir."
+  },
+  {
+   "id": 94,
+   "module": 10,
+   "topic": "10.4 Script de Inicio y Carpeta Particular",
+   "type": "single",
+   "q": "94. En la pestaña 'Perfil' de un usuario en Active Directory, ¿qué diferencia existe entre las dos opciones mutuamente excluyentes de 'Carpeta particular' (Home Folder)?",
+   "opts": [
+    "'Ruta de acceso local' monta el recurso sin asignarle letra de unidad, mientras que 'Conectar' asigna una letra de unidad fija (ej. Z:) apuntando a una ruta UNC para que aparezca en 'Este equipo'.",
+    "'Ruta de acceso local' borra los archivos al cerrar sesión, mientras que 'Conectar' los cifra con BitLocker.",
+    "'Conectar' solo sirve para discos USB locales y 'Ruta de acceso local' solo para servidores Linux NFS.",
+    "Ambas opciones se activan simultáneamente para duplicar el espacio en disco del usuario."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Apuntes ASO T10 (Carpeta particular): Son mutuamente excluyentes: 'Ruta de acceso local' monta sin letra de unidad, y 'Conectar' asigna una letra de unidad fija (ej. Z: o J:) a una ruta UNC.",
+   "hint": "Apuntes ASO T10 (Carpeta particular): Dos opciones excluyentes -> 'Ruta de acceso local' (sin letra de unidad) vs 'Conectar' (asigna letra fija Z: a una ruta UNC)."
+  },
+  {
+   "id": 95,
+   "module": 10,
+   "topic": "10.4 Script de Inicio de Sesión",
+   "type": "single",
+   "q": "95. ¿Por qué el campo 'Script de inicio de sesión' de la pestaña Perfil de un usuario en Active Directory se considera actualmente en desuso?",
+   "opts": [
+    "Porque hoy en día la ejecución de scripts al iniciar sesión se gestiona de forma centralizada mediante Políticas de Grupo (GPO).",
+    "Porque solo funciona cuando el usuario inicia sesión con un perfil temporal en `C:\\Users\\TEMP`.",
+    "Porque Windows Server 2016 eliminó por completo la posibilidad de ejecutar scripts por lotes (`.bat`).",
+    "Porque requiere instalar el servicio WINS en todos los equipos clientes."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Apuntes ASO T10 (Script de inicio): El apartado 'Script de inicio de sesión' en las propiedades individuales del usuario está en desuso porque actualmente se gestiona mediante GPO.",
+   "hint": "Apuntes ASO T10: 'Script de inicio de sesión' en propiedades del usuario está en desuso -> hoy se hace mediante GPOs."
+  },
+  {
+   "id": 96,
+   "module": 10,
+   "topic": "10.5 Perfiles Obligatorios (Mandatory Profiles)",
+   "type": "single",
+   "q": "96. ¿Qué es un Perfil de Usuario Obligatorio (Mandatory Profile) y qué archivo oculto dentro de la carpeta del perfil debe renombrarse para activarlo?",
+   "opts": [
+    "Es un perfil que impide iniciar sesión si el servidor está caído; se activa renombrando `SYSTEM.INI` a `SYSTEM.MAN`.",
+    "Es un perfil que sube todos los cambios del escritorio al servidor cada 5 minutos; se activa renombrando `NTUSER.MAN` a `NTUSER.DAT`.",
+    "Es un perfil local almacenado en `C:\\Users\\TEMP`; se activa renombrando `BOOTMGR` a `BOOT.MAN`.",
+    "Es un perfil móvil de solo lectura (ideal para aulas o cibercafés) que descarta los cambios al cerrar sesión; se activa renombrando `NTUSER.DAT` a `NTUSER.MAN`."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Apuntes ASO T10 (Perfiles Obligatorios): Es un perfil móvil de solo lectura donde los cambios no se suben al servidor al salir. Se consigue renombrando el fichero oculto `NTUSER.DAT` (que guarda HKEY_CURRENT_USER) a `NTUSER.MAN`.",
+   "hint": "Apuntes ASO T10: Perfil obligatorio = perfil móvil de solo lectura. Clave: renombrar `NTUSER.DAT` a `NTUSER.MAN`."
+  },
+  {
+   "id": 97,
+   "module": 10,
+   "topic": "10.5 Disponibilidad Offline en Perfil Obligatorio",
+   "type": "single",
+   "q": "97. Si un usuario tiene asignado un Perfil Obligatorio normal (`NTUSER.MAN`) y el servidor de archivos o Controlador de Dominio está caído cuando intenta iniciar sesión, ¿qué sucede?",
+   "opts": [
+    "El perfil obligatorio se convierte automáticamente en un perfil móvil de lectura y escritura.",
+    "El usuario SÍ puede iniciar sesión utilizando la copia en caché del perfil que hubiera quedado guardada previamente en el equipo local.",
+    "Windows rechaza radicalmente el inicio de sesión y bloquea la cuenta en Active Directory.",
+    "El equipo cliente formatea su partición local para liberar espacio."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Apuntes ASO T10 (Perfiles Obligatorios): A diferencia del Súper Obligatorio, en el Perfil Obligatorio normal el usuario sí puede iniciar sesión tirando de la copia en caché local si el servidor está caído.",
+   "hint": "Diferencia clave ASO T10: Obligatorio normal = SÍ entra con caché local si cae el servidor. Súper Obligatorio = NO deja iniciar sesión si cae el servidor."
+  },
+  {
+   "id": 98,
+   "module": 10,
+   "topic": "10.6 Creación de Perfil Obligatorio (Laboratorio)",
+   "type": "multi",
+   "select": 2,
+   "q": "98. Durante el proceso de laboratorio para crear un Perfil Obligatorio a partir de un usuario plantilla (ej. `Fantasma.V2`), ¿cuáles dos pasos son imprescindibles para evitar errores de permisos? (Elige dos.)",
+   "opts": [
+    "Tomar posesión (Propietario) de la carpeta asignándola al grupo `Administradores` con herencia hacia abajo (nunca a un usuario individual) y dar Control Total al grupo de usuarios.",
+    "Escribir la extensión `.V2` o `.V6` al final de la ruta del perfil en las propiedades de Active Directory (ej. `\\\\servidor\\Perfiles\\Fantasma.V2`).",
+    "Conservar intactas las carpetas `AppData\\Local` y `AppData\\LocalLow` dentro de la plantilla.",
+    "Cargar el archivo `NTUSER.DAT` como subárbol en `regedit.exe` (bajo `HKEY_USERS`) para dar Control Total interno al grupo de usuarios y luego descargar el subárbol."
+   ],
+   "ans": [
+    0,
+    3
+   ],
+   "exp": "Apuntes ASO T10 (Trampas de laboratorio): 1) Propietario = grupo Administradores; 2) Permisos NTFS + borrar AppData\\Local y LocalLow; 3) Permisos dentro del registro cargando NTUSER.DAT en regedit.exe; 4) En AD se escribe `\\\\servidor\\Perfiles\\Fantasma` SIN `.V2`.",
+   "hint": "Trampas de laboratorio Perfil Obligatorio: 1) Propietario = grupo Administradores; 2) Permisos internos en NTUSER.DAT vía regedit.exe (Cargar subárbol); 3) En AD se pone la ruta SIN `.V2`."
+  },
+  {
+   "id": 99,
+   "module": 10,
+   "topic": "10.6 Ruta en AD sin Extensión .V2/.V6",
+   "type": "single",
+   "q": "99. En el servidor de archivos la carpeta del perfil obligatorio se llama `Fantasma.V2` (o `Fantasma.V6`). ¿Cómo debes escribir la 'Ruta de acceso al perfil' en las propiedades de los usuarios en Active Directory?",
+   "opts": [
+    "`\\\\servidor\\Perfiles\\Fantasma` (sin escribir la extensión `.V2` ni `.V6`, ya que Windows la añade automáticamente).",
+    "`\\\\servidor\\Perfiles\\Fantasma.V2\\NTUSER.MAN` (incluyendo el nombre del fichero oculto).",
+    "`C:\\Users\\Fantasma.V2` (usando siempre una ruta local).",
+    "`\\\\servidor\\Perfiles\\Fantasma.V2.V6` (duplicando ambas versiones)."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Apuntes ASO T10 (Paso 5 laboratorio): Al asignar la ruta en Active Directory se escribe `\\\\servidor\\Perfiles\\Fantasma` omitiendo la extensión `.V2` o `.V6` que añade Windows automáticamente.",
+   "hint": "Trampa de nomenclatura ASO T10: Nunca pongas `.V2` ni `.V6` en la ruta de AD (`\\\\servidor\\Perfiles\\Fantasma`)."
+  },
+  {
+   "id": 100,
+   "module": 10,
+   "topic": "10.7 Perfiles Súper Obligatorios (Super-Mandatory)",
+   "type": "single",
+   "q": "100. ¿Cuál es la diferencia operativa entre un Perfil Obligatorio normal y un Perfil Súper Obligatorio (Super-Mandatory Profile), y cómo se nombra su carpeta?",
+   "opts": [
+    "Con el Súper Obligatorio el usuario sí puede guardar cambios permanentes en el servidor; se renombra la carpeta a `Usuario.SUP.V2`.",
+    "El Perfil Obligatorio normal bloquea el acceso sin red, mientras que el Súper Obligatorio siempre permite entrar offline.",
+    "Con el Súper Obligatorio, si el servidor está caído o no hay red, Windows rechaza el inicio de sesión (no usa caché local); se configura renombrando la carpeta a `Usuario.MAN.V2` (y en AD `\\\\servidor\\Perfiles\\Usuario.MAN`).",
+    "Ambos se configuran exactamente igual pero el Súper Obligatorio solo funciona en Windows XP."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Apuntes ASO T10 (Perfiles Súper Obligatorios): El obligatorio normal permite entrar usando caché local si cae el servidor; el Súper Obligatorio deniega el inicio de sesión si no hay servidor. Carpeta: `Olegario.MAN.V2`, ruta en AD: `\\\\servidor\\Perfiles\\Olegario.MAN`.",
+   "hint": "Apuntes ASO T10 (Súper Obligatorio): Si cae el servidor, NO deja iniciar sesión (no tira de caché). Carpeta = `Nombre.MAN.V2` | Ruta en AD = `\\\\servidor\\Perfiles\\Nombre.MAN`."
+  },
+  {
+   "id": 101,
+   "module": 10,
+   "topic": "10.8 Perfiles Temporales",
+   "type": "single",
+   "q": "101. Un usuario inicia sesión y Windows muestra el aviso 'Ha iniciado sesión con un perfil temporal'. ¿Dónde se crea este perfil y qué ocurre con los documentos que guarde durante esa sesión al cerrarla?",
+   "opts": [
+    "Se crea en `\\\\servidor\\SYSVOL\\TEMP` y se fusiona automáticamente con su perfil móvil al día siguiente.",
+    "Es un perfil configurado manualmente por el administrador para usuarios invitados que guarda sus datos en la nube.",
+    "Se crea en `C:\\Windows\\TempProfiles` y permanece guardado durante 30 días por seguridad.",
+    "Se crea en `C:\\Users\\TEMP` por un error al cargar su perfil real, y al cerrar sesión Windows borra todo el perfil temporal perdiéndose cualquier archivo guardado."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Apuntes ASO T10 (Perfiles Temporales): Mecanismo automático de emergencia ante fallo grave al cargar el perfil. Crea `C:\\Users\\TEMP` y lo elimina íntegramente al cerrar sesión.",
+   "hint": "Apuntes ASO T10 (Perfil Temporal): Se activa automáticamente por error al cargar el perfil real -> crea `C:\\Users\\TEMP` y al cerrar sesión se borra todo sin dejar rastro."
+  },
+  {
+   "id": 102,
+   "module": 10,
+   "topic": "10.9 Comparativa de Tipos de Perfil",
+   "type": "match",
+   "q": "102. Relaciona cada tipo de perfil de usuario de Windows con su comportamiento característico.",
+   "choices": [
+    "Perfil Súper Obligatorio",
+    "Perfil Obligatorio",
+    "Perfil Local",
+    "Perfil Móvil",
+    "Perfil Temporal"
+   ],
+   "pairs": [
+    {
+     "prompt": "Se guarda solo en el disco duro de cada PC cliente; si el usuario cambia de equipo encuentra un escritorio vacío.",
+     "ans": "Perfil Local"
+    },
+    {
+     "prompt": "Sigue al usuario por cualquier equipo del dominio y sincroniza sus cambios hacia el servidor al cerrar sesión.",
+     "ans": "Perfil Móvil"
+    },
+    {
+     "prompt": "Usa `NTUSER.MAN`; descarta cambios al cerrar sesión pero permite entrar con caché local si cae el servidor.",
+     "ans": "Perfil Obligatorio"
+    },
+    {
+     "prompt": "Carpeta `Nombre.MAN.V2`; descarta cambios al salir y prohíbe iniciar sesión si el servidor no responde.",
+     "ans": "Perfil Súper Obligatorio"
+    },
+    {
+     "prompt": "Generado por emergencia en `C:\\Users\\TEMP` ante error de carga; se autodestruye al cerrar sesión.",
+     "ans": "Perfil Temporal"
+    }
+   ],
+   "exp": "Apuntes ASO T10: Resumen comparativo de los 5 perfiles de usuario en Windows.",
+   "hint": "Apuntes ASO T10: Local (1 PC) | Móvil (sigue y guarda) | Obligatorio (NTUSER.MAN, solo lectura, permite caché offline) | Súper Obligatorio (.MAN.V2, bloquea login sin red) | Temporal (C:\\Users\\TEMP, error)."
+  },
+  {
+   "id": 103,
+   "module": 10,
+   "topic": "10.9 Contenido de un Perfil de Usuario",
+   "type": "single",
+   "q": "103. ¿Qué archivo oculto dentro de la carpeta del perfil de cada usuario almacena toda la configuración específica de su registro (`HKEY_CURRENT_USER`)?",
+   "opts": [
+    "`NTDS.dit`.",
+    "`NTUSER.DAT` (o `NTUSER.MAN` si el perfil es obligatorio).",
+    "`boot.ini`.",
+    "`HOSTS.TXT`."
+   ],
+   "ans": [
+    1
+   ],
+   "exp": "Apuntes ASO T10: El fichero oculto `NTUSER.DAT` contiene el subárbol `HKEY_CURRENT_USER` con las preferencias, escritorio y configuración del usuario.",
+   "hint": "Apuntes ASO T10: `NTUSER.DAT` = configuración del registro (`HKEY_CURRENT_USER`) del usuario."
+  },
+  {
+   "id": 104,
+   "module": 11,
+   "topic": "11.1 Arquitectura DNS y Estándares RFC",
+   "type": "single",
+   "q": "104. ¿Por qué colapsó el antiguo sistema centralizado basado en el archivo `HOSTS.TXT` de ARPANET y en qué estándares RFC está definido el DNS moderno actual?",
+   "opts": [
+    "Colapsó por usar bases de datos distribuidas; el DNS moderno volvió a usar un único archivo HOSTS.TXT global.",
+    "Colapsó por falta de soporte IPv6; el DNS moderno está definido en las RFC 882 y 883.",
+    "Colapsó porque usaba el puerto TCP 443; el DNS moderno está definido en la RFC 1918.",
+    "Colapsó por consumo de ancho de banda cuadrático, colisión de nombres duplicados y falta de gestión centralizada; el DNS moderno está definido en las RFC 1034 y 1035."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Apuntes ASO T11 (De HOSTS.TXT a DNS): HOSTS.TXT (mantenido por SRI) colapsó por tráfico cuadrático, nombres duplicados e imposibilidad de administración. Las RFC 882/883 fueron el diseño inicial y las RFC 1034 y 1035 definen el DNS moderno.",
+   "hint": "Pregunta clásica ASO T11: Diseño inicial = RFC 882 y 883 | DNS moderno actual = RFC 1034 y 1035."
+  },
+  {
+   "id": 105,
+   "module": 11,
+   "topic": "11.1 Espacio de Nombres Jerárquico y FQDN",
+   "type": "multi",
+   "select": 2,
+   "q": "105. Respecto a las reglas y límites del espacio de nombres jerárquico DNS y el FQDN, ¿cuáles dos afirmaciones son correctas? (Elige dos.)",
+   "opts": [
+    "Cada etiqueta entre puntos puede medir entre 1 y 63 caracteres, el árbol admite hasta 127 niveles de profundidad y el nombre completo no puede superar los 255 caracteres.",
+    "El dominio raíz no tiene nombre (0 caracteres) y se representa con un punto (.), mientras que prefijos como `www` o `ftp` son simples nombres de host/alias y no niveles de dominio DNS.",
+    "Un FQDN se escribe siempre empezando por el punto raíz a la izquierda (ej. `.com.cocacola.europa.ventas`).",
+    "DNS distingue estrictamente entre mayúsculas y minúsculas (WWW.MIDOMINIO.COM es distinto de www.midominio.com)."
+   ],
+   "ans": [
+    0,
+    1
+   ],
+   "exp": "Apuntes ASO T11 (Límites DNS): Etiqueta = 1 a 63 caracteres; profundidad máxima = 127 niveles; longitud total = 255 caracteres; insensible a mayúsculas/minúsculas; raíz = `.` (0 caracteres).",
+   "hint": "Trampa numérica DNS: Etiqueta = 1–63 chars | Niveles = máx. 127 | Longitud total = máx. 255 chars | Raíz = '.' (0 chars)."
+  },
+  {
+   "id": 106,
+   "module": 11,
+   "topic": "11.1 Dominios de Nivel Superior (TLD)",
+   "type": "match",
+   "q": "106. Empareja cada categoría de Dominio de Nivel Superior (TLD) que cuelga bajo la raíz (.) con su descripción.",
+   "choices": [
+    "gTLD (Dominios genéricos de 3 letras)",
+    "ccTLD (Dominios geográficos de 2 letras)",
+    "<ARPA>"
+   ],
+   "pairs": [
+    {
+     "prompt": "Dominio especial reservado exclusivamente para realizar búsquedas inversas (averiguar el nombre a partir de una IP).",
+     "ans": "<ARPA>"
+    },
+    {
+     "prompt": "Categoría que históricamente agrupaba 7 dominios genéricos como `.com`, `.org` o `.net`.",
+     "ans": "gTLD (Dominios genéricos de 3 letras)"
+    },
+    {
+     "prompt": "Basados en los códigos de país de la norma ISO (como `.es`, `.uk` o `.jp`), usados fuera de EE. UU.",
+     "ans": "ccTLD (Dominios geográficos de 2 letras)"
+    }
+   ],
+   "exp": "Apuntes ASO T11 (TLD): <ARPA> (búsquedas inversas in-addr.arpa), gTLD (.com, .org, .net...) y ccTLD (códigos de país ISO de 2 letras como .es o .jp).",
+   "hint": "Apuntes ASO T11 (TLDs): <ARPA> = búsquedas inversas | gTLD = genéricos (.com, .org, .net) | ccTLD = países ISO de 2 letras (.es, .jp)."
+  },
+  {
+   "id": 107,
+   "module": 11,
+   "topic": "11.2 Registros de Recursos (RR)",
+   "type": "match",
+   "q": "107. Relaciona cada tipo de Registro de Recurso (RR) de DNS con su función en Windows Server.",
+   "choices": [
+    "SRV",
+    "CNAME",
+    "PTR",
+    "SOA",
+    "A / AAAA"
+   ],
+   "pairs": [
+    {
+     "prompt": "Traduce un nombre de host a una dirección IPv4 de 32 bits (A) o IPv6 de 128 bits (AAAA).",
+     "ans": "A / AAAA"
+    },
+    {
+     "prompt": "Crea un alias o sobrenombre que apunta a otro nombre de host ya existente (ej. `www` -> `linux03`).",
+     "ans": "CNAME"
+    },
+    {
+     "prompt": "Registro inverso que traduce una dirección IP a un nombre de dominio dentro del árbol `in-addr.arpa`.",
+     "ans": "PTR"
+    },
+    {
+     "prompt": "Localiza qué servidor ofrece un servicio concreto en la red (vital para encontrar Controladores de Dominio en AD).",
+     "ans": "SRV"
+    },
+    {
+     "prompt": "Primer registro de cualquier zona; define el servidor maestro principal, el correo del administrador y tiempos de sincronización.",
+     "ans": "SOA"
+    }
+   ],
+   "exp": "Apuntes ASO T11 (Registros RR): A (IPv4), AAAA (IPv6), CNAME (alias), PTR (inverso in-addr.arpa), SRV (servicios/DCs en AD), NS (servidores de nombres) y SOA (primer registro, autoridad inicial).",
+   "hint": "Apuntes ASO T11 (RR): A = IPv4 | AAAA = IPv6 | CNAME = Alias | PTR = Inverso | SRV = Servicios (vital para AD) | SOA = Primer registro de zona."
+  },
+  {
+   "id": 108,
+   "module": 11,
+   "topic": "11.2 Estructura de un Registro de Recurso",
+   "type": "single",
+   "q": "108. En la estructura interna de un Registro de Recurso DNS (`LINUX03 3600 IN A 192.168.4.10`), ¿qué significa el símbolo `@` en el campo Propietario y qué indica un `TTL` de `0`?",
+   "opts": [
+    "`@` representa la clase Chaos Net (`CH`), y `TTL = 0` bloquea las consultas recursivas.",
+    "`@` indica que el registro está deshabilitado y `TTL = 0` fuerza la transferencia de zona.",
+    "`@` indica un registro inverso PTR, y un `TTL` de `0` significa que el registro dura 24 horas en caché.",
+    "`@` hace referencia al propio dominio raíz de la zona, y un `TTL` de `0` indica datos volátiles que nunca deben guardarse en caché."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Apuntes ASO T11 (Estructura RR): Owner `@` = dominio raíz de la zona; TTL = segundos en caché (`0` = nunca cachear, en SOA suele ser 1 hora = 3600s); Clase = `IN` (Internet).",
+   "hint": "Apuntes ASO T11 (Campos RR): Owner '@' = dominio raíz de la zona | TTL 0 = datos volátiles sin caché | Clase actual = 'IN' (Internet)."
+  },
+  {
+   "id": 109,
+   "module": 11,
+   "topic": "11.3 Tipos de Zonas DNS en Windows Server",
+   "type": "match",
+   "q": "109. Empareja cada tipo de zona DNS (Criterio B: quién puede escribir y dónde se guarda) con su descripción.",
+   "choices": [
+    "Zona de rutas internas (Stub Zone)",
+    "Principal estándar",
+    "Secundaria estándar",
+    "Integrada en Active Directory"
+   ],
+   "pairs": [
+    {
+     "prompt": "Zona editable (lectura/escritura) guardada como archivo de texto plano (`.dns`) en `System32\\DNS`; usada en servidores DNS que no son DC.",
+     "ans": "Principal estándar"
+    },
+    {
+     "prompt": "Zona editable almacenada dentro de la base de datos `NTDS.dit`, replicándose automáticamente entre todos los Controladores de Dominio.",
+     "ans": "Integrada en Active Directory"
+    },
+    {
+     "prompt": "Copia de solo lectura descargada de otro servidor principal para repartir carga, dar respaldo o convivir con DNS en UNIX.",
+     "ans": "Secundaria estándar"
+    },
+    {
+     "prompt": "Tarjeta de visita que guarda solo los datos mínimos (SOA, NS e IP del servidor jefe) para saber quién tiene autoridad sobre otra zona sin replicarla entera.",
+     "ans": "Zona de rutas internas (Stub Zone)"
+    }
+   ],
+   "exp": "Apuntes ASO T11 (Tipos de Zona): Principal estándar (archivo `.dns`), Integrada en AD (`NTDS.dit`, multimaster), Secundaria (solo lectura) y Stub Zone (solo SOA, NS e IP del maestro).",
+   "hint": "Apuntes ASO T11 (Zonas): Principal estándar = archivo `.dns` | Integrada en AD = dentro de `NTDS.dit` | Secundaria = solo lectura | Stub Zone = solo SOA + NS + IP maestro."
+  },
+  {
+   "id": 110,
+   "module": 11,
+   "topic": "11.3 Zona Directa vs Zona Inversa",
+   "type": "single",
+   "q": "110. ¿Para qué resulta imprescindible configurar una Zona de Búsqueda Inversa (basada en `in-addr.arpa` y registros `PTR`) en Windows Server?",
+   "opts": [
+    "Para traducir direcciones IP a nombres DNS, siendo imprescindible para herramientas de diagnóstico como `nslookup` y para los registros (logs) de servidores web como IIS.",
+    "Para traducir nombres web `www` a direcciones IPv4 de 32 bits.",
+    "Para almacenar las contraseñas de Active Directory en `NTDS.dit`.",
+    "Para que los clientes puedan encontrar los Controladores de Dominio mediante registros SRV."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Apuntes ASO T11 (Criterio A): La zona directa se crea automáticamente al promover AD DS, pero la zona inversa (IP -> nombre mediante PTR en `in-addr.arpa`) debe crearse y es vital para `nslookup` y logs de IIS.",
+   "hint": "Apuntes ASO T11 (Zona Inversa): Traduce IP -> Nombre con registros PTR en `in-addr.arpa`. Imprescindible para `nslookup` y logs de IIS."
+  },
+  {
+   "id": 111,
+   "module": 11,
+   "topic": "11.4 Servidores Raíz de Internet",
+   "type": "single",
+   "q": "111. Cuando un servidor DNS no tiene una respuesta en su zona local ni en su caché, ¿a cuántos servidores raíz (root-servers) principales de Internet puede consultar y cómo se nombran?",
+   "opts": [
+    "Únicamente a un servidor raíz central situado en Stanford (SRI).",
+    "A 255 servidores raíz repartidos uno por cada país ISO.",
+    "A 13 servidores raíz principales nombrados desde `A.ROOT-SERVERS.NET` hasta `M.ROOT-SERVERS.NET`.",
+    "A 7 servidores raíz nombrados según los 7 dominios genéricos `.com` a `.gov`."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Apuntes ASO T11 (Mecánica de consulta DNS): Existen 13 servidores raíz principales nombrados de `A.ROOT-SERVERS.NET` a `M.ROOT-SERVERS.NET`, que devuelven la referencia del servidor con autoridad (SOA) sobre el TLD solicitado.",
+   "hint": "Apuntes ASO T11: 13 servidores raíz (de A.ROOT-SERVERS.NET a M.ROOT-SERVERS.NET)."
+  },
+  {
+   "id": 112,
+   "module": 11,
+   "topic": "11.4 Consultas Recursivas vs Iterativas",
+   "type": "single",
+   "q": "112. ¿Qué diferencia existe entre una consulta DNS recursiva y una consulta DNS iterativa, y quién envía habitualmente cada una?",
+   "opts": [
+    "En la recursiva (enviada por equipos cliente) se exige la IP definitiva o un error obligando al servidor a preguntar a otros; en la iterativa (usada entre servidores DNS) el servidor devuelve la mejor respuesta o referencia que conoce sin consultar a terceros.",
+    "La recursiva la usan los servidores raíz entre sí y la iterativa la envían siempre los navegadores web de los clientes.",
+    "La consulta iterativa solo funciona para registros AAAA y la recursiva solo para registros PTR.",
+    "No existe ninguna diferencia: ambas devuelven siempre la lista completa de los 13 servidores raíz."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Apuntes ASO T11 (Recursivas vs Iterativas): Los clientes envían consultas recursivas (exigen respuesta final); los servidores DNS hablan entre sí mediante consultas iterativas (devuelven referencias al siguiente servidor).",
+   "hint": "Apuntes ASO T11: Cliente -> Servidor = Consulta Recursiva (quiere la respuesta final). Servidor <-> Servidor = Consulta Iterativa (devuelve pistas/referencias)."
+  },
+  {
+   "id": 113,
+   "module": 11,
+   "topic": "11.5 Caché Positiva, Negativa y Comandos CMD",
+   "type": "multi",
+   "select": 2,
+   "q": "113. Sobre la caché del servicio Cliente de DNS en Windows y sus comandos de gestión, ¿cuáles dos afirmaciones son correctas? (Elige dos.)",
+   "opts": [
+    "La caché negativa dura siempre 24 horas (86.400 segundos) para evitar tráfico innecesario.",
+    "El comando `ipconfig /displaydns` borra la caché DNS y reinicia el servicio Cliente DNS.",
+    "La caché negativa guarda respuestas de nombres inexistentes durante 300 segundos (5 minutos) por defecto, y el comando `ipconfig /flushdns` vacía tanto entradas positivas como negativas.",
+    "Si ningún servidor DNS responde durante 30 segundos, Windows hace fallar inmediatamente las peticiones siguientes sin esperar plazos."
+   ],
+   "ans": [
+    2,
+    3
+   ],
+   "exp": "Apuntes ASO T11 (Caché DNS): Caché positiva = según TTL; Caché negativa = 300 s (5 min); Caída total = 30 s; `ipconfig /displaydns` muestra la caché e `ipconfig /flushdns` la vacía.",
+   "hint": "Tiempos y comandos DNS Windows: Caché negativa = 300 s (5 min) | Caída DNS = 30 s | Ver = `ipconfig /displaydns` | Vaciar = `ipconfig /flushdns`."
+  },
+  {
+   "id": 114,
+   "module": 11,
+   "topic": "11.6 Actualización Dinámica y Opción 81 DHCP",
+   "type": "single",
+   "q": "114. En un entorno Windows Server con actualización dinámica de DNS activada, ¿cómo se reparten por defecto el registro de entradas `A` y `PTR` entre el cliente y el servidor DHCP?",
+   "opts": [
+    "El cliente DNS actualiza su propio registro `A` en la zona directa, mientras que el servidor DHCP actualiza el registro `PTR` en la zona inversa gracias a la Opción 81 (DHCP Client FQDN Option) enviada por el cliente.",
+    "Ninguno actualiza registros dinámicamente: en Windows Server todos los registros A y PTR deben crearse a mano.",
+    "El servidor DHCP actualiza exclusivamente el registro `A` y el cliente actualiza siempre el registro `SOA`.",
+    "El servidor DNS envía la Opción 81 al router para que cree una Stub Zone automática."
+   ],
+   "ans": [
+    0
+   ],
+   "exp": "Apuntes ASO T11 (Actualización dinámica): Por defecto, el cliente registra su `A` y envía la Opción 81 (FQDN) al DHCP para que el DHCP registre su `PTR` (aunque DHCP también puede configurarse para registrar ambos).",
+   "hint": "Apuntes ASO T11 (Actualización dinámica): Cliente -> registra su `A` | Servidor DHCP -> registra el `PTR` usando la Opción 81 (FQDN) del cliente."
+  },
+  {
+   "id": 115,
+   "module": 11,
+   "topic": "11.7 Delegación de Zonas DNS",
+   "type": "multi",
+   "select": 2,
+   "q": "115. Vas a delegar la administración de un subdominio (`subdominio.dominio.com`) hacia otro servidor DNS distinto. ¿Cuáles dos condiciones son obligatorias según los apuntes? (Elige dos.)",
+   "opts": [
+    "Debes borrar el registro SOA de la zona principal antes de crear la delegación.",
+    "El servidor delegado debe ser obligatoriamente un servidor UNIX con BIND anterior a la versión 4.9.4.",
+    "Las zonas DNS deben abarcar siempre un espacio de nombres contiguo (no se pueden mezclar subdominios de ramas distintas en una misma zona).",
+    "La zona superior debe tener creados tanto un registro `A` (host) como un registro `NS` (servidor de nombres) apuntando al servidor del nuevo dominio delegado."
+   ],
+   "ans": [
+    2,
+    3
+   ],
+   "exp": "Apuntes ASO T11 (Delegación de Zonas): Exige registro A + NS en la zona padre apuntando al servidor delegado, y las zonas DNS solo pueden abarcar un espacio de nombres contiguo.",
+   "hint": "Apuntes ASO T11 (Delegación): 1) Zona superior necesita registro `A` + `NS` del servidor delegado; 2) Espacio de nombres siempre contiguo."
+  },
+  {
+   "id": 116,
+   "module": 11,
+   "topic": "11.7 Reenviadores y Servidor Esclavo",
+   "type": "single",
+   "q": "116. En la pestaña 'Reenviadores' (Forwarders) de un servidor DNS de Windows Server, ¿qué ocurre si marcas la casilla 'No usar recursión'?",
+   "opts": [
+    "Habilitas el registro de depuración `%windir%\\System32\\Dns\\Dns.log`.",
+    "Activas la transferencia de zona comprimida con servidores BIND antiguos.",
+    "Configuras el servidor DNS como un servidor esclavo: si el reenviador no responde, no intentará resolver nada por sí mismo usando sus zonas o sugerencias de raíz.",
+    "Conviertes el servidor DNS en uno de los 13 servidores raíz principales de Internet."
+   ],
+   "ans": [
+    2
+   ],
+   "exp": "Apuntes ASO T11 (Trampa de examen - Servidor esclavo): Marcar 'No usar recursión' en Reenviadores convierte el servidor en esclavo (solo depende del forwarder y no usa sus root hints si este falla).",
+   "hint": "Trampa de examen ASO T11: Reenviadores + casilla 'No usar recursión' = Servidor esclavo."
+  },
+  {
+   "id": 117,
+   "module": 11,
+   "topic": "11.7 Sugerencias de Raíz y Registro de Depuración",
+   "type": "multi",
+   "select": 2,
+   "q": "117. Respecto a las pestañas 'Sugerencias de raíz' (Root Hints) y 'Registro de depuración' en el servidor DNS de Windows Server, ¿cuáles dos afirmaciones son correctas? (Elige dos.)",
+   "opts": [
+    "En los propios servidores raíz de Internet, el campo 'Sugerencias de raíz' debe estar completamente en blanco.",
+    "El registro de depuración viene desactivado por defecto porque consume mucha CPU y disco duro (guardándose en `%windir%\\System32\\Dns\\Dns.log`), por lo que solo se activa temporalmente para diagnosticar averías.",
+    "El registro de depuración viene activado de fábrica y borra automáticamente los logs cada 30 segundos.",
+    "En servidores multitarjeta, el servicio DNS solo escucha por defecto en la primera tarjeta Ethernet y bloquea las demás."
+   ],
+   "ans": [
+    0,
+    1
+   ],
+   "exp": "Apuntes ASO T11: En los servidores raíz, Root Hints va en blanco; Dns.log viene desactivado por defecto por alto consumo de CPU/disco; en servidores multitarjeta DNS escucha en todas las IPs por defecto hasta restringirlo en 'Interfaces'.",
+   "hint": "Detalles de test ASO T11: Root Hints en servidores raíz = en blanco | Dns.log = desactivado por defecto (alto consumo CPU/disco) | Multitarjeta = escucha en todas las IPs por defecto."
+  },
+  {
+   "id": 118,
+   "module": 11,
+   "topic": "11.8 Interoperabilidad con BIND y WINS",
+   "type": "match",
+   "q": "118. Empareja cada escenario de interoperabilidad DNS con la configuración necesaria en Windows Server.",
+   "choices": [
+    "Marcar 'No replicar este registro'",
+    "Desactivar 'Enlazar secundarios' (pestaña Avanzado)",
+    "Registro WINS-R en zona de búsqueda inversa",
+    "Registro WINS en zona de búsqueda directa"
+   ],
+   "pairs": [
+    {
+     "prompt": "Realizar transferencias de zona hacia servidores UNIX con BIND anterior a la versión 4.9.4.",
+     "ans": "Desactivar 'Enlazar secundarios' (pestaña Avanzado)"
+    },
+    {
+     "prompt": "Permitir que DNS consulte a WINS para resolver nombres NetBIOS directos (Windows 95/98 o UNIX antiguos).",
+     "ans": "Registro WINS en zona de búsqueda directa"
+    },
+    {
+     "prompt": "Permitir resolución inversa NetBIOS mediante WINS en zonas de búsqueda inversa.",
+     "ans": "Registro WINS-R en zona de búsqueda inversa"
+    },
+    {
+     "prompt": "Evitar errores al replicar zonas con servidores DNS secundarios que no son de Microsoft (no entienden WINS/WINS-R).",
+     "ans": "Marcar 'No replicar este registro'"
+    }
+   ],
+   "exp": "Apuntes ASO T11 (Interoperabilidad): BIND < 4.9.4 -> desactivar 'Enlazar secundarios'; WINS -> zona directa; WINS-R -> zona inversa; servidores DNS no-Microsoft -> marcar 'No replicar este registro'.",
+   "hint": "Apuntes ASO T11 (BIND y WINS): BIND < 4.9.4 = quitar 'Enlazar secundarios' | WINS = directa | WINS-R = inversa | No-Microsoft = 'No replicar este registro'."
+  },
+  {
+   "id": 119,
+   "module": 11,
+   "topic": "11.8 DNS vs WINS en Active Directory",
+   "type": "single",
+   "q": "119. ¿Qué relación existe entre DNS y WINS en una infraestructura moderna de Active Directory en Windows Server?",
+   "opts": [
+    "WINS es obligatorio para instalar Active Directory y DNS es completamente opcional.",
+    "Ambos protocolos utilizan exactamente la misma base de datos `HOSTS.TXT` sin registros SRV.",
+    "WINS sustituye por completo a DNS cuando se utilizan direcciones IPv6 de 128 bits.",
+    "DNS es obligatorio para Active Directory, mientras que WINS es obsoleto e inefectivo y solo se permite por compatibilidad con equipos antiguos si DNS ya está funcionando."
+   ],
+   "ans": [
+    3
+   ],
+   "exp": "Apuntes ASO T11 (DNS vs WINS): Hoy en día DNS es obligatorio para Active Directory; WINS es obsoleto y solo se usa como apoyo de compatibilidad antigua cuando DNS ya funciona.",
+   "hint": "Apuntes ASO T11: DNS = obligatorio para AD | WINS = obsoleto, solo compatibilidad antigua."
+  }
+ ],
+ "cheatSheet": [
+  {
+   "cat": "cpd",
+   "term": "Temperatura y Flujo de Aire en CPD",
+   "mod": "Tema 1",
+   "desc": "Temperatura ideal: 21 °C a 23 °C. Disposición en 'pasillos fríos' (aire frío entra por el frontal del rack) y 'pasillos calientes' (aire caliente sale por la parte trasera mediante turbinas)."
+  },
+  {
+   "cat": "cpd",
+   "term": "Medidas de Armarios Rack (U, 19\" y ETSI)",
+   "mod": "Tema 1",
+   "desc": "1U (altura) = 44,45 mm (1,75 pulgadas). Altura habitual de armario = 42U. Ancho estándar mundial = 19 pulgadas. Ancho estándar europeo ETSI = 21 pulgadas."
+  },
+  {
+   "cat": "cpd",
+   "term": "Formatos de Servidor: Torre, Rack y Blade",
+   "mod": "Tema 1",
+   "desc": "Torre: formato sobremesa para PYMEs sin CPD. Rack: formato más usado en CPD (1U, 2U, 4U). Blade: solo CPU + RAM + buses insertado en una carcasa compartida que da energía y red."
+  },
+  {
+   "cat": "cpd",
+   "term": "Seguridad Física y Extinción en CPD",
+   "mod": "Tema 1",
+   "desc": "Control de acceso biométrico/tarjetas. Cableado por falso suelo técnico o bandejas en techo con líneas redundantes. Extinción antiincendios con GASES que secuestran el oxígeno (nunca agua ni polvo)."
+  },
+  {
+   "cat": "cpd",
+   "term": "Tabla Maestra de Niveles RAID",
+   "mod": "Tema 1",
+   "desc": "• JBOD: Suma capacidades (N × disco), sin velocidad extra ni redundancia (Volumen distribuido en Windows).\n• RAID 0 (Striping): Mín. 2 discos. Capacidad = N × disco. Máxima velocidad, 0 tolerancia a fallos.\n• RAID 1 (Mirroring): Mín. 2 discos. Capacidad = 1 disco. Tolera N-1 fallos.\n• RAID 5 (Paridad distribuida): Mín. 3 discos. Capacidad = (N-1) × disco. Tolera 1 fallo.\n• RAID 01 vs RAID 10: Mín. 4 discos, capacidad N/2. RAID 01 aguanta 1 fallo; RAID 10 aguanta 1 fallo por cada espejo."
+  },
+  {
+   "cat": "cpd",
+   "term": "Hot Spare, NAS vs. SAN y Storage Spaces",
+   "mod": "Tema 1",
+   "desc": "Hot Spare: Disco de reserva en espera que reconstruye el array automáticamente ante un fallo. NAS: Almacenamiento en red TCP/IP por ficheros (CIFS/NFS; FreeNAS, OpenMediaVault, QNAP, Synology). Storage Spaces W10: Simple = JBOD, Two-way mirror = RAID 1, Three-way mirror = RAID 5."
+  },
+  {
+   "cat": "ad",
+   "term": "Windows NT: HAL, Capas y POSIX",
+   "mod": "Tema 2",
+   "desc": "4 niveles: Núcleo (Kernel), HAL (Hardware Abstraction Layer), Servicios del sistema y Subsistemas. Ejecución dividida en Modo Kernel (privilegiado) y Modo Usuario (limitado). POSIX: estándar IEEE de portabilidad UNIX."
+  },
+  {
+   "cat": "ad",
+   "term": "Unix y GNU/Linux (Licencia GPL)",
+   "mod": "Tema 2",
+   "desc": "Unix: 1969 ensamblador PDP-7 -> 1973 reescrito en C (portabilidad). System calls conmutan de modo usuario a modo kernel. GNU/Linux = Unix-Like. GPL: Free = libre (Libertades 0 a 3: ejecutar, estudiar, redistribuir, mejorar) + copyleft."
+  },
+  {
+   "cat": "ad",
+   "term": "Workgroup (P2P) vs. Dominio (AD DS)",
+   "mod": "Tema 3",
+   "desc": "Workgroup: Sin servidor central, cuentas locales en SAM de cada PC, usa SMB sobre NetBIOS (broadcast, no cruza routers). Dominio: Gestión centralizada con LDAP, Kerberos, DNS y Controladores de Dominio (DC)."
+  },
+  {
+   "cat": "ad",
+   "term": "Jerarquía AD: Bosque, Árbol, Dominio y OU",
+   "mod": "Tema 3",
+   "desc": "Bosque (Forest): Límite máximo de seguridad. Árbol (Tree): Dominios con espacio de nombres DNS contiguo. Dominio: Límite administrativo/replicación (mínimo 1 DC por dominio). OU: Contenedor interno para GPOs y delegación."
+  },
+  {
+   "cat": "ad",
+   "term": "Contenedores (CN) vs. Unidades Organizativas (OU)",
+   "mod": "Tema 5",
+   "desc": "• Contenedores (Users, Computers): Se crean AUTOMÁTICAMENTE, prefijo cn=, NO aceptan GPOs y NO permiten crear OUs dentro.\n• Unidades Organizativas (OU): Se crean MANUALMENTE, prefijo ou=, SÍ aceptan GPOs, SÍ permiten delegar control y SÍ admiten OUs anidadas."
+  },
+  {
+   "cat": "ad",
+   "term": "Nombres Distintivos (DN) en LDAP",
+   "mod": "Tema 5",
+   "desc": "Orden: De izquierda (más específico) a derecha (más general), acabando siempre en dc=. Ej: cn=Marta,ou=Informatica,ou=Alumnos,dc=ADMINSOASIR,dc=COM. Reglas: Case-insensitive (mayúsculas = minúsculas) y comillas obligatorias si hay espacios."
+  },
+  {
+   "cat": "ad",
+   "term": "Tipos y Ámbitos de Grupo + Estrategia AGDLP",
+   "mod": "Tema 5",
+   "desc": "Distribución: Sin SID, solo email, NO entra en ACLs. Seguridad: Con SID, SÍ entra en ACLs.\n• Global: Miembros solo de su dominio -> Permisos en todo el bosque.\n• Local de Dominio: Miembros de todo el bosque -> Permisos solo en su dominio.\n• Universal: Miembros y permisos en todo el bosque (sin grupos locales).\nEstrategia AGDLP: Accounts -> Globales -> Domain Local -> Permisos (AGUDLP en multidominio)."
+  },
+  {
+   "cat": "ad",
+   "term": "Maestros de Operaciones (FSMO) y Catálogo Global",
+   "mod": "Tema 7",
+   "desc": "• Bosque (1 por bosque): Maestro de Esquema (consola oculta: regsvr32 schmmgmt.dll + mmc) y Maestro de Nombres de Dominio (Dominios y confianzas).\n• Dominio (1 por dominio): Emulador de PDC (hora NTP y contraseñas), Maestro de RID (bloques SID) y Maestro de Infraestructura (referencias entre dominios) -> se transfieren en ADUC.\n• Catálogo Global (GC): Réplica completa de su dominio + parcial del resto del bosque; puede estar en varios DCs."
+  },
+  {
+   "cat": "comandos",
+   "term": "PowerShell Red y Firewall (WS2016)",
+   "mod": "Tema 4",
+   "desc": "• Rename-Computer <Nombre> (luego Restart-Computer)\n• Get-NetAdapter / Get-NetIPAddress\n• New-NetIPAddress -IPAddress 192.168.177.100 -InterfaceAlias Ethernet0 -AddressFamily IPv4 -PrefixLength 16\n• Set-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses 8.8.8.8\n• New-NetFirewallRule -Name PingSi -DisplayName PingSi -Protocol ICMPv4 -IcmpType 8 -Enabled True -Action Allow"
+  },
+  {
+   "cat": "comandos",
+   "term": "PowerShell Instalación y Degradación de AD DS",
+   "mod": "Tema 4",
+   "desc": "• Ver roles: Get-WindowsFeature -Name AD*\n• Instalar rol AD DS: Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools\n• Promover nuevo bosque: Install-ADDSForest -DomainName \"ADMINSOASIR.COM\"\n• Verificar DC: Get-ADDomainController\n• Degradar DC: Uninstall-ADDSDomainController -ForceRemoval -DemoteOperationMasterRole"
+  },
+  {
+   "cat": "comandos",
+   "term": "PowerShell Usuarios, OUs y Grupos en AD",
+   "mod": "Tema 5",
+   "desc": "• Crear OU: New-ADOrganizationalUnit -Name Direccion -Path \"dc=ADMINSOASIR,dc=COM\"\n• Crear usuario habilitado: New-ADUser -Name Ricardo -AccountPassword (ConvertTo-SecureString \"P4ssword\" -AsPlainText -Force) -Enabled $true\n• ¡Trampa!: Sin contraseña el usuario nace DESHABILITADO en cn=Users; -AccountPassword exige SecureString (nunca String plano)."
+  },
+  {
+   "cat": "comandos",
+   "term": "Consolas Ejecutables (.msc / .exe) en Windows Server",
+   "mod": "Tema 5 / 7 / 9",
+   "desc": "• dsac.exe: Centro de Administración de Active Directory (ADAC, recomendada, con Historial PowerShell).\n• dsa.msc: Usuarios y Equipos de Active Directory (ADUC, obligatoria para Delegar Control).\n• lusrmgr.msc: Usuarios y grupos locales (NO funciona en un DC).\n• gpedit.msc: Directivas de grupo locales | GPMC: Directivas de grupo en dominio.\n• eventvwr.exe: Visor de eventos (Seguridad -> Event ID 4663 acceso a objetos)."
+  },
+  {
+   "cat": "comandos",
+   "term": "Comando gpupdate y Refresco de GPOs",
+   "mod": "Tema 9",
+   "desc": "gpupdate / gpupdate /force fuerza la descarga y aplicación inmediata de las GPOs pendientes en el cliente sin esperar el intervalo por defecto de 90 minutos (+ 0 a 30 min aleatorios)."
+  },
+  {
+   "cat": "trampas",
+   "term": "Trampa 1: Degradación de DC y Metadatos Huérfanos",
+   "mod": "Tema 4",
+   "desc": "1) No puedes quitar el rol AD DS sin degradar primero ('Disminuir el nivel de este controlador de dominio').\n2) 'Forzar la eliminación' deja metadatos huérfanos y pierde cambios no replicados.\n3) Eliminar el último DC exige ser Administrador de empresas y obliga a fijar nueva contraseña de Administrador local."
+  },
+  {
+   "cat": "trampas",
+   "term": "Trampa 2: Delegación de Control y Unión de Clientes",
+   "mod": "Tema 6",
+   "desc": "• Delegar control NO existe en ADAC: hazlo en ADUC (clic derecho OU > Delegar control) sobre un Grupo Local de Dominio. Para auditarlo: Ver > Características avanzadas.\n• Unir cliente al dominio: DNS del cliente = IP del DC. NO requiere ser Administrador del dominio (vale cualquier usuario estándar del dominio)."
+  },
+  {
+   "cat": "trampas",
+   "term": "Trampa 3: DC Adicional y Árboles en Bosque",
+   "mod": "Tema 6",
+   "desc": "• Desde WS2003 no hay PDC vs BDC reales: todos los DCs son multimaster al mismo nivel.\n• No unas el servidor nuevo como cliente antes de promocionarlo a DC adicional.\n• Crear dominio secundario (rama) o nuevo árbol (dominio principal) exige ser 'Administradores de empresas'."
+  },
+  {
+   "cat": "trampas",
+   "term": "Trampa 4: DHCP (DORA, Exclusiones, T1/T2 y Backup)",
+   "mod": "Tema 8",
+   "desc": "• UDP puertos 67 (servidor) y 68 (cliente). El ámbito nace INACTIVO.\n• Exclusión = IP estática protegida DENTRO del rango del ámbito. Reserva = IP fija por MAC.\n• Concesión = 8 días | T1 = 50% (4d, Unicast) | T2 = 87,5% (7d, Broadcast).\n• Backup automático cada 60 min (System32\\dhcp\\backup), pero RESTAURAR sí detiene y reinicia el servicio DHCP."
+  },
+  {
+   "cat": "trampas",
+   "term": "Trampa 5: GPOs (Enlaces, Orden 1, Estados y Auditoría)",
+   "mod": "Tema 9",
+   "desc": "• Las GPO NUNCA se enlazan a grupos (solo a Sitios, Dominios y OUs).\n• Se ejecutan de abajo a arriba: el Orden de vínculos 1 (arriba) es el último y MANDA.\n• Estado 'Habilitada' en una política 'Impedir...' ACTIVA la prohibición.\n• Auditoría = 2 pasos (GPO Auditar acceso a objetos + pestaña Auditoría en carpeta) -> Event ID 4663."
+  },
+  {
+   "cat": "ad",
+   "term": "Limpieza de Metadatos Huérfanos (ntdsutil)",
+   "mod": "Tema 4",
+   "desc": "Ejecutar `ntdsutil` en CMD como Administrador (NUNCA en PowerShell). Primero borrar el DC caído (`metadata cleanup` -> `connections` -> `connect to server ...` -> `select operation target` -> `list/select domain, site, server` -> `remove selected server`) y luego el dominio hijo (`remove selected domain`)."
+  },
+  {
+   "cat": "perfiles",
+   "term": "Tipos de Perfiles de Usuario en Windows",
+   "mod": "Tema 10",
+   "desc": "• Local: `C:\\Users\\<usuario>` en cada PC.\n• Móvil: Copia local al entrar -> trabaja en local -> sincroniza al salir (`\\\\servidor\\carpeta\\%username%`).\n• Obligatorio: Perfil móvil de solo lectura renombrando `NTUSER.DAT` a `NTUSER.MAN` (permite entrar con caché si cae el servidor).\n• Súper Obligatorio: Carpeta `Usuario.MAN.V2` y ruta AD `\\\\servidor\\Perfiles\\Usuario.MAN` (prohíbe login si cae el servidor).\n• Temporal: `C:\\Users\\TEMP` por error de carga; se borra al cerrar sesión."
+  },
+  {
+   "cat": "perfiles",
+   "term": "Diagnóstico de Errores en Perfiles Móviles y Carpeta Particular",
+   "mod": "Tema 10",
+   "desc": "• 'No se encuentra el perfil': ruta UNC incorrecta o carpeta inexistente.\n• 'Imposible leer el perfil': falta permiso de Lectura al iniciar sesión.\n• 'Imposible grabar/guardar el perfil': falta permiso de Escritura o red caída al cerrar sesión.\n• Carpeta particular: 'Ruta de acceso local' (sin letra) vs 'Conectar' (letra fija Z: a ruta UNC)."
+  },
+  {
+   "cat": "dns",
+   "term": "Arquitectura DNS, FQDN y Registros RR",
+   "mod": "Tema 11",
+   "desc": "RFC 1034 y 1035. Límites FQDN: etiqueta 1–63 chars, máx. 127 niveles, máx. 255 chars; raíz = `.` (0 chars). TLDs: `<ARPA>` (inverso), gTLD (.com), ccTLD (.es).\nRegistros: A (IPv4), AAAA (IPv6), CNAME (alias), PTR (inverso `in-addr.arpa`), SRV (servicios/DCs en AD), NS (servidores nombres), SOA (primer registro de zona)."
+  },
+  {
+   "cat": "dns",
+   "term": "Zonas DNS, Caché, Opción 81 y Trampas de Examen",
+   "mod": "Tema 11",
+   "desc": "• Zonas: Principal estándar (`.dns`), Integrada en AD (`NTDS.dit`), Secundaria (solo lectura), Stub Zone (solo SOA, NS e IP maestro).\n• Caché negativa = 300 s (5 min); caída DNS = 30 s. `ipconfig /displaydns` y `ipconfig /flushdns`.\n• Actualización dinámica: Cliente registra `A`; DHCP registra `PTR` vía Opción 81 (FQDN).\n• Trampas: Delegación = A + NS | Reenviador + 'No usar recursión' = Servidor esclavo | BIND < 4.9.4 = desactivar 'Enlazar secundarios' | WINS + no-Microsoft = 'No replicar este registro'."
+  }
+ ],
+ "cheatSheetCategories": [
+  {
+   "id": "all",
+   "label": "Todas"
+  },
+  {
+   "id": "cpd",
+   "label": "CPD, Hardware & RAID"
+  },
+  {
+   "id": "ad",
+   "label": "Active Directory, LDAP & FSMO"
+  },
+  {
+   "id": "comandos",
+   "label": "PowerShell & Consolas"
+  },
+  {
+   "id": "trampas",
+   "label": "⚠️ Trampas de Examen"
+  },
+  {
+   "id": "perfiles",
+   "label": "Perfiles de Usuario"
+  },
+  {
+   "id": "dns",
+   "label": "Servidor DNS"
+  }
+ ],
+ "demo": "basic",
+ "demoNote": "Asignatura básica de prueba"
+}
