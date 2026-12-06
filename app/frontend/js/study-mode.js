@@ -103,7 +103,7 @@ function closeStudyMode() {
 }
 function smTab(t) { if (smState) { smState.tab = t; smRender(); } }
 
-function smModLabel(mod) { return mod ? `${reviewModuleTag(mod)}${mod}` : 'Sin tema'; }
+function smModLabel(mod) { return mod ? reviewModuleTag(mod) : 'Sin tema'; }
 function smModName(mod) {
  const cfg = getCurrentSubjectConfig();
  if (!mod) return 'Sin tema';
