@@ -123,6 +123,7 @@ function glEnsureModal() {
    <div class="gl-list" id="gl-list"></div>
    <div class="gl-foot">
     <label class="nt-btn" style="cursor:pointer" title="Formato: «## Bloque» y viñetas «* **Término (*Expansión*):** definición»">⬆️ Importar glosario (.md)<input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" class="hidden" onchange="glImportMd(event)"></label>
+    <button type="button" class="nt-btn" onclick="crOpen()" title="Quita términos repetidos o cortados">🧹 Revisar repetidas y cortadas</button>
     <button type="button" class="nt-btn" onclick="glExportMd()">📄 Exportar (.md)</button>
     <button type="button" class="nt-btn nt-btn-primary" onclick="csExpandFromNotes()" title="Lee «Mis apuntes» de esta asignatura y añade al glosario (y a las chuletas) los términos y siglas que aún no estén">🔄 Ampliar glosario desde mis apuntes</button>
    </div>

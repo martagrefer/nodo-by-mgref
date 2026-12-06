@@ -1894,3 +1894,14 @@ html:not(.dark) #tour-card{background-color:#fff}
 .sm-pill{cursor:pointer}
 #sm-add-box{display:flex;flex-direction:column;gap:8px}
 @media (max-width:760px){#sm-modal{padding:0}#sm-modal .nt-panel{height:100%;max-height:100%}}
+
+/* Revisión de glosario y chuletas */
+#cr-modal { position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; padding: 16px; background: rgba(var(--pN-950r, 2, 6, 23),.75); backdrop-filter: blur(4px); }
+#cr-modal.hidden { display: none; } #cr-modal.flex { display: flex; }
+#cr-modal .nt-panel { max-width: 760px; }
+.cr-row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.cr-row input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.cr-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.cr-why { font-size: .75rem; opacity: .7; }
+.cr-msg { padding: 8px 12px; margin-bottom: 10px; border-radius: 10px; background: rgba(34,197,94,.14); font-size: .85rem; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+#cr-foot .nt-btn[disabled] { opacity: .45; pointer-events: none; }
