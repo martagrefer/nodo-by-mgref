@@ -1,8 +1,8 @@
 # ROADMAP
 
-> **Idea para la app (`app/frontend/`), temas opción C:** renumerar y reordenar temas con etiqueta propia («T3», «T2.1») separada del identificador interno, sin romper `q.module`, `doc.module`, `planner.studied`, historial ni copias `.json`; y decidir cómo quitar temas con preguntas (dejarlas «sin tema» con aviso y opción de asignar). Base en `app/frontend/js/topics.js`. Sin casilla: no se ejecuta sola. Detalle en la sección de ideas de `web/`.
-
 - [x] **Acceso directo nativo "Repaso de fallos"**: Añadir una entrada en `app/src/main/res/xml/shortcuts.xml` que envíe un Intent a `MainActivity.java`, capturarlo al abrir la app y pasarlo al WebView para arrancar directamente un simulacro con las preguntas falladas guardadas por el usuario.
 - [x] **Botón "Ver en mis apuntes" con pdfjs**: Añadir soporte para el campo opcional `apuntesRef` (`{"archivo": "...", "pagina": N}`) en las preguntas `.json`, mostrar un botón "Ver en mis apuntes" en la pantalla de corrección cuando se falle una pregunta con esa referencia, y abrir el visor interno `pdfjs` directamente en ese archivo y página.
 - [x] **Importador de paquetes de asignaturas (.zip) con IndexedDB**: Integrar `JSZip` en local (`web/js/`) para funcionar 100 % offline. Al importar un `.zip`, leer su `manifest.json` y guardar preguntas, imágenes (`exhibits/`) y apuntes (`notes/`) en IndexedDB bajo su `subjectId` (ej. `cyberops_es`, `aso`, `redes`), resolviendo las rutas de imágenes desde IndexedDB. Asegurar compatibilidad con selector de archivos en Android WebView (`onShowFileChooser` en `MainActivity.java`).
 - [x] **Importador y exportador de respaldo de progreso (.json)**: Soportar la exportación e importación de progreso compatible con el esquema `userAccount` (`userName`, `targetScore`, `activeSubject`, `studyDays`, `subjects` con `questionStats`, `trapQuestions`, `attemptsHistory`, `planner` y `sessions`), restaurando estadísticas por `subjectId` sin sobrescribir los bancos de preguntas importados.
+
+Ideas y mejoras sin planificar: ver [docs/mejoras-a-revisar.md](docs/mejoras-a-revisar.md).
