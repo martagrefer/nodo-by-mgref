@@ -151,6 +151,7 @@ function rvTodayStatusText(mods, plan, goal) {
  if (ds.rest) parts.push(ds.done ? `😴 Hoy es día de descanso (llevas ${ds.done} preg. extra)` : '😴 Hoy es día de descanso: lo que toque pasa a tu próximo día de estudio');
  else if (ds.done) parts.push(ds.met ? `✓ Objetivo de hoy cumplido (${ds.done}/${ds.target} preg.)` : `Hoy: ${ds.done}/${ds.target} preg.`);
  if (ok2) parts.push(`${ok2} consolidadas ×${PLAN_AUTO_HITS}`);
+ try { const pl = plGet(), dl = plDaysLeft(pl); if (dl !== null && dl >= 0 && dl <= 1) parts.push(pl.finalOff ? 'Repaso final desactivado: también preguntas nuevas' : '🏁 Repaso final: solo fallos y repasos'); } catch (e) { /* no crítico */ }
  return parts.join(' · ');
 }
 function rvStatusP(mods, plan, goal) {
@@ -165,7 +166,7 @@ function computeTodayPlanAll(mods, goal) {
  let daysLeft = null;
  try { daysLeft = plDaysLeft(plGet()); if (daysLeft !== null && daysLeft < 0) daysLeft = null; } catch (e) { daysLeft = null; }
  const studied = (sp.planner && sp.planner.studied) || {};
- const finalStretch = daysLeft !== null && daysLeft <= 1;
+ const finalStretch = plFinalStretch(plGet(), daysLeft);
  const weekIds = plWeekTopicIds(mods);
  const scored = mods.map(m => {
   const st = studied[m.module];
@@ -234,7 +235,7 @@ function computeTodayPlan(mods, goal, allIn) {
  }
  let dl = null;
  try { dl = plDaysLeft(plGet()); } catch (e) { dl = null; }
- if (dl !== null && dl > 1 && dl < PLAN_RESERVE_DAYS && sel.length && !sel.some(m => m.unseen > 0)) {
+ if (dl !== null && dl >= 0 && !plFinalStretch(plGet(), dl) && dl < PLAN_RESERVE_DAYS && sel.length && !sel.some(m => m.unseen > 0)) {
   const extra = all.find(m => !sel.includes(m) && m.unseen > 0);
   if (extra) sel[sel.length - 1] = { ...extra, reserved: true };
  }
@@ -320,7 +321,7 @@ function rvStartPlan() {
  if (!ids.length) {
   // Víspera y día del examen: nada de preguntas nuevas, ni siquiera de relleno
   const dl = plDaysLeft(plGet()), qs0 = getSubjProfile().questionStats || {};
-  ids = plan.flatMap(m => m.allIds).filter(id => dl === null || dl > 1 || (qs0[id] && qs0[id].attempts > 0));
+  ids = plan.flatMap(m => m.allIds).filter(id => dl === null || !plFinalStretch(plGet(), dl) || (qs0[id] && qs0[id].attempts > 0));
  }
  if (!ids.length) { showToast('Hoy no quedan preguntas del plan: repasa tus fallos y las chuletas.'); return; }
  ids = ids.slice(0, 25);
@@ -498,6 +499,18 @@ function renderReviewPanel() {
 // Se guarda en el perfil de la asignatura: sp.planner = { examDate, studied }
 // ============================================================================
 const PLAN_AUTO_PCT = 75;
+// Repaso final: la víspera y el día del examen solo fallos, trampas y repasos (sin preguntas nuevas).
+// Se puede desactivar por asignatura (pl.finalOff) si se empieza a estudiar con menos de 48 h.
+function plFinalStretch(pl, days) {
+ const d = days === undefined ? plDaysLeft(pl) : days;
+ return d !== null && d >= 0 && d <= 1 && !pl.finalOff;
+}
+function plToggleFinal(on) {
+ const pl = plGet();
+ if (on) delete pl.finalOff; else pl.finalOff = true;
+ delete pl.split;
+ plRefresh();
+}
 function plGet() {
  const sp = getSubjProfile();
  if (!sp.planner || typeof sp.planner !== 'object') sp.planner = { examDate: '', studied: {} };
@@ -911,6 +924,12 @@ function renderPlanner() {
     ${pl.examDate ? '<button type="button" class="pl-btn" onclick="plSetDate(\'\')">Quitar fecha</button>' : ''}
    </div>
   </section>
+  ${pl.examDate && d !== null && d >= 0 ? `<section class="pl-sec">
+   <h4>🏁 Repaso final <small>${pl.finalOff ? 'desactivado' : 'activado'}</small></h4>
+   <label class="pl-topic" style="cursor:pointer"><input type="checkbox" ${pl.finalOff ? '' : 'checked'} onchange="plToggleFinal(this.checked)" aria-label="Repaso final la víspera y el día del examen">
+    <span class="pl-topic-name" style="white-space:normal">La víspera y el día del examen, solo fallos y repasos</span></label>
+   <p class="pl-note" style="margin-top:6px">${pl.finalOff ? 'Desactivado: el plan seguirá incluyendo preguntas nuevas hasta el examen. Útil si empiezas con menos de 48 h.' : 'Activado: sin preguntas nuevas los últimos 2 días. Desmárcalo si empiezas la asignatura con menos de 48 h.'}</p>
+  </section>` : ''}
   <section class="pl-sec">
    <h4>🗓️ Días de estudio <small>${sdays.length}/7</small></h4>
    <div class="pl-chips" role="group" aria-label="Días de estudio">${PL_DOW_ORDER.map(n => `<button type="button" class="pl-chip pl-wd ${sdays.includes(n) ? 'is-on' : ''}" aria-pressed="${sdays.includes(n)}" aria-label="${PL_DOW_LONG[n]}" title="${PL_DOW_LONG[n]}" onclick="plToggleStudyDay(${n})"><b>${PL_DOW_SHORT[n]}</b></button>`).join('')}</div>
