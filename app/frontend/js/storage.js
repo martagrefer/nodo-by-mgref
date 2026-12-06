@@ -173,6 +173,21 @@ function downloadAccountBackupFile(acc, filePrefix) {
 // Limpia el progreso de UNA asignatura (estadísticas, trampas, notas, historial, planificador y sesión)
 // contra el banco de preguntas actual. No toca el banco: solo descarta ids que no existan en él.
 // s: perfil de asignatura importado; ss: estado de sesión importado (o null).
+// Modo estudio: solo estados válidos y textos acotados (sin el campo, no se crea)
+function sanitizeStudyMode(v) {
+ if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+ const st = x => (x === 'understood' || x === 'doubt') ? x : 'unseen';
+ const txt = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
+ const key = k => typeof k === 'string' && k.length <= 160;
+ const out = { points: {}, concepts: {}, customConcepts: {}, lastPointId: typeof v.lastPointId === 'string' ? v.lastPointId.slice(0, 80) : null };
+ const pts = v.points && typeof v.points === 'object' ? v.points : {};
+ Object.keys(pts).slice(0, 2000).forEach(k => { const e = pts[k]; if (!key(k) || !e || typeof e !== 'object') return; out.points[k] = { status: st(e.status), note: txt(e.note, 1000), updatedAt: Number(e.updatedAt) || 0, module: Number(e.module) || 0, title: txt(e.title, 200) }; });
+ const cs = v.concepts && typeof v.concepts === 'object' ? v.concepts : {};
+ Object.keys(cs).slice(0, 5000).forEach(k => { const e = cs[k]; if (!key(k) || !e || typeof e !== 'object' || typeof e.term !== 'string') return; out.concepts[k] = { term: txt(e.term, 80), exp: txt(e.exp, 400), status: st(e.status), custom: !!e.custom, module: Number(e.module) || 0, pointId: txt(e.pointId, 80), updatedAt: Number(e.updatedAt) || 0 }; });
+ const cc = v.customConcepts && typeof v.customConcepts === 'object' ? v.customConcepts : {};
+ Object.keys(cc).slice(0, 2000).forEach(k => { if (!key(k) || !Array.isArray(cc[k])) return; out.customConcepts[k] = cc[k].filter(c => c && typeof c.term === 'string').slice(0, 100).map(c => ({ term: txt(c.term, 80), exp: txt(c.exp, 300) })); });
+ return out;
+}
 function sanitizeSubjectProgress(sid, s, ss) {
  const num = (v, d = 0) => (typeof v === 'number' && isFinite(v)) ? v : d;
  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -226,6 +241,7 @@ function sanitizeSubjectProgress(sid, s, ss) {
   studiedMaxModule: getSubjectMaxModule(sid),
   questionStats: stats, trapQuestions: traps, questionNotes: notes,
   customCheatSheet: cheats, attemptsHistory: hist };
+ { const sm = sanitizeStudyMode(s.studyMode); if (sm) subject.studyMode = sm; else delete subject.studyMode; }
  // Nota objetivo propia de la asignatura (50-100); sin ella se usa la global
  { const g = Number(s.goal); if (s.goal != null && Number.isFinite(g) && g >= 50 && g <= 100) subject.goal = Math.round(g); else delete subject.goal; }
  // Planificación (fecha de examen y temas estudiados)
