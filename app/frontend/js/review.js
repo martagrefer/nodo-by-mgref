@@ -137,12 +137,16 @@ logAttemptToHistory = function(isExamMode) {
  return entry;
 };
 // Avance del plan: lo hecho hoy y el avance real hacia «estudiado»
+// Texto claro de «dominadas»: acertadas PLAN_AUTO_HITS veces seguidas en días distintos
+function rvConsolText(n, tot) {
+ return `Dominadas: ${n} de ${tot} (${PLAN_AUTO_HITS} aciertos seguidos, en días distintos)`;
+}
 function rvProgressCountsText(mods, goal) {
  const tot = mods.reduce((a, m) => a + m.total, 0);
  const seen = mods.reduce((a, m) => a + m.evaluated, 0);
  const ok2 = mods.reduce((a, m) => a + plMastered(m), 0);
  const good = mods.filter(m => m.pct !== null && m.pct >= goal).length;
- return tot ? `${seen}/${tot} preguntas vistas · ${ok2} consolidadas ×${PLAN_AUTO_HITS}` + (good ? ` · ${good} tema${good > 1 ? 's' : ''} por encima del ${goal} %` : '') : '';
+ return tot ? `${seen}/${tot} preguntas vistas · ${rvConsolText(ok2, tot)}` + (good ? ` · ${good} tema${good > 1 ? 's' : ''} por encima del ${goal} %` : '') : '';
 }
 function rvTodayStatusText(mods, plan, goal) {
  const ds = rvDailyState();
@@ -150,7 +154,7 @@ function rvTodayStatusText(mods, plan, goal) {
  const parts = [];
  if (ds.rest) parts.push(ds.done ? `😴 Hoy es día de descanso (llevas ${ds.done} preg. extra)` : '😴 Hoy es día de descanso: lo que toque pasa a tu próximo día de estudio');
  else if (ds.done) parts.push(ds.met ? `✓ Objetivo de hoy cumplido (${ds.done}/${ds.target} preg.)` : `Hoy: ${ds.done}/${ds.target} preg.`);
- if (ok2) parts.push(`${ok2} consolidadas ×${PLAN_AUTO_HITS}`);
+ if (ok2) parts.push(rvConsolText(ok2, (mods || []).reduce((a, m) => a + m.total, 0)));
  return parts.join(' · ');
 }
 function rvStatusP(mods, plan, goal) {
@@ -325,8 +329,8 @@ function srNextDueText(mods) {
 function rvPlanStudiedNoteText(n) {
  const plan = computeTodayPlan(computeModuleReview(), getSubjectGoal());
  const k = typeof n === 'number' ? n : plan.length;
- const head = plan.some(m => m.inWeek) ? 'Prioriza los temas de esta semana y tus fallos' : (k === 1 ? 'Tu tema más urgente' : `Tus ${k} temas más urgentes`);
- return `${head}; en los ya estudiados, solo fallos y preguntas nuevas.`;
+ const head = plan.some(m => m.inWeek) ? 'tus temas de esta semana' : (k === 1 ? 'tu tema más urgente' : `tus ${k} temas más urgentes`);
+ return `Hoy: ${head} (fallos y preguntas nuevas)`;
 }
 
 function getRecentFails(limit = 10) {
@@ -378,7 +382,7 @@ function renderReviewPanel() {
  const plan = computeTodayPlan(mods, goal);
  const planHtml = plan.length
   ? `<ul class="space-y-1.5 my-2">${plan.map(m => `<li class="text-xs sm:text-sm"><strong class="font-mono text-indigo-700 dark:text-indigo-300">${reviewModuleTag(m.module)}</strong> ${escapeHtml(m.name)} <span class="text-slate-500 dark:text-slate-400">— ${escapeHtml(m.reasons.join(' · '))}</span></li>`).join('')}</ul>
-     <button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl ${rvDailyState().met ? 'bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100' : 'bg-indigo-600 hover:bg-indigo-500 text-white'} text-xs font-bold shadow-sm transition">${rvDailyState().met ? '➕ Hacer bloque extra de hoy' : '▶ Empezar el plan de hoy'}</button><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>${rvStatusP(mods, plan, goal)}`
+     <div class="flex items-center gap-3"><button type="button" onclick="rvStartPlan()" class="px-3.5 py-1.5 rounded-xl ${rvDailyState().met ? 'bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100' : 'bg-indigo-600 hover:bg-indigo-500 text-white'} text-xs font-bold shadow-sm transition">${rvDailyState().met ? '➕ Hacer bloque extra de hoy' : '▶ Empezar el plan de hoy'}</button><p class="text-[11px] text-slate-500 dark:text-slate-400 flex-1">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p></div>${rvStatusP(mods, plan, goal)}`
   : `<p class="text-xs text-slate-600 dark:text-slate-300 my-1">🎉 ${rvPlanDoneToday().preg ? '¡Plan de hoy al día!' : 'No hay nada pendiente: todos los temas están por encima de tu objetivo (' + goal + '%).'}${srNextDueText(mods) ? ' ' + escapeHtml(srNextDueText(mods)) : ''}</p>${rvStatusP(mods, plan, goal)}`;
 
  // --- Semáforo ---
@@ -848,7 +852,7 @@ function renderPlanner() {
   const done = plMastered(r);
   const pill = r.pct === null
    ? '<span class="home-plan-pill">Sin evaluar</span>'
-   : `<span class="home-plan-pill ${done >= r.total ? 'is-ok' : 'is-warn'}" title="${done} acertadas ${PLAN_AUTO_HITS} veces seguidas${r.hits1 ? ` y ${r.hits1} acertada${r.hits1 === 1 ? '' : 's'} solo 1 vez` : ''}">${r.hits1 ? `<span style="display:inline-block;text-align:center;line-height:1.15">${done}/${r.total} ×${PLAN_AUTO_HITS}<br><small style="font-size:.82em;opacity:.85">+${r.hits1} ×1</small></span>` : `${done}/${r.total} ×${PLAN_AUTO_HITS}`}</span>`;
+   : `<span class="home-plan-pill ${done >= r.total ? 'is-ok' : 'is-warn'}" title="${done} preguntas dominadas (${PLAN_AUTO_HITS} aciertos seguidos en días distintos)${r.hits1 ? ` y ${r.hits1} con un solo acierto de momento` : ''}">${r.hits1 ? `<span style="display:inline-block;text-align:center;line-height:1.15">${done}/${r.total} dominadas<br><small style="font-size:.82em;opacity:.85">+${r.hits1} con 1 acierto</small></span>` : `${done}/${r.total} dominadas`}</span>`;
   return `<label class="pl-topic ${on ? 'is-done' : ''}">
    <input type="checkbox" ${on ? 'checked' : ''} onchange="plToggle(${escapeHtml(JSON.stringify(r.module))}, this.checked)" aria-label="Marcar ${escapeHtml(reviewModuleTag(r.module))} como estudiado">
    <span class="pl-topic-name"><b>${reviewModuleTag(r.module)}</b>${escapeHtml(r.name)}</span>
