@@ -405,7 +405,7 @@ async function csExpandFromNotes(opts) {
  if (!docs.length) { if (!auto) showToast(`📚 No hay apuntes guardados de ${cfg.shortName}. Súbelos en «Mis apuntes» y vuelve a pulsar.`, 5000); return null; }
  csExpanding = true;
  try {
-  const modTag = n => n ? (cfg.id === 'aso' ? `Tema ${n}` : `Mód. ${n}`) : 'Apuntes';
+  const modTag = n => n ? `Tema ${n}` : 'Apuntes';
   const modName = n => n ? String((cfg.moduleNames || {})[n] || modTag(n)) : 'Apuntes sin tema';
   const defs = [], acrs = [], seenDef = new Set();
   docs.forEach(d => {
