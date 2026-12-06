@@ -157,11 +157,11 @@ function notesCompare(a, b) {
 function notesModuleLabel(m) {
  const cfg = getCurrentSubjectConfig();
  if (!m) return 'Sin tema asignado';
- return (cfg.moduleNames && cfg.moduleNames[m]) || `${cfg.id === 'aso' ? 'Tema' : 'Módulo'} ${m}`;
+ return topicName(m) || `Tema ${m}`;
 }
 
 function notesModuleTag(m) {
- return m ? (getCurrentSubjectConfig().id === 'aso' ? 'T' : 'M') + m : '—';
+ return topicTag(m);
 }
 
 // Detecta "Tema 3", "Módulo 12", "T3", "M5", "UD 4"... dentro de los límites de la asignatura.
@@ -845,6 +845,11 @@ async function notesImportFiles(fileList) {
 async function notesSetModule(id, module) {
  const d = notesDocs.find(x => x.id === id);
  if (!d) return;
+ if (module === 'new') {
+  const v = window.prompt('Nombre del tema nuevo (déjalo vacío para solo numerarlo)', '');
+  if (v === null) { notesRender(); return; }
+  module = topicAdd(v);
+ }
  d.module = parseInt(module, 10) || 0;
  await notesDbRun('readwrite', store => { store.put(d); });
  notesDocs.sort(notesCompare);
@@ -899,6 +904,7 @@ async function notesDeleteAll() {
 
 function notesSelect(id) {
  notesSelectedId = id;
+ notesManageOpen = false;
  notesRender();
  const r = document.getElementById('nt-reader');
  if (r) r.scrollTop = 0;
@@ -907,6 +913,7 @@ function notesSelect(id) {
 
 function notesBackToList() {
  notesSelectedId = null;
+ notesManageOpen = false;
  notesRender();
 }
 
@@ -1050,12 +1057,18 @@ function notesRender() {
  const qCounts = {};
  if (qTerms.length) notesDocs.forEach(d => { qCounts[d.id] = notesCount(d, qTerms); });
  notesHits = []; notesHitIdx = -1;
- const max = getSubjectMaxModule(cfg.id);
+ const max = topicsMax(cfg.id);
 
  if (notesBusy) {
   listEl.innerHTML = '<div class="nt-empty"><div class="nt-spin"></div>Leyendo tus apuntes…</div>';
   readerEl.innerHTML = '';
   panel.classList.remove('is-reading');
+  return;
+ }
+
+ if (notesManageOpen && !notesDocs.length) {
+  listEl.innerHTML = `<div class="nt-cover"><button type="button" class="nt-btn nt-btn-sm" onclick="notesBackToList()">← Volver a los apuntes</button></div>`;
+  notesRenderManage(panel, readerEl);
   return;
  }
 
@@ -1065,7 +1078,7 @@ function notesRender() {
   readerEl.innerHTML = `<div class="nt-empty nt-empty-big">
    <div class="nt-empty-ic">${ni('books')}</div>
    <b>Aún no tienes apuntes de ${escapeHtml(cfg.shortName)}</b>
-   <p>Pulsa <b>«Añadir .docx / .pdf»</b> y elige uno o varios archivos de Word o PDF. Se ordenan solos por ${cfg.id === 'aso' ? 'tema' : 'módulo'}:</p>
+   <p>Pulsa <b>«Añadir .docx / .pdf»</b> y elige uno o varios archivos de Word o PDF. Se ordenan solos por tema:</p>
    <p class="nt-pdf-note"><span class="nt-beta">Beta</span> <b>PDF:</b> solo se admiten PDFs con texto seleccionable (que puedas copiar y pegar). Los escaneados o hechos de fotos necesitan OCR y no se pueden leer. Con PDF el formato puede salir menos fiel que con Word y no se importan las imágenes.</p>
    <ul>
     <li>Por el nombre del archivo: <code>Tema 3 - DHCP.docx</code>, <code>M5_Protocolos.docx</code>…</li>
@@ -1075,21 +1088,30 @@ function notesRender() {
    </ul>
    <p class="nodo-legal-note"><b>Derechos de autor:</b> no importes material de Cisco con derechos de autor (temarios, presentaciones, exámenes o preguntas oficiales). Usa solo tus propios apuntes.</p>
    <p class="nt-muted">Se guardan solo en este dispositivo.</p>
+   <p><button type="button" class="nt-btn" onclick="notesManageTopics(true)">🗂️ Gestionar temas</button></p>
   </div>`;
   return;
  }
 
  const groups = {};
- const shownDocs = qTerms.length ? notesDocs.filter(d => qCounts[d.id] !== null) : notesDocs;
- shownDocs.forEach(d => { (groups[d.module || 0] = groups[d.module || 0] || []).push(d); });
- const order = Object.keys(groups).map(Number).sort((a, b) => (a || 9999) - (b || 9999));
- const covered = order.filter(m => m).length;
- const coverTxt = qTerms.length
-  ? (shownDocs.length ? `${shownDocs.length} apunte${shownDocs.length > 1 ? 's' : ''} con «${escapeHtml(notesQuery.trim())}»` : `Ningún apunte contiene «${escapeHtml(notesQuery.trim())}»`)
-  : (notesQuery.trim() ? 'Escribe al menos 2 letras para buscar' : `${covered} de ${max} ${cfg.id === 'aso' ? 'temas' : 'módulos'} con apuntes`);
- listEl.innerHTML = `<div class="nt-cover">${coverTxt}</div>` + order.map(m => `
+  const shownDocs = qTerms.length ? notesDocs.filter(d => qCounts[d.id] !== null) : notesDocs;
+  shownDocs.forEach(d => { (groups[d.module || 0] = groups[d.module || 0] || []).push(d); });
+  const td = topicsData(cfg.id);
+  if (!qTerms.length) td.extra.forEach(n => { if (!td.hidden.includes(n) && !groups[n]) groups[n] = []; });
+  const tl = topicsList(cfg.id);
+  const pos = m => { const i = tl.indexOf(m); return i >= 0 ? i : 1000 + m; };
+  const order = Object.keys(groups).map(Number).sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || pos(a) - pos(b));
+  const covered = order.filter(m => m && groups[m].length).length;
+  const total = tl.length || max;
+  const manageBtn = ' <button type="button" class="nt-btn nt-btn-sm" onclick="notesManageTopics(true)">🗂️ Gestionar temas</button>';
+  const coverTxt = qTerms.length
+   ? (shownDocs.length ? `${shownDocs.length} apunte${shownDocs.length > 1 ? 's' : ''} con «${escapeHtml(notesQuery.trim())}»` : `Ningún apunte contiene «${escapeHtml(notesQuery.trim())}»`)
+   : (notesQuery.trim() ? 'Escribe al menos 2 letras para buscar' : `${covered} de ${total} temas con apuntes`) + manageBtn;
+  listEl.innerHTML = `<div class="nt-cover">${coverTxt}</div>` + order.map(m => `
   <div class="nt-group">
    <div class="nt-group-head"><span class="nt-tag">${notesModuleTag(m)}</span><span>${escapeHtml(notesModuleLabel(m))}</span></div>
+   ${m === 0 ? '<div class="nt-muted nt-group-note">Sin tema: ábrelos y elige uno en el desplegable.</div>' : ''}
+   ${!groups[m].length ? '<div class="nt-muted nt-group-note">Tema sin apuntes todavía. Asígnale alguno desde su desplegable.</div>' : ''}
    ${groups[m].map(d => `<button type="button" class="nt-item ${d.id === notesSelectedId ? 'is-on' : ''}" onclick="notesSelect('${d.id}')">
      <span class="nt-item-title">${escapeHtml(d.title)}</span>
      <span class="nt-item-sub">${escapeHtml(d.fileName)}</span>
@@ -1097,6 +1119,7 @@ function notesRender() {
     </button>`).join('')}
   </div>`).join('');
 
+ if (notesManageOpen) { notesRenderManage(panel, readerEl); return; }
  const d = notesDocs.find(x => x.id === notesSelectedId);
  if (!d) {
   panel.classList.remove('is-reading');
@@ -1106,7 +1129,8 @@ function notesRender() {
  }
  panel.classList.add('is-reading');
  const opts = ['<option value="0">Sin tema asignado</option>'];
- for (let i = 1; i <= max; i++) opts.push(`<option value="${i}" ${d.module === i ? 'selected' : ''}>${escapeHtml(notesModuleLabel(i))}</option>`);
+ topicsList(cfg.id).forEach(i => opts.push(`<option value="${i}" ${d.module === i ? 'selected' : ''}>${escapeHtml(topicTag(i) + ' · ' + notesModuleLabel(i))}</option>`));
+ opts.push('<option value="new">➕ Crear tema nuevo…</option>');
  const toc = (d.toc || []).filter(h => h.lvl <= 3);
  readerEl.innerHTML = `
   <div class="nt-read-head">
@@ -1176,7 +1200,7 @@ async function updateHintNotesButton() {
   const q = getCurrentSubjectConfig().questions.find(x => x.id === qId);
   const has = q && notesDocs.some(d => d.module === q.module);
   btn.classList.toggle('hidden', !has);
-  if (has) btn.textContent = `📚 Ver mis apuntes del ${getCurrentSubjectConfig().id === 'aso' ? 'tema' : 'módulo'} ${q.module}`;
+  if (has) btn.textContent = `📚 Ver mis apuntes del tema ${q.module}`;
  } catch (e) { btn.classList.add('hidden'); }
 }
 
@@ -1197,3 +1221,69 @@ async function updateHintNotesButton() {
  }
 })();
 
+
+// ---- Gestionar temas (nombre, orden, crear y quitar) ----
+let notesManageOpen = false;
+
+function notesManageTopics(open) {
+ notesManageOpen = !!open;
+ if (open) notesSelectedId = null;
+ notesRender();
+}
+
+function notesRenderManage(panel, readerEl) {
+ const cfg = getCurrentSubjectConfig();
+ const list = topicsList(cfg.id);
+ const cnt = n => notesDocs.filter(d => d.module === n).length;
+ panel.classList.add('is-reading');
+ readerEl.innerHTML = `
+  <div class="nt-read-head">
+   <button type="button" class="nt-back" onclick="notesBackToList()">← Apuntes</button>
+   <h4 class="nt-read-title">🗂️ Temas de ${escapeHtml(cfg.shortName)}</h4>
+   <div class="nt-read-tools"><button type="button" class="nt-btn nt-btn-primary" onclick="notesAddTopic()">➕ Nuevo tema</button></div>
+  </div>
+  <p class="nt-muted" style="margin:6px 0 10px">Cambia el nombre, el orden en esta lista o crea temas que no salieron al importar. El número (T1, T2…) no cambia, así que tu progreso y tus copias siguen valiendo.</p>
+  <ul class="nt-topics">${list.map((n, i) => {
+   const q = topicQuestionCount(n), a = cnt(n);
+   return `<li class="nt-topic-row">
+    <span class="nt-tag">${topicTag(n)}</span>
+    <input type="text" class="nt-topic-input" maxlength="80" value="${escapeHtml(topicName(n))}" placeholder="Tema ${n}" aria-label="Nombre de ${topicTag(n)}" onchange="notesTopicRename(${n}, this.value)">
+    <span class="nt-topic-act"><span class="nt-topic-meta">${a} apunte${a === 1 ? '' : 's'} · ${q} preg.</span>
+    <button type="button" class="nt-btn nt-btn-sm" ${i === 0 ? 'disabled' : ''} onclick="notesTopicMove(${n}, -1)" aria-label="Subir ${topicTag(n)}">▲</button>
+    <button type="button" class="nt-btn nt-btn-sm" ${i === list.length - 1 ? 'disabled' : ''} onclick="notesTopicMove(${n}, 1)" aria-label="Bajar ${topicTag(n)}">▼</button>
+    <button type="button" class="nt-btn nt-btn-sm nt-btn-danger" ${q ? 'disabled title="Tiene preguntas: no se puede quitar, solo renombrar o mover"' : ''} onclick="notesTopicRemove(${n})" aria-label="Quitar ${topicTag(n)}">🗑️</button></span>
+   </li>`;
+  }).join('')}</ul>`;
+}
+
+function notesAddTopic() {
+ const v = window.prompt('Nombre del tema nuevo (puede quedar vacío)', '');
+ if (v === null) return;
+ topicAdd(v);
+ notesRender();
+ showToast('✅ Tema creado');
+}
+
+function notesTopicRename(n, v) {
+ topicRename(n, v);
+ notesRender();
+}
+
+function notesTopicMove(n, dir) {
+ topicMove(n, dir);
+ notesRender();
+}
+
+async function notesTopicRemove(n) {
+ const a = notesDocs.filter(d => d.module === n);
+ const ok = await showConfirmDialog({ title: `¿Quitar ${topicTag(n)}?`, message: a.length ? `Sus ${a.length} apunte${a.length > 1 ? 's' : ''} pasarán a «Sin tema asignado» y podrás asignarles otro tema.` : 'El tema está vacío.', confirmText: 'Quitar tema' });
+ if (!ok) return;
+ if (a.length) {
+  a.forEach(d => { d.module = 0; });
+  await notesDbRun('readwrite', store => { a.forEach(d => store.put(d)); });
+  notesDocs.sort(notesCompare);
+ }
+ topicRemove(n);
+ notesRender();
+ updateHintNotesButton();
+}

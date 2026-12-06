@@ -108,7 +108,7 @@ function renderAppHome() {
       <span class="home-plan-meta">${pctChip}${extraChip}${typeof smDoubtPill === 'function' ? smDoubtPill(m) : ''}<span class="home-plan-go" aria-hidden="true">${ni('arrowR')}</span></span>
      </button>`;
     }).join('')}</div>
-    <div class="home-plan-actions">${rvDailyState().met ? `<button type="button" class="home-btn" onclick="appHomeGo('plan')">➕ Hacer bloque extra de hoy</button>` : `<button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('plan')">${ni('play')} Empezar el plan</button>`}</div>${statusNote}<p class="home-plan-note" style="margin:6px 0 0;font-size:.8rem;line-height:1.4;opacity:.75">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p>`
+    <div class="home-plan-actions" style="align-items:center;gap:12px">${rvDailyState().met ? `<button type="button" class="home-btn" onclick="appHomeGo('plan')">➕ Hacer bloque extra de hoy</button>` : `<button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('plan')">${ni('play')} Empezar el plan</button>`}<p class="home-plan-note" style="margin:0;font-size:.8rem;line-height:1.35;opacity:.8;flex:1;min-width:140px">${escapeHtml(rvPlanStudiedNoteText(plan.length))}</p></div>${statusNote}`
   : `<div class="home-plan-text">${doneToday.preg ? '¡Plan de hoy al día!' : '¡Todo al día! Todos tus temas están por encima de tu objetivo (' + goal + '%).'}${typeof srNextDueText === 'function' && srNextDueText() ? ' ' + escapeHtml(srNextDueText()) : ''}</div>
     <div class="home-plan-actions"><button type="button" class="home-btn home-btn-primary" onclick="appHomeGo('quickexam')">${ni('zap')} Simulacro rápido (25 preg.)</button><button type="button" class="home-btn" onclick="appHomeGo('practice')">Hacer bloque extra</button></div>${statusNote}`;
 
@@ -177,7 +177,7 @@ function renderAppHome() {
    ${tile('glossary', 'list', 'Glosario', (() => { const n = typeof glCount === 'function' ? glCount() : 0; return n ? `${n} términos y siglas` : 'Términos y siglas'; })(), 'is-compact')}
    ${tile('questions', 'grid', 'Todas las preguntas', 'Ir a la sesión actual', 'is-compact')}
    ${tile('studyMode', 'book', 'Modo estudio', (() => { const d = typeof smGetDoubtsSummary === 'function' ? smGetDoubtsSummary(cfg.id) : null; if (d && d.total) return `${d.total} punto${d.total > 1 ? 's' : ''} o concepto${d.total > 1 ? 's' : ''} con dudas`; const n = typeof notesCountForCurrent === 'function' ? notesCountForCurrent() : null; return n ? `${n} apunte${n > 1 ? 's' : ''} para estudiar por temas` : 'Estudia tus apuntes punto por punto'; })(), 'is-compact')}
-   ${tile('notes', 'books', 'Mis apuntes', (() => { const n = typeof notesCountForCurrent === 'function' ? notesCountForCurrent() : null; return n ? `${n} apunte${n > 1 ? 's' : ''} de ${escapeHtml(cfg.shortName)}, por ${cfg.id === 'aso' ? 'tema' : 'módulo'}` : 'Añade .docx o .pdf y se ordenan por temas'; })(), 'is-compact')}
+   ${tile('notes', 'books', 'Mis apuntes', (() => { const n = typeof notesCountForCurrent === 'function' ? notesCountForCurrent() : null; return n ? `${n} apunte${n > 1 ? 's' : ''} de ${escapeHtml(cfg.shortName)}, por tema` : 'Añade .docx o .pdf y se ordenan por temas'; })(), 'is-compact')}
    ${tile('search', 'search', 'Búsqueda global', 'Preguntas, chuletas, glosario y apuntes', 'is-compact')}
   </div>
   <div class="home-foot-actions">
@@ -409,6 +409,7 @@ function initApp() {
   fillStaticCounts();
   initA11y();
   loadState();
+  if (typeof topicsApplyAll === 'function') topicsApplyAll();
   syncCyberopsBilingualProfiles();
 
   Object.values(appStore.users || {}).forEach(u => {

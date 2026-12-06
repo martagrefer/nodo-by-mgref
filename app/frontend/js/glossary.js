@@ -123,6 +123,7 @@ function glEnsureModal() {
    <div class="gl-list" id="gl-list"></div>
    <div class="gl-foot">
     <label class="nt-btn" style="cursor:pointer" title="Formato: «## Bloque» y viñetas «* **Término (*Expansión*):** definición»">⬆️ Importar glosario (.md)<input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" class="hidden" onchange="glImportMd(event)"></label>
+    <button type="button" class="nt-btn cr-btn" onclick="crOpen()" title="Quita términos repetidos o cortados">🧹 Revisar repetidas/cortadas</button>
     <button type="button" class="nt-btn" onclick="glExportMd()">📄 Exportar (.md)</button>
     <button type="button" class="nt-btn nt-btn-primary" onclick="csExpandFromNotes()" title="Lee «Mis apuntes» de esta asignatura y añade al glosario (y a las chuletas) los términos y siglas que aún no estén">🔄 Ampliar glosario desde mis apuntes</button>
    </div>
@@ -405,7 +406,7 @@ async function csExpandFromNotes(opts) {
  if (!docs.length) { if (!auto) showToast(`📚 No hay apuntes guardados de ${cfg.shortName}. Súbelos en «Mis apuntes» y vuelve a pulsar.`, 5000); return null; }
  csExpanding = true;
  try {
-  const modTag = n => n ? (cfg.id === 'aso' ? `Tema ${n}` : `Mód. ${n}`) : 'Apuntes';
+  const modTag = n => n ? `Tema ${n}` : 'Apuntes';
   const modName = n => n ? String((cfg.moduleNames || {})[n] || modTag(n)) : 'Apuntes sin tema';
   const defs = [], acrs = [], seenDef = new Set();
   docs.forEach(d => {

@@ -350,6 +350,7 @@ function switchUser(newUserId) {
  stopTimer();
  saveState();
  appStore.activeUserId = newUserId;
+ if (typeof topicsApplyAll === 'function') topicsApplyAll();
  cheatSheetCategory = 'all';
 
  const up = getUserProfile();
@@ -390,6 +391,7 @@ function switchSubject(newSubjId) {
  saveState();
  const up = getUserProfile();
  up.activeSubject = newSubjId;
+ if (typeof topicsApplyAll === 'function') topicsApplyAll();
  cheatSheetCategory = 'all';
 
  const cfg = getCurrentSubjectConfig();
