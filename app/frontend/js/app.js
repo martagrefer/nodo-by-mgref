@@ -177,7 +177,7 @@ function renderAppHome() {
    ${tile('glossary', 'list', 'Glosario', (() => { const n = typeof glCount === 'function' ? glCount() : 0; return n ? `${n} términos y siglas` : 'Términos y siglas'; })(), 'is-compact')}
    ${tile('questions', 'grid', 'Todas las preguntas', 'Ir a la sesión actual', 'is-compact')}
    ${tile('studyMode', 'book', 'Modo estudio', (() => { const d = typeof smGetDoubtsSummary === 'function' ? smGetDoubtsSummary(cfg.id) : null; if (d && d.total) return `${d.total} punto${d.total > 1 ? 's' : ''} o concepto${d.total > 1 ? 's' : ''} con dudas`; const n = typeof notesCountForCurrent === 'function' ? notesCountForCurrent() : null; return n ? `${n} apunte${n > 1 ? 's' : ''} para estudiar por temas` : 'Estudia tus apuntes punto por punto'; })(), 'is-compact')}
-   ${tile('notes', 'books', 'Mis apuntes', (() => { const n = typeof notesCountForCurrent === 'function' ? notesCountForCurrent() : null; return n ? `${n} apunte${n > 1 ? 's' : ''} de ${escapeHtml(cfg.shortName)}, por ${cfg.id === 'aso' ? 'tema' : 'módulo'}` : 'Añade .docx o .pdf y se ordenan por temas'; })(), 'is-compact')}
+   ${tile('notes', 'books', 'Mis apuntes', (() => { const n = typeof notesCountForCurrent === 'function' ? notesCountForCurrent() : null; return n ? `${n} apunte${n > 1 ? 's' : ''} de ${escapeHtml(cfg.shortName)}, por tema` : 'Añade .docx o .pdf y se ordenan por temas'; })(), 'is-compact')}
    ${tile('search', 'search', 'Búsqueda global', 'Preguntas, chuletas, glosario y apuntes', 'is-compact')}
   </div>
   <div class="home-foot-actions">
@@ -409,6 +409,7 @@ function initApp() {
   fillStaticCounts();
   initA11y();
   loadState();
+  if (typeof topicsApplyAll === 'function') topicsApplyAll();
   syncCyberopsBilingualProfiles();
 
   Object.values(appStore.users || {}).forEach(u => {

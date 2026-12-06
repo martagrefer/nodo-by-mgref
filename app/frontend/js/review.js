@@ -55,7 +55,7 @@ function computeModuleReviewRaw() {
 }
 
 function reviewModuleTag(m) {
- return (getCurrentSubjectConfig().id === 'aso' ? 'T' : 'M') + m;
+ return topicTag(m);
 }
 
 // Con fecha de examen, los temas sin estudiar de «Esta semana» (planificador) puntúan más que el resto
@@ -817,7 +817,7 @@ function renderPlanner() {
  const d = sch.days;
  const title = document.getElementById('planner-title');
  if (title) title.textContent = `🗓️ Planificación · ${cfg.shortName}`;
- const unit = cfg.id === 'aso' ? 'tema' : 'módulo';
+ const unit = 'tema';
  const sdays = plStudyDays(pl);
 
  const chip = r => `<button type="button" class="pl-chip" onclick="plPractice(${escapeHtml(JSON.stringify(r.module))})" title="Practicar este ${unit}"><b>${reviewModuleTag(r.module)}</b><em>${escapeHtml(r.name)}</em>${r.pct !== null ? `<span class="home-plan-pill ${r.pct >= PLAN_AUTO_PCT ? 'is-ok' : 'is-warn'}">${formatPctEs(r.pct)}</span>` : ''}</button>`;
