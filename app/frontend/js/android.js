@@ -418,6 +418,7 @@ function appHomeGo(action) {
  if (action === 'cheats') { toggleCheatSheetModal(true); return; }
  if (action === 'studyMode') { if (typeof openStudyMode === 'function') openStudyMode(); return; }
  if (action === 'glossary') { openGlossary(); return; }
+ if (action === 'search') { if (typeof openGlobalSearch === 'function') openGlobalSearch(); return; }
  if (action === 'notes') { toggleNotesModal(true); return; }
  if (action === 'builder') { toggleSubjectBuilder(true); return; }
  if (action === 'settings') { toggleAppSettingsModal(true); return; }
