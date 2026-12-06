@@ -416,6 +416,7 @@ function appHomeGo(action) {
  if (action === 'progress') { toggleUserProfileModal(true); return; }
  if (action === 'topics') { toggleModuleStatsModal(true); return; }
  if (action === 'cheats') { toggleCheatSheetModal(true); return; }
+ if (action === 'studyMode') { if (typeof openStudyMode === 'function') openStudyMode(); return; }
  if (action === 'glossary') { openGlossary(); return; }
  if (action === 'notes') { toggleNotesModal(true); return; }
  if (action === 'builder') { toggleSubjectBuilder(true); return; }
