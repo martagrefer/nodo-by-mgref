@@ -1,0 +1,36 @@
+Copyright (c) 2026 Marta Gregoris (martagrefer). Todos los derechos reservados.
+
+El código fuente de Nodo NO está publicado. Este repositorio contiene únicamente la presentación y los
+avisos legales de la aplicación; la aplicación compilada (APK) se distribuye en las Releases de este
+repositorio. Nada de lo publicado aquí concede una licencia de software libre ni de código abierto.
+
+SE PERMITE:
+- Descargar la APK desde las Releases oficiales de este repositorio e instalarla y usarla para uso
+  personal y de estudio, sin ánimo de lucro.
+- Enlazar o citar este repositorio indicando su autoría.
+
+NO SE PERMITE, sin permiso previo y por escrito de la autora:
+- Copiar, modificar, adaptar, traducir, descompilar, desensamblar o aplicar ingeniería inversa a la
+  aplicación, ni extraer sus recursos, diseño, logotipo, textos, chuletas o bancos de preguntas.
+- Crear obras derivadas a partir de la aplicación o de cualquiera de sus partes.
+- Redistribuir o publicar la aplicación o cualquier parte de ella, incluidas versiones modificadas,
+  en tiendas de aplicaciones, webs, repositorios u otros medios.
+- Usarla con fines comerciales o presentarla como trabajo propio.
+- Usar el nombre «Nodo by MGref» o su logotipo.
+
+Los componentes de terceros incluidos en la aplicación mantienen sus propias licencias (ver
+THIRD-PARTY.md y la carpeta licenses/); esta licencia no las sustituye ni las restringe.
+
+EL SOFTWARE SE PROPORCIONA «TAL CUAL», SIN GARANTÍA DE NINGÚN TIPO. LA AUTORA NO SE HACE RESPONSABLE
+DE LOS DAÑOS QUE PUEDAN DERIVARSE DE SU USO.
+
+Para pedir permisos, abre un issue en este repositorio.
+
+---
+
+English summary: Copyright (c) 2026 Marta Gregoris. All rights reserved. The source code is NOT
+published. You may download the official APK from this repository's Releases and use it for personal,
+non-commercial study. Copying, modifying, decompiling or reverse engineering, creating derivative
+works, redistributing, commercial use, or using the name or logo requires prior written permission.
+No open-source license is granted. Third-party components keep their own licenses. The software is
+provided "as is", without warranty of any kind.
