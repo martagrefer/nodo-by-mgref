@@ -2,7 +2,7 @@
 
 **App Android para estudiar con tus propios apuntes.** Practica tipo test, simulacros con reloj, repaso de fallos, plan diario hasta el examen, chuletas y glosario, todo sin conexión (salvo la comprobación automática de versiones y la descarga voluntaria de la APK) y con tu contenido personal guardado localmente.
 
-Hecha por Marta Gregoris ([@martagrefer](https://github.com/martagrefer)) mientras estudiaba 2.º de ASIR.
+Proyecto personal de [@martagrefer](https://github.com/martagrefer) · Android (Java + WebView) con arquitectura offline-first.
 
 ## Instalar la app
 Nodo es una **aplicación Android** que funciona **sin conexión** para estudiar; el contenido personal se almacena localmente en el dispositivo (Android puede incluir datos de la aplicación en sus copias de seguridad, según la configuración del dispositivo). Solo se conecta a GitHub para avisarte de versiones nuevas y para descargar la APK si tú lo pides.
