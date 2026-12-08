@@ -4,6 +4,22 @@
 
 Proyecto personal de [@martagrefer](https://github.com/martagrefer) · Android (Java + WebView) con arquitectura offline-first.
 
+<p align="center">
+  <img src="claro-1-inicio.png" alt="Pantalla de inicio en modo claro" width="23%" />
+  <img src="claro-2-practica.png" alt="Modo práctica en modo claro" width="23%" />
+  <img src="claro-3-plan.png" alt="Planificación semanal en modo claro" width="23%" />
+  <img src="claro-4-estadisticas.png" alt="Desglose por tema en modo claro" width="23%" />
+</p>
+
+<p align="center">
+  <img src="oscuro-1-inicio.png" alt="Pantalla de inicio en modo oscuro" width="23%" />
+  <img src="oscuro-2-practica.png" alt="Modo práctica en modo oscuro" width="23%" />
+  <img src="oscuro-3-plan.png" alt="Planificación semanal en modo oscuro" width="23%" />
+  <img src="oscuro-4-estadisticas.png" alt="Desglose por tema en modo oscuro" width="23%" />
+</p>
+</p>
+<p align="center"><sub>Modo claro y oscuro. Los datos de las capturas son de ejemplo.</sub></p>
+
 ## Instalar la app
 Nodo es una **aplicación Android** que funciona **sin conexión** para estudiar; el contenido personal se almacena localmente en el dispositivo (Android puede incluir datos de la aplicación en sus copias de seguridad, según la configuración del dispositivo). Solo se conecta a GitHub para avisarte de versiones nuevas y para descargar la APK si tú lo pides.
 
